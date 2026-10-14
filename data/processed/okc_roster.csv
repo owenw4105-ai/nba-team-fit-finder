@@ -1,0 +1,22 @@
+player_id,player_name,position,height,age,experience,roster_season,source,retrieved_date
+1643208,Anthony Pritchard,G,6-2,23.0,R,2026-27,NBA.com stats via nba_api,2026-10-13
+1643717,Josh Dix,,,22.0,R,2026-27,NBA.com stats via nba_api,2026-10-13
+1643754,Christoph Tilly,,,23.0,R,2026-27,NBA.com stats via nba_api,2026-10-13
+1643808,Andrew Holifield,,,22.0,R,2026-27,NBA.com stats via nba_api,2026-10-13
+1628983,Shai Gilgeous-Alexander,G,6-6,28.0,8,2026-27,NBA.com stats via nba_api,2026-10-13
+1642272,Jared McCain,G,6-3,22.0,2,2026-27,NBA.com stats via nba_api,2026-10-13
+1631119,Jaylin Williams,F,6-9,24.0,4,2026-27,NBA.com stats via nba_api,2026-10-13
+1631096,Chet Holmgren,C-F,7-1,24.0,3,2026-27,NBA.com stats via nba_api,2026-10-13
+1631114,Jalen Williams,G-F,6-5,25.0,4,2026-27,NBA.com stats via nba_api,2026-10-13
+1627936,Alex Caruso,G,6-5,32.0,9,2026-27,NBA.com stats via nba_api,2026-10-13
+1642850,Thomas Sorber,C,6-9,20.0,R,2026-27,NBA.com stats via nba_api,2026-10-13
+1642923,Otega Oweh,G,6-4,23.0,R,2026-27,NBA.com stats via nba_api,2026-10-13
+1642892,Bennett Stirtz,G,6-4,23.0,R,2026-27,NBA.com stats via nba_api,2026-10-13
+1643530,Aday Mara,C,7-3,21.0,R,2026-27,NBA.com stats via nba_api,2026-10-13
+1629015,Zhaire Smith,G,6-4,27.0,2,2026-27,NBA.com stats via nba_api,2026-10-13
+1641717,Cason Wallace,G,6-3,22.0,3,2026-27,NBA.com stats via nba_api,2026-10-13
+1642964,Brooks Barnhizer,G,6-5,24.0,1,2026-27,NBA.com stats via nba_api,2026-10-13
+1642349,Ajay Mitchell,G,6-4,24.0,2,2026-27,NBA.com stats via nba_api,2026-10-13
+1629026,Kenrich Williams,G-F,6-7,31.0,8,2026-27,NBA.com stats via nba_api,2026-10-13
+1642260,Nikola Topić,G,6-6,21.0,1,2026-27,NBA.com stats via nba_api,2026-10-13
+1628392,Isaiah Hartenstein,C-F,7-0,28.0,8,2026-27,NBA.com stats via nba_api,2026-10-13

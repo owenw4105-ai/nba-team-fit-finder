@@ -1,0 +1,6 @@
+pandas>=2.2
+numpy>=1.26
+streamlit>=1.40
+plotly>=5.20
+pytest>=8.0
+nba_api>=1.11

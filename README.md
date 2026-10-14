@@ -1,0 +1,109 @@
+# NBA Team Fit Finder — Oklahoma City Thunder
+
+An interactive tool for finding role players who complement OKC's roster, keeping
+**basketball fit**, **player quality**, **contract**, and **acquisition feasibility**
+as separate, inspectable signals.
+
+> **Status: milestone 2 — real data.** `data/manual/candidates_manual.csv` holds 19
+> researched candidates (verified 2026-10-13). The app ships with a **synthetic** sample
+> ("Sample Wing A", etc.) for development. Real players appear once you run the
+> ingestion steps below.
+
+## Run it
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python -m pytest
+streamlit run app.py
+```
+
+## Getting real data
+
+Three steps. Steps 1 and 3 are commands; step 2 is research.
+
+**1. Pull league stats and OKC's roster from NBA.com**
+```bash
+python -m src.data_ingestion --season 2025-26 --roster-season 2026-27
+```
+Saves raw responses to `data/raw/2025-26/`, one tidy row per player to
+`data/processed/league_players_2025-26.csv`, and the roster to
+`data/processed/okc_roster.csv`. NBA.com can be slow; the script retries. To rebuild
+from saved raw files without the network: add `--from-raw`.
+
+**2. Fill in `data/manual/candidates_manual.csv`**, one row per candidate:
+
+| column | what to put |
+|---|---|
+| `player_name` | as NBA.com spells it (or give `player_id` to be exact) |
+| `current_team` | team he is on now (the stats only know his 2025-26 team) |
+| `role_group_override` | optional: `guard` / `wing` / `big` if the auto-mapping is wrong |
+| `archetype` | your short label, e.g. "3-and-D wing" |
+| `salary_musd`, `contract_years_remaining`, `option_type` | from a contract source |
+| `acquisition_route` | `trade` or `free_agent` |
+| `availability_confidence` | `high` / `medium` / `low` / `unknown` |
+| `availability_evidence` | one line: what the evidence actually says |
+| `asset_cost_category` | `low` / `medium` / `high` / `unknown` |
+| `contract_source_url`, `availability_source_url` | links you checked |
+| `last_verified` | date you checked, `YYYY-MM-DD` |
+| `health_note` | optional: any injury that affects this season (downgrades "plausible") |
+| `notes` | anything else worth remembering |
+
+A candidate counts as **verified** only with both URLs and a `last_verified` date within
+30 days. Everything else shows as *unverified* in the app.
+
+**3. Build the candidate file**
+```bash
+python -m src.build_candidates --season 2025-26
+```
+Joins your list to the stats by NBA.com player ID and reports any name it can't match
+(it never guesses). Then `streamlit run app.py` and pick **Real candidates**.
+
+## How the score works
+
+```
+raw stat ─▶ shrink toward group average by sample size ─▶ percentile vs league position group
+        ─▶ weighted mean within component (Shooting, Playmaking, Defense, Rebounding, Role fit)
+        ─▶ weighted by your team priorities (normalized to sum to 1) ─▶ fit score 0-100
+```
+
+- **Shrinkage**: `adjusted = (value·n + group_avg·k) / (n + k)`. A player with exactly
+  `k` attempts/minutes is pulled halfway to his position group's average.
+- **Comparison pool**: with real data, every NBA player with ≥500 minutes, split into
+  guards / wings / bigs. With the synthetic sample, only the candidates themselves.
+- **Missing data**: a missing metric is skipped and its weight redistributed;
+  `fit_coverage` records how much of the input was actually observed.
+- **Role fit** uses TS% plus a usage-band score (100 inside 16–22% USG), an assumption
+  standing in for "complements high-usage primary creators."
+- **Quality** (PIE) is displayed beside the fit score, never inside it.
+- **Acquisition** is classified separately as plausible / uncertain / unlikely. No CBA
+  rules are checked yet, so every row is flagged *requires cap review*.
+
+All tunable assumptions live in `src/config.py`.
+
+## Layout
+
+```
+app.py                       Streamlit UI only
+src/config.py                metric registry, weights, scenarios, thresholds
+src/data_ingestion.py        NBA.com fetch (network) + transform (pure, tested)
+src/build_candidates.py      joins manual research to stats; verification rules
+src/data_validation.py       CSV loading + schema/range checks
+src/feature_engineering.py   shrinkage, percentiles, usage-band fit
+src/fit_model.py             component scores and weighted fit score
+src/acquisition.py           rule-based feasibility classification
+src/recommendations.py       pipeline + plain-English explanations
+data/sample/                 synthetic development dataset
+data/manual/                 your researched candidate list
+data/raw/, data/processed/   created by the ingestion scripts
+tests/                       pytest suite
+```
+
+## Known limitations
+
+- Stats are from the last completed season, so they miss summer changes.
+- Defense relies on noisy proxies (matchup FG% vs. expected, steals, blocks).
+- Position groups come from NBA.com's coarse listings plus height.
+- Shrinkage constants are reasoned guesses, not fitted stabilization rates.
+- No salary-matching or apron rules yet.
