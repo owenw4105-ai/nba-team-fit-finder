@@ -18,6 +18,8 @@ from src.data_validation import load_candidates
 from src.fit_model import normalize_weights
 from src.recommendations import explain_player, rank_changes, run_pipeline, \
     strengths_and_weaknesses
+from src.roster import (REPLACEMENT_MAX_GAP, normalize_player_id, roster_profile, score_roster,
+                        suggest_relationship)
 
 ROOT = Path(__file__).parent
 SAMPLE_PATH = ROOT / "data" / "sample" / "sample_candidates.csv"
@@ -55,8 +57,39 @@ def _load_reference(season: str, _mtime: float) -> pd.DataFrame | None:
     return league[league["minutes"] >= MIN_REFERENCE_MINUTES]
 
 
+@st.cache_data(show_spinner=False)
+def _load_league(path: str, _mtime: float) -> pd.DataFrame:
+    """Full league stats file (all players, any minutes) for scoring the OKC roster."""
+    return pd.read_csv(path)
+
+
 def _mtime(path: Path) -> float:
     return path.stat().st_mtime if path.exists() else 0.0
+
+
+def _read_roster() -> pd.DataFrame | None:
+    """The current roster file: None if it doesn't exist, an empty frame if it has no rows
+    or can't be parsed, so a bad file shows a message instead of stopping the app."""
+    if not ROSTER_PATH.exists():
+        return None
+    try:
+        return pd.read_csv(ROSTER_PATH)
+    except (pd.errors.EmptyDataError, pd.errors.ParserError):
+        return pd.DataFrame()
+
+
+def _first(df: pd.DataFrame, col: str, default: str = "—"):
+    """First non-missing value of a column, or a default if the column is absent."""
+    if col in df.columns and df[col].notna().any():
+        return df[col].dropna().iloc[0]
+    return default
+
+
+def _text_col(df: pd.DataFrame, col: str) -> pd.Series:
+    """A display column with '—' for missing values or a missing column."""
+    if col in df.columns:
+        return df[col].fillna("—")
+    return pd.Series("—", index=df.index)
 
 
 def _apply_scenario():
@@ -124,6 +157,25 @@ pool_note = (f"Percentiles vs. {len(reference)} NBA players with ≥{MIN_REFEREN
              f"Percentiles vs. the {len(results)} candidates only (no league pool loaded)")
 snapshot = ", ".join(sorted(results["retrieved_date"].astype(str).unique()))
 seasons = ", ".join(sorted(results["season"].astype(str).unique()))
+
+# OKC's roster through the same model. Diagnostic only: it never changes candidate scores.
+okc, roster_issues, okc_stats_season = None, [], None
+roster_raw = _read_roster()
+if roster_raw is not None and not roster_raw.empty:
+    if reference is not None:
+        okc_stats_season = seasons_in_data[0]
+    else:
+        league_files = sorted((ROOT / "data" / "processed").glob("league_players_*.csv"))
+        if league_files:
+            okc_stats_season = league_files[-1].stem.replace("league_players_", "")
+    if okc_stats_season is not None:
+        league_path = ROOT / "data" / "processed" / f"league_players_{okc_stats_season}.csv"
+        okc, roster_issues = score_roster(
+            roster_raw, _load_league(str(league_path), _mtime(league_path)),
+            weights, use_groups=use_groups, reference=reference)
+okc_scored = okc[okc["scored"]] if okc is not None else None
+# Candidate-vs-OKC comparisons need both scored against the same league pool.
+comparable = okc is not None and reference is not None
 
 with st.sidebar:
     st.caption("Normalized weights: " +
@@ -193,8 +245,48 @@ def data_flags(row) -> str:
     return ", ".join(flags) or "—"
 
 
-tab_dash, tab_rank, tab_cmp, tab_detail, tab_whatif, tab_data = st.tabs(
-    ["Dashboard", "Rankings", "Compare", "Player detail", "What-if", "Data & assumptions"])
+def _fmt(value, spec: str) -> str:
+    return "—" if value is None or pd.isna(value) else format(value, spec)
+
+
+def _fmt_exp(value) -> str:
+    """NBA.com experience: 'R' = rookie, otherwise years in the league."""
+    s = str(value).strip()
+    if s.upper() == "R":
+        return "Rookie"
+    try:
+        n = int(float(s))
+    except ValueError:
+        return "—"
+    return f"{n} yr" if n == 1 else f"{n} yrs"
+
+
+def okc_vs_candidate_table(cand_row, okc_row) -> pd.DataFrame:
+    """Side-by-side profile of a candidate and an OKC player, same model and pool."""
+    def col(r, on_okc: bool) -> dict:
+        if on_okc:
+            sample = r["sample_label"]
+            team = r.get("stats_team")
+        else:
+            sample = "Small sample" if r.get("low_sample") else "Sufficient sample"
+            team = r.get("stats_team") if isinstance(r.get("stats_team"), str) else r.get("team")
+        return {
+            "Fit score (current weights)": _fmt(r["fit_score"], ".1f"),
+            **{COMPONENT_LABELS[c]: _fmt(r[c], ".0f") for c in COMPONENTS},
+            QUALITY_LABEL: _fmt(r[QUALITY_COLUMN], ".1f"),
+            "USG%": _fmt(r["usg_pct"], ".1f"),
+            f"Minutes ({okc_stats_season})": _fmt(r["minutes"], ".0f"),
+            "Sample": sample,
+            "Position group": r.get("role_group") if isinstance(r.get("role_group"), str) else "—",
+            f"Team in {okc_stats_season}": team if isinstance(team, str) else "—",
+        }
+    return pd.DataFrame({f"{cand_row['player_name']} (candidate)": col(cand_row, False),
+                         f"{okc_row['player_name']} (OKC)": col(okc_row, True)})
+
+
+tab_dash, tab_roster, tab_rank, tab_cmp, tab_detail, tab_whatif, tab_data = st.tabs(
+    ["Dashboard", "OKC roster", "Rankings", "Compare", "Player detail", "What-if",
+     "Data & assumptions"])
 
 # ------------------------------------------------------------------ dashboard
 with tab_dash:
@@ -215,21 +307,27 @@ with tab_dash:
                            yaxis=dict(autorange="reversed"))
         st.plotly_chart(wfig, width="stretch")
         st.subheader("OKC roster context")
-        if ROSTER_PATH.exists():
-            roster = pd.read_csv(ROSTER_PATH)
-            if reference is not None:
-                roster = roster.merge(reference[["player_id", "minutes", "usg_pct"]],
-                                      on="player_id", how="left")
-            st.caption(f"{roster['roster_season'].iloc[0]} roster, retrieved "
-                       f"{roster['retrieved_date'].iloc[0]} from {roster['source'].iloc[0]}. "
+        roster = roster_raw.copy() if roster_raw is not None else None
+        if roster is not None and not roster.empty:
+            if reference is not None and "player_id" in roster.columns:
+                ids = pd.to_numeric(roster["player_id"], errors="coerce")
+                stats = reference.drop_duplicates("player_id").set_index("player_id")
+                roster["minutes"] = ids.map(stats["minutes"])
+                roster["usg_pct"] = ids.map(stats["usg_pct"])
+            st.caption(f"{_first(roster, 'roster_season', 'Current')} roster, retrieved "
+                       f"{_first(roster, 'retrieved_date')} from {_first(roster, 'source')}. "
                        "Usage/minutes are from the stats season where available.")
             show = [c for c in ["player_name", "position", "age", "minutes", "usg_pct"]
                     if c in roster.columns]
-            st.dataframe(roster[show].sort_values(show[-1], ascending=False),
-                         hide_index=True, width="stretch", height=260,
-                         column_config={"usg_pct": st.column_config.NumberColumn(
-                             "USG%", format="%.1f"),
-                             "minutes": st.column_config.NumberColumn(format="%.0f")})
+            if show:
+                st.dataframe(roster[show].sort_values(show[-1], ascending=False),
+                             hide_index=True, width="stretch", height=260,
+                             column_config={"usg_pct": st.column_config.NumberColumn(
+                                 "USG%", format="%.1f"),
+                                 "minutes": st.column_config.NumberColumn(format="%.0f")})
+        elif roster is not None:
+            st.warning("The roster file is empty or unreadable. Run "
+                       "`python -m src.data_ingestion` to refresh it.")
         else:
             st.info("Roster not loaded. Run `python -m src.data_ingestion` to pull OKC's "
                     "current roster.")
@@ -241,6 +339,115 @@ with tab_dash:
         counts = results["acq_category"].value_counts()
         st.caption("Feasibility mix: " + " · ".join(
             f"{ACQ_ICON[k]} {counts.get(k, 0)}" for k in ["plausible", "uncertain", "unlikely"]))
+
+# ------------------------------------------------------------------ OKC roster
+with tab_roster:
+    st.subheader("OKC roster through the current model")
+    if okc is None:
+        if roster_raw is not None and roster_raw.empty:
+            st.warning("The roster file is empty or unreadable, so there's nothing to show. "
+                       "Run `python -m src.data_ingestion` to refresh it.")
+        else:
+            st.info("Roster or league stats not loaded. Run `python -m src.data_ingestion` to "
+                    "pull OKC's roster and the league stats.")
+    else:
+        roster_season = _first(okc, "roster_season", "Current")
+        stats_dates = okc["stats_retrieved_date"].dropna().astype(str).unique()
+        pool_text = (
+            ", with the same model, percentile pool and slider weights as the candidates."
+            if comparable else
+            f". The candidate list on screen isn't scored against that league pool "
+            f"({'synthetic sample' if is_synthetic else 'uploaded data'}), so OKC players use "
+            f"the {okc_stats_season} league pool with the same model and slider weights, and "
+            "candidate-vs-OKC comparisons are switched off.")
+        st.caption(
+            f"{roster_season} roster retrieved {_first(okc, 'retrieved_date')} "
+            f"from {_first(okc, 'source')}. Scores use {okc_stats_season} NBA stats"
+            + (f" (retrieved {', '.join(stats_dates)})" if len(stats_dates) else "")
+            + pool_text)
+        st.info(
+            "**Diagnostic view.** This is the existing, generic model applied to OKC's own players. "
+            "It isn't an OKC-specific needs model yet, so read high and low scores as the model's "
+            "view, not established facts. Players with fewer than "
+            f"{MIN_REFERENCE_MINUTES:.0f} minutes in {okc_stats_season}, or no "
+            f"{okc_stats_season} stats at all, are listed but not scored.")
+
+        status = okc["sample_status"]
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Roster players", len(okc))
+        k2.metric("Scored", int(okc["scored"].sum()),
+                  help=f"At least {MIN_REFERENCE_MINUTES:.0f} minutes in {okc_stats_season}.")
+        k3.metric("Small sample", int((status == "small").sum()),
+                  help="Scored, but under 800 minutes; treat with caution.")
+        k4.metric("Not scored", int((~okc["scored"]).sum()),
+                  help="Too few minutes, no stats in the reference season, or a bad roster record.")
+
+        short_status = {"ok": "Scored", "small": "Scored · small sample",
+                        "insufficient": "Not scored · too few minutes",
+                        "no_stats": f"Not scored · no {okc_stats_season} stats",
+                        "invalid_id": "Not scored · bad roster record"}
+        roster_table = pd.DataFrame({
+            "Player": okc["player_name"],
+            "Status": okc["sample_status"].map(short_status),
+            "Pos": _text_col(okc, "position"),
+            "Experience": (okc["experience"].map(_fmt_exp) if "experience" in okc
+                           else _text_col(okc, "experience")),
+            "Group": okc["role_group"].fillna("—"),
+            f"Team in {okc_stats_season}": okc["stats_team"].fillna("—"),
+            f"Min {okc_stats_season}": okc["minutes"],
+            "USG%": okc["usg_pct"].where(okc["scored"]),
+            "Fit": okc["fit_score"],
+            **{COMPONENT_LABELS[c]: okc[c] for c in COMPONENTS},
+            QUALITY_LABEL: okc[QUALITY_COLUMN].where(okc["scored"]),
+        })
+        roster_pct = {COMPONENT_LABELS[c]: st.column_config.ProgressColumn(
+            COMPONENT_LABELS[c], min_value=0, max_value=100, format="%.0f") for c in COMPONENTS}
+        st.dataframe(roster_table, hide_index=True, width="stretch",
+                     height=36 * len(roster_table) + 40,
+                     column_config={
+                         "Status": st.column_config.TextColumn(width="medium"),
+                         "Fit": st.column_config.NumberColumn(format="%.1f"),
+                         f"Min {okc_stats_season}": st.column_config.NumberColumn(format="%.0f"),
+                         "USG%": st.column_config.NumberColumn(format="%.1f"),
+                         QUALITY_LABEL: st.column_config.NumberColumn(format="%.1f",
+                                                                      help=QUALITY_HELP),
+                         **roster_pct})
+        if roster_issues:
+            st.warning("Roster data issues:\n\n- " + "\n- ".join(roster_issues))
+
+        p1, p2 = st.columns([3, 2], gap="large")
+        with p1:
+            st.markdown("**The model's picture of the team**")
+            prof = roster_profile(okc)
+            if prof.notna().any():
+                pfig = go.Figure(go.Bar(
+                    x=prof.values, y=[COMPONENT_LABELS[c] for c in COMPONENTS], orientation="h",
+                    marker_color=[COMP_COLORS[c] for c in COMPONENTS],
+                    text=[_fmt(v, ".0f") for v in prof.values], textposition="outside"))
+                pfig.add_vline(x=50, line_dash="dot", line_color="gray")
+                pfig.update_layout(height=240, margin=dict(l=0, r=30, t=10, b=0),
+                                   xaxis=dict(range=[0, 100], title="Minutes-weighted average"),
+                                   yaxis=dict(autorange="reversed"))
+                st.plotly_chart(pfig, width="stretch")
+                peer_text = ("at the same position" if use_groups else
+                             "across all positions (position groups are off)")
+                st.caption(
+                    f"Average of each component across the {int(okc['scored'].sum())} scored "
+                    f"players, weighted by their {okc_stats_season} minutes, not projected "
+                    f"{roster_season} roles. So injury-shortened seasons count less and "
+                    f"unscored players, including rookies, count for nothing. 50 = the median of "
+                    f"NBA players with {MIN_REFERENCE_MINUTES:.0f}+ minutes {peer_text}. A team "
+                    "average hides who actually plays together, so this is a starting point for "
+                    "the OKC identity work, not a needs model.")
+        with p2:
+            st.markdown("**Reading this table**")
+            st.markdown(
+                f"- **Team in {okc_stats_season}** is where the stats come from. Everyone listed "
+                f"is on OKC's current roster.\n"
+                f"- **Experience** comes from NBA.com (\"Rookie\" = no NBA seasons yet).\n"
+                "- NBA.com's roster feed doesn't mark two-way or training-camp contracts, so "
+                "contract status isn't shown rather than guessed.\n"
+                "- Unscored players show blank scores, never zeros.")
 
 # ------------------------------------------------------------------ rankings
 with tab_rank:
@@ -281,15 +488,29 @@ with tab_cmp:
     st.subheader("Compare candidates")
     picks = st.multiselect("Players", results["player_name"].tolist(),
                            default=results["player_name"].head(3).tolist(), max_selections=5)
-    if len(picks) < 2:
+    okc_picks: list[str] = []
+    if comparable and len(okc_scored):
+        okc_picks = st.multiselect(
+            "Add OKC players for reference", okc_scored["player_name"].tolist(), default=[],
+            max_selections=3,
+            help="Current OKC players with enough minutes to be scored, using the same model "
+                 "and pool. Shown with '(OKC)' after the name.")
+    elif okc is not None:
+        st.caption("OKC reference players are available only for real candidates scored "
+                   "against the league pool.")
+    if len(picks) + len(okc_picks) < 2:
         st.info("Pick at least two players.")
     else:
         sub = results[results["player_name"].isin(picks)]
+        okc_sub = (okc_scored[okc_scored["player_name"].isin(okc_picks)]
+                   .assign(player_name=lambda d: d["player_name"] + " (OKC)")
+                   if okc_picks else None)
+        chart_sub = pd.concat([sub, okc_sub], ignore_index=True) if okc_picks else sub
         c1, c2 = st.columns(2, gap="large")
         with c1:
             radar = go.Figure()
             labels = [COMPONENT_LABELS[c] for c in COMPONENTS]
-            for _, r in sub.iterrows():
+            for _, r in chart_sub.iterrows():
                 radar.add_scatterpolar(r=[r[c] for c in COMPONENTS] + [r[COMPONENTS[0]]],
                                        theta=labels + [labels[0]], name=r["player_name"],
                                        fill="toself", opacity=0.55)
@@ -300,7 +521,8 @@ with tab_cmp:
             st.plotly_chart(radar, width="stretch")
         with c2:
             st.markdown("**What the current weights make of them**")
-            st.plotly_chart(contribution_chart(sub, height=110 * len(sub) + 60), width="stretch")
+            st.plotly_chart(contribution_chart(chart_sub, height=110 * len(chart_sub) + 60),
+                            width="stretch")
         st.markdown("**Side by side**")
         side = {}
         for _, r in sub.iterrows():
@@ -321,7 +543,28 @@ with tab_cmp:
                 "Asset cost": r["asset_cost_category"],
                 "Data flags": data_flags(r),
             }
+        for _, r in (okc_sub.iterrows() if okc_picks else []):
+            side[r["player_name"]] = {
+                "Fit score": f"{r['fit_score']:.1f}",
+                **{COMPONENT_LABELS[c]: f"{r[c]:.0f}" for c in COMPONENTS},
+                "3P% (raw → adjusted)": f"{r['fg3_pct']:.3f} → {r['fg3_pct_adj']:.3f}",
+                "3PA / 100": f"{r['fg3a_per100']:.1f}",
+                "AST% / TOV%": f"{r['ast_pct']:.1f} / {r['tov_pct']:.1f}",
+                "Matchup FG% vs exp.": (f"{r['d_fg_diff']:+.1f}" if pd.notna(r["d_fg_diff"])
+                                        else "—"),
+                "USG%": f"{r['usg_pct']:.1f}",
+                "Minutes": f"{r['minutes']:.0f}",
+                QUALITY_LABEL: (f"{r[QUALITY_COLUMN]:.1f}" if pd.notna(r[QUALITY_COLUMN])
+                                else "—"),
+                "Contract": "—",
+                "Feasibility": "On OKC roster",
+                "Asset cost": "—",
+                "Data flags": "small sample" if r["sample_status"] == "small" else "—",
+            }
         st.dataframe(pd.DataFrame(side), width="stretch")
+        if okc_picks:
+            st.caption("OKC players are scored by the same generic model. A candidate scoring "
+                       "higher doesn't show he would improve OKC; the model isn't team-specific yet.")
 
 # ------------------------------------------------------------------ detail
 with tab_detail:
@@ -367,6 +610,52 @@ with tab_detail:
             st.markdown(" · ".join(links) + f" · last verified {row.get('last_verified', '—')}")
         if isinstance(row.get("notes"), str) and row["notes"].strip():
             st.caption(f"Notes: {row['notes']}")
+
+    st.markdown("**Compared with OKC's current roster**")
+    if okc is None:
+        st.info("OKC roster not loaded, so there's nothing to compare against.")
+    elif not comparable:
+        st.info("Comparisons with OKC players need real candidates scored against the same "
+                "league pool as the roster, so they're switched off for this dataset.")
+    else:
+        rel = suggest_relationship(row, okc)
+        st.markdown(f"Suggested relationship: **{rel.kind}** · *heuristic, not a fact*")
+        st.caption(rel.reason)
+        cand_key = normalize_player_id(pd.Series([row["player_id"]])).iloc[0]
+        pool = okc_scored[okc_scored["player_key"] != cand_key]
+        options = ["No direct comparison"] + pool["player_name"].tolist()
+        default = options.index(rel.incumbent_name) if rel.incumbent_name in options else 0
+        pick = st.selectbox(
+            "Compare with an OKC player", options, index=default,
+            key=f"okc_cmp_{row['player_id']}",
+            help="Defaults to the heuristic's suggestion. Pick any scored OKC player, or none.")
+        if pick != options[0]:
+            inc = pool[pool["player_name"] == pick].iloc[0]
+            t1, t2 = st.columns([5, 4], gap="medium")
+            with t1:
+                st.dataframe(okc_vs_candidate_table(row, inc), width="stretch")
+            with t2:
+                gfig = go.Figure()
+                comp_labels = [COMPONENT_LABELS[c] for c in COMPONENTS]
+                for r_, nm, colr in [(row, row["player_name"], OKC_NAVY),
+                                     (inc, f"{inc['player_name']} (OKC)", "#9BB7CC")]:
+                    gfig.add_bar(x=comp_labels, y=[r_[c] for c in COMPONENTS], name=nm,
+                                 marker_color=colr, text=[_fmt(r_[c], ".0f") for c in COMPONENTS],
+                                 textposition="outside")
+                gfig.update_layout(barmode="group", height=330,
+                                   margin=dict(l=0, r=10, t=10, b=0),
+                                   yaxis=dict(range=[0, 112], title="Component score (0-100)"),
+                                   legend=dict(orientation="h", y=-0.2))
+                st.plotly_chart(gfig, width="stretch")
+        not_scored = okc.loc[~okc["scored"], "player_name"].tolist()
+        if not_scored:
+            st.caption(f"Can't be compared (too few or no {okc_stats_season} minutes): "
+                       + ", ".join(not_scored) + ".")
+        st.caption(
+            "Both players are scored by the same generic model and pool. A higher score doesn't "
+            "show that he would improve OKC, because the model isn't team-specific yet. The "
+            f"relationship label uses position group, a {REPLACEMENT_MAX_GAP:.0f}-point profile "
+            f"gap and the {USAGE_BAND[1]:.0f}% usage cap for role players.")
 
     st.markdown("**Statistical evidence**")
     mt = ex["metrics"]
@@ -448,4 +737,8 @@ with tab_data:
   steals/blocks miss positioning, screen navigation and team defense.
 - **Position groups come from NBA.com's coarse listings** (plus height for forwards). Override
   them per player with `role_group_override` in the manual file.
+- **OKC roster view and comparisons** apply the same generic model to OKC's players. The
+  replacement / complementary / unclear labels are a simple heuristic (position group,
+  profile gap, usage cap), not a statement about how OKC would use a player. Roster players
+  without enough minutes in the stats season are listed but not scored.
 """)

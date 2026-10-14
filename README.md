@@ -15,7 +15,7 @@ as separate, inspectable signals.
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest
+python -m pytest                   # FULL_APP_TEST=1 also walks every player page
 streamlit run app.py
 ```
 
@@ -59,6 +59,14 @@ python -m src.build_candidates --season 2025-26
 ```
 Joins your list to the stats by NBA.com player ID and reports any name it can't match
 (it never guesses). Then `streamlit run app.py` and pick **Real candidates**.
+
+## OKC roster view
+
+The **OKC roster** tab runs OKC's current roster through the same model, pool and weights
+as the candidates. Players with under 500 minutes in the stats season (or no stats, e.g.
+rookies) are listed but not scored. On **Player detail** and **Compare** you can put a
+candidate next to an OKC player. The suggested relationship (potential replacement /
+complementary addition / unclear role) is a simple heuristic in `src/roster.py`, not a fact.
 
 ## How the score works
 
