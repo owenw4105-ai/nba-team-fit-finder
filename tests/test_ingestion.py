@@ -1,4 +1,5 @@
 """Tests for the transform layer, using small fake NBA.com-shaped tables."""
+import json
 from datetime import date
 
 import numpy as np
@@ -6,8 +7,10 @@ import pandas as pd
 import pytest
 
 from src.build_candidates import build, is_verified, normalize_name, resolve_ids
+import src.data_ingestion as di
 from src.data_ingestion import (check_columns, height_to_inches, role_group_from,
-                                to_fraction, to_percent_points, transform_league)
+                                to_fraction, to_percent_points, transform_league,
+                                ts_fraction)
 
 
 def fake_raw(ast_scale=1.0):
@@ -45,10 +48,42 @@ def test_to_fraction_detects_percentages():
     assert to_fraction(pd.Series([0.38])).tolist() == pytest.approx([0.38])
 
 
+def test_to_fraction_rejects_values_impossible_on_either_scale():
+    with pytest.raises(ValueError, match="FT_PCT.*outside 0-1"):
+        to_fraction(pd.Series([80.0, 150.0]), "FT_PCT")
+    with pytest.raises(ValueError, match="FG3_PCT"):
+        to_fraction(pd.Series([0.38, -0.1]), "FG3_PCT")
+
+
+def test_to_fraction_keeps_missing_values_missing():
+    out = to_fraction(pd.Series([0.38, np.nan]))
+    assert out.iloc[0] == pytest.approx(0.38) and pd.isna(out.iloc[1])
+    assert to_fraction(pd.Series([np.nan, np.nan])).isna().all()
+
+
+def test_ts_pct_above_1_is_valid_and_never_rescaled():
+    # Tiny samples (and-ones, free throws only) push TS% above 1. The old rule divided
+    # the whole column by 100 as soon as one value passed 1.5; now nothing is rescaled.
+    vals = [0.58, 1.136, 1.39, 0.0]
+    assert ts_fraction(pd.Series(vals)).tolist() == pytest.approx(vals)
+
+
+def test_ts_pct_on_an_unclear_scale_fails_loudly():
+    with pytest.raises(ValueError, match="TS_PCT.*outside 0-1.5"):
+        ts_fraction(pd.Series([58.0, 60.0]))
+
+
 def test_transform_is_scale_invariant():
     a = transform_league(fake_raw(ast_scale=1), "2025-26")
     b = transform_league(fake_raw(ast_scale=100), "2025-26")
     assert a["ast_pct"].tolist() == pytest.approx(b["ast_pct"].tolist())
+
+
+def test_ts_pct_with_a_tiny_sample_outlier_keeps_everyone_else_unchanged():
+    raw = fake_raw()
+    raw["advanced"] = raw["advanced"].assign(TS_PCT=[0.58, 0.60, 1.4])
+    df = transform_league(raw, "2025-26")
+    assert df.sort_values("player_id")["ts_pct"].tolist() == pytest.approx([0.58, 0.60, 1.4])
 
 
 # ------------------------------------------------------------ positions
@@ -167,3 +202,150 @@ def test_current_team_overrides_stats_team():
     al = out[out.player_name == "Al Guard"].iloc[0]
     assert bo["team"] == "DET" and bo["stats_team"] == "BBB"
     assert al["team"] == "AAA"
+
+
+# ------------------------------------------------------------ provenance date
+def test_retrieved_date_comes_from_the_argument_when_raw_tables_carry_none():
+    raw = fake_raw()
+    raw["totals"] = raw["totals"].drop(columns="retrieved_date")
+    assert (transform_league(raw, "2025-26", "2026-10-15")["retrieved_date"]
+            == "2026-10-15").all()
+    assert (transform_league(raw, "2025-26")["retrieved_date"] == "unknown").all()
+
+
+def test_legacy_raw_files_with_a_date_column_still_rebuild_identically():
+    legacy = transform_league(fake_raw(), "2025-26")           # date column 2026-10-13
+    raw = fake_raw()
+    raw["totals"] = raw["totals"].drop(columns="retrieved_date")
+    new = transform_league(raw, "2025-26", "2026-10-13")       # date from manifest
+    pd.testing.assert_frame_equal(legacy, new)
+
+
+# ------------------------------------------------------------ fetch layer (no network)
+class _FakeResponse:
+    def __init__(self, text):
+        self._text = text
+
+    def get_response(self):
+        return self._text
+
+
+class _FakeEndpoint:
+    def __init__(self, name, df):
+        self.endpoint = name
+        self.parameters = {"Season": "2025-26"}
+        self._df = df
+        self.nba_response = _FakeResponse(json.dumps(
+            {"resultSets": [{"headers": list(df.columns), "rowSet": df.values.tolist()}]},
+            indent=1) + "\n ")                               # odd spacing kept verbatim
+
+    def get_data_frames(self):
+        return [self._df.copy()]
+
+
+@pytest.fixture
+def fake_league_api(monkeypatch, tmp_path):
+    from nba_api.stats.endpoints import (leaguedashplayerstats, leaguedashptdefend,
+                                         playerindex)
+    raw = fake_raw()
+    raw["totals"] = raw["totals"].drop(columns="retrieved_date")   # as NBA.com sends it
+    state = {"fail": set()}
+
+    def player_stats(**kw):
+        name = ("advanced" if kw["measure_type_detailed_defense"] == "Advanced" else
+                "per100" if kw["per_mode_detailed"] == "Per100Possessions" else "totals")
+        if name in state["fail"]:
+            raise ConnectionError("simulated outage")
+        return _FakeEndpoint(name, raw[name])
+
+    def defense(**kw):
+        if "defense" in state["fail"]:
+            raise ConnectionError("simulated outage")
+        return _FakeEndpoint("defense", raw["defense"])
+
+    monkeypatch.setattr(leaguedashplayerstats, "LeagueDashPlayerStats", player_stats)
+    monkeypatch.setattr(playerindex, "PlayerIndex",
+                        lambda **kw: _FakeEndpoint("player_index", raw["player_index"]))
+    monkeypatch.setattr(leaguedashptdefend, "LeagueDashPtDefend", defense)
+    monkeypatch.setattr(di, "RAW_DIR", tmp_path / "raw")
+    monkeypatch.setattr(di, "_call_with_retries", lambda req, label: req())
+    return {"raw": raw, "state": state, "dir": tmp_path / "raw" / "2025-26"}
+
+
+def test_raw_files_are_unmodified_copies_and_metadata_is_separate(fake_league_api):
+    frames, manifest = di.fetch_raw("2025-26", pause=0)
+    folder = fake_league_api["dir"]
+    for name in di.RAW_FILES:
+        saved = pd.read_csv(folder / f"{name}.csv")
+        assert list(saved.columns) == list(fake_league_api["raw"][name].columns)
+        assert "retrieved_date" not in saved.columns
+        body = (folder / f"{name}.response.json").read_text(encoding="utf-8")
+        assert body.endswith("\n ")                      # byte-for-byte, odd spacing kept
+    on_disk = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    assert on_disk == manifest
+    assert on_disk["season"] == "2025-26" and on_disk["retrieved_date"]
+    assert on_disk["retrieved_at"] and on_disk["nba_api_version"]
+    assert set(on_disk["tables"]) == set(di.RAW_FILES)
+    assert on_disk["tables"]["totals"]["rows"] == 3
+
+
+def test_fresh_download_and_offline_rebuild_give_the_same_league_file(fake_league_api):
+    frames, manifest = di.fetch_raw("2025-26", pause=0)
+    fresh = transform_league(frames, "2025-26", manifest["retrieved_date"])
+    rebuilt = transform_league(di.load_raw("2025-26"), "2025-26",
+                               di.read_manifest("2025-26")["retrieved_date"])
+    pd.testing.assert_frame_equal(fresh, rebuilt)
+
+
+def test_failed_required_table_leaves_previous_raw_files_untouched(fake_league_api):
+    di.fetch_raw("2025-26", pause=0)
+    folder = fake_league_api["dir"]
+    before = {p.name: p.read_bytes() for p in folder.iterdir()}
+    fake_league_api["state"]["fail"] = {"advanced"}
+    with pytest.raises(ConnectionError):
+        di.fetch_raw("2025-26", pause=0)
+    assert {p.name: p.read_bytes() for p in folder.iterdir()} == before
+
+
+def test_skipped_optional_table_is_recorded_and_stale_file_ignored(fake_league_api):
+    di.fetch_raw("2025-26", pause=0)                       # first download has defense
+    fake_league_api["state"]["fail"] = {"defense"}
+
+    def no_defense(req, label):
+        if label == "defense":
+            raise RuntimeError("defense failed after 3 attempts")
+        return req()
+    di._call_with_retries = no_defense                     # restored by monkeypatch
+    frames, manifest = di.fetch_raw("2025-26", pause=0)
+    assert "defense" not in frames and manifest["skipped_optional"] == ["defense"]
+    assert (fake_league_api["dir"] / "defense.csv").exists()   # old file not deleted
+    assert "defense" not in di.load_raw("2025-26")              # ...but not used
+
+
+def test_legacy_raw_folder_without_manifest_still_loads(fake_league_api):
+    folder = fake_league_api["dir"]
+    folder.mkdir(parents=True)
+    for name, df in fake_raw().items():                    # totals has the date column
+        df.to_csv(folder / f"{name}.csv", index=False)
+    assert di.read_manifest("2025-26") == {}
+    df = transform_league(di.load_raw("2025-26"), "2025-26")
+    assert (df["retrieved_date"] == "2026-10-13").all()
+
+
+def test_scale_error_stops_the_build_without_writing_the_league_file(fake_league_api,
+                                                                    monkeypatch, tmp_path):
+    fake_league_api["raw"]["advanced"]["TS_PCT"] = [58.0, 60.0, 65.0]   # unclear scale
+    di.fetch_raw("2025-26", pause=0)
+    monkeypatch.setattr(di, "PROCESSED_DIR", tmp_path / "processed")
+    with pytest.raises(SystemExit, match="league file not written.*TS_PCT"):
+        di.main(["--season", "2025-26", "--from-raw"])
+    assert not (tmp_path / "processed" / "league_players_2025-26.csv").exists()
+
+
+def test_from_raw_rebuild_uses_the_manifest_date(fake_league_api, monkeypatch, tmp_path):
+    _, manifest = di.fetch_raw("2025-26", pause=0)
+    monkeypatch.setattr(di, "PROCESSED_DIR", tmp_path / "processed")
+    monkeypatch.setattr(di, "PROJECT_ROOT", tmp_path)       # for the printed path
+    di.main(["--season", "2025-26", "--from-raw"])
+    out = pd.read_csv(tmp_path / "processed" / "league_players_2025-26.csv")
+    assert len(out) == 3 and (out["retrieved_date"] == manifest["retrieved_date"]).all()

@@ -27,8 +27,11 @@ Three steps. Steps 1 and 3 are commands; step 2 is research.
 ```bash
 python -m src.data_ingestion --season 2025-26 --roster-season 2026-27
 ```
-Saves raw responses to `data/raw/2025-26/`, one tidy row per player to
-`data/processed/league_players_2025-26.csv`, and the roster to
+Saves raw responses to `data/raw/2025-26/`: per table, the body exactly as NBA.com sent
+it (`<table>.response.json`) and the table exactly as parsed (`<table>.csv`, nothing
+added), plus a separate `manifest.json` with the retrieval time and request parameters.
+Raw files are written only after every required table arrives. Also writes one tidy row
+per player to `data/processed/league_players_2025-26.csv`, and the roster to
 `data/processed/okc_roster.csv`. NBA.com can be slow; the script retries. To rebuild
 from saved raw files without the network: add `--from-raw`.
 
