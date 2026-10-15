@@ -80,6 +80,18 @@ are converted from a 0-100 scale when needed; other ratios such as `DRIVE_PTS_PC
 as NBA.com sends them, and an out-of-range value stops the build. The app and scores don't
 use them yet.
 
+## Tracking features (v2 inputs, not used by the model yet)
+
+`src/tracking_features.py` turns the committed tracking files into per-player features:
+catch-and-shoot 3P% (recomputed from makes and attempts) and 3PA per 36, plus deflections and
+3PT/2PT contests per 36. Each rate uses its own table's minutes (hustle covers only some
+games). Zero or missing minutes give a missing rate, never 0. A blank catch-and-shoot 3PA
+counts as 0 attempts only when the league file confirms 0 total 3PA; 0 attempts means volume 0
+and a missing 3P%. Every league player keeps a row. Shrinkage settings (`SHRINKAGE`: 3P% k = 150
+attempts, per-36 rates k = 100 minutes) are kept separate from the features and use v1's
+`shrink_toward_mean`; a confirmed 0 volume stays 0. Deflections and contests measure defensive
+**activity**, not effectiveness. Nothing in the app or the v1 model uses these yet.
+
 ## Defensive matchups (data only, not used by the model yet)
 
 ```bash
