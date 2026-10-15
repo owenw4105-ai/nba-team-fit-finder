@@ -146,15 +146,54 @@ def test_zero_attempts_make_percentages_missing_not_zero():
     assert row["catch_shoot_fg3a"] == 0                    # the count itself is kept
 
 
-def test_percentages_on_0_to_100_scale_are_converted():
+def test_bounded_rates_on_0_to_100_scale_are_converted():
     raw = raw_catch_shoot().assign(CATCH_SHOOT_FG3_PCT=[37.5, 40.0, 35.0, 30.0])
     out, _ = transform_tracking(raw, "catch_shoot", "2025-26")
     assert out["catch_shoot_fg3_pct"].tolist() == pytest.approx([0.375, 0.4, 0.35, 0.3])
 
 
+def test_hustle_shares_on_0_to_100_scale_are_converted():
+    raw = raw_hustle().assign(PCT_BOX_OUTS_OFF=[20.0, 25.0, 0.0, 50.0])
+    out, _ = transform_tracking(raw, "hustle", "2025-26")
+    assert out["pct_box_outs_off"].tolist() == pytest.approx([0.2, 0.25, 0.0, 0.5])
+
+
 def test_fraction_percentages_are_left_alone():
     out, _ = transform_tracking(raw_hustle(), "hustle", "2025-26")
     assert out["pct_box_outs_off"].tolist() == pytest.approx([0.2] * 4)
+
+
+def test_unbounded_ratios_above_one_are_never_rescaled():
+    # Real 2025-26 data: DRIVE_PTS_PCT reaches 2.0. It must not be divided by 100.
+    raw = raw_drives().assign(DRIVE_PTS_PCT=[0.25, 1.2, 2.0, 0.0],
+                              DRIVE_PASSES_PCT=[0.3, 0.4, 1.6, 0.2])
+    out, _ = transform_tracking(raw, "drives", "2025-26")
+    assert out["drive_pts_pct"].tolist() == pytest.approx([0.25, 1.2, 2.0, 0.0])
+    assert out["drive_passes_pct"].tolist() == pytest.approx([0.3, 0.4, 1.6, 0.2])
+
+
+def test_efg_up_to_1_5_is_valid_and_kept():
+    raw = raw_catch_shoot().assign(CATCH_SHOOT_EFG_PCT=[0.55, 1.5, 1.2, 0.0])
+    out, _ = transform_tracking(raw, "catch_shoot", "2025-26")
+    assert out["catch_shoot_efg_pct"].tolist() == pytest.approx([0.55, 1.5, 1.2, 0.0])
+
+
+def test_efg_on_an_unclear_scale_fails_loudly():
+    raw = raw_catch_shoot().assign(CATCH_SHOOT_EFG_PCT=[55.0, 60.0, 50.0, 52.0])
+    with pytest.raises(ValueError, match="catch_shoot_efg_pct.*outside 0-1.5"):
+        transform_tracking(raw, "catch_shoot", "2025-26")
+
+
+def test_bounded_rate_above_100_fails_loudly():
+    raw = raw_drives().assign(DRIVE_FG_PCT=[50.0, 45.0, 150.0, 40.0])  # 1.5 after /100
+    with pytest.raises(ValueError, match="drive_fg_pct"):
+        transform_tracking(raw, "drives", "2025-26")
+
+
+def test_negative_rate_fails_loudly():
+    raw = raw_hustle().assign(PCT_BOX_OUTS_DEF=[0.2, -0.1, 0.3, 0.4])
+    with pytest.raises(ValueError, match="pct_box_outs_def"):
+        transform_tracking(raw, "hustle", "2025-26")
 
 
 # ------------------------------------------------------------ joins to the league file
@@ -348,6 +387,18 @@ def test_from_raw_rebuild_writes_three_new_files_and_leaves_league_file_alone(
         assert len(out) == 4 and out["player_id"].is_unique
         assert (out["retrieved_date"] == "2026-10-14").all()
     assert hashlib.md5(lg_file.read_bytes()).hexdigest() == before
+
+
+def test_scale_error_stops_the_build_before_any_derived_file_is_written(fake_nba):
+    _, folder = ti.fetch_tracking_raw("2025-26", today="2026-10-14", pause=0)
+    hustle_csv = folder / "hustle.csv"            # hustle is built last
+    bad = pd.read_csv(hustle_csv)
+    bad.loc[0, "PCT_BOX_OUTS_OFF"] = 450.0        # impossible on either scale
+    bad.to_csv(hustle_csv, index=False)
+    with pytest.raises(SystemExit, match="no derived files written.*pct_box_outs_off"):
+        ti.main(["--season", "2025-26", "--from-raw", str(folder)])
+    processed = fake_nba / "processed"
+    assert not processed.exists() or not list(processed.glob("tracking_*"))
 
 
 def test_network_is_blocked_during_tests():

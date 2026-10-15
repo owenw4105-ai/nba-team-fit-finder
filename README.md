@@ -72,7 +72,10 @@ table, the response body exactly as NBA.com sent it (`<table>.response.json`) an
 exactly as nba_api parsed it (`<table>.csv`, nothing added). Retrieval time, season and request
 parameters are in a separate `manifest.json`. Three cleaned files are written:
 `data/processed/tracking_{catch_shoot,drives,hustle}_<season>.csv` (one row per player ID;
-missing values stay missing). The app and scores don't use them yet.
+missing values stay missing). Only rates that cannot exceed 1 (FG%, 3P%, FT%, hustle shares)
+are converted from a 0-100 scale when needed; other ratios such as `DRIVE_PTS_PCT` are kept
+as NBA.com sends them, and an out-of-range value stops the build. The app and scores don't
+use them yet.
 
 ## OKC roster view
 

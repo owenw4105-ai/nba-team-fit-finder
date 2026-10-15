@@ -14,8 +14,8 @@ Same two-layer design as ``src/data_ingestion.py``:
   Retrieval details (time, season, request parameters, row counts, nba_api version)
   go in a separate ``manifest.json``, never into the data files.
 * **Transform** (pure pandas, unit-tested): validates the schema, cleans IDs, removes
-  duplicate players, keeps missing values as missing, puts percentages on a 0-1 scale,
-  and writes one derived file per table:
+  duplicate players, keeps missing values as missing, checks percentage scales (only
+  rates that cannot exceed 1 are ever rescaled), and writes one derived file per table:
   ``data/processed/tracking_{catch_shoot,drives,hustle}_<season>.csv``.
   These are new files. The existing league, roster and candidate files are untouched.
 
@@ -38,7 +38,7 @@ import numpy as np
 import pandas as pd
 
 from src.data_ingestion import (PROCESSED_DIR, PROJECT_ROOT, RAW_DIR, SOURCE_LABEL,
-                                _call_with_retries, league_path, to_fraction)
+                                _call_with_retries, league_path)
 
 SEASON_TYPE = "Regular Season"      # explicit on every request and in every output row
 
@@ -66,6 +66,20 @@ _RENAMES = {"PLAYER_ID": "player_id", "PLAYER_NAME": "player_name", "TEAM_ID": "
             "TEAM_ABBREVIATION": "team", "GP": "games", "G": "games", "AGE": "age",
             "MIN": "minutes_tracking", "W": "wins", "L": "losses"}
 _PCT_RE = re.compile(r"(^pct_|_pct($|_))")
+
+# Rates that cannot exceed 1 (made/attempts, or a share of a total). A value above 1 can
+# only mean NBA.com sent the column on a 0-100 scale, so these are the ONLY columns that
+# are ever rescaled. After that, every value must lie in 0-1 or the build stops.
+BOUNDED_RATES = {
+    "catch_shoot_fg_pct", "catch_shoot_fg3_pct", "drive_fg_pct", "drive_ft_pct",
+    "pct_loose_balls_recovered_off", "pct_loose_balls_recovered_def",
+    "pct_box_outs_off", "pct_box_outs_def", "pct_box_outs_team_reb", "pct_box_outs_reb",
+}
+# eFG% legitimately reaches 1.5 (every shot a made three), so its scale cannot be inferred.
+# It is kept as sent, and a value outside 0-1.5 stops the build.
+EFG_RATES = {"catch_shoot_efg_pct": 1.5}
+# Every other "*_PCT" column (e.g. DRIVE_PTS_PCT, which reaches 2.0 in 2025-26 data) is a
+# ratio whose upper bound is not fixed. Those are kept exactly as NBA.com sends them.
 
 
 # ======================================================================
@@ -214,7 +228,10 @@ def transform_tracking(raw: pd.DataFrame, table: str, season: str,
       keeps the row with the most tracked minutes (or games), and is reported.
     * Missing values stay missing. Counts are never filled with 0, and a percentage
       with 0 attempts becomes missing rather than 0%.
-    * Percentages are put on a 0-1 scale (NBA.com has used both scales).
+    * Percentage scales are checked, never guessed column-wide. Only rates that cannot
+      exceed 1 (``BOUNDED_RATES``) are converted from 0-100 when needed; eFG% must lie
+      in 0-1.5; other ratios are kept exactly as sent. A value that breaks these bounds
+      raises ``ValueError``.
     """
     check_tracking_columns({table: raw}, tables=[table])
     issues: list[str] = []
@@ -245,8 +262,10 @@ def transform_tracking(raw: pd.DataFrame, table: str, season: str,
                       f"{size_col or 'data'}: {', '.join(map(str, dup_ids[:5]))}")
 
     for col in df.columns:
-        if _PCT_RE.search(col):
-            df[col] = to_fraction(df[col])
+        if col in BOUNDED_RATES:
+            df[col] = _bounded_rate(df[col], table, col)
+        elif col in EFG_RATES:
+            _check_range(df[col], table, col, EFG_RATES[col])
     for pct, att in PCT_ATTEMPTS.items():
         if pct in df.columns and att in df.columns:
             zero = pd.to_numeric(df[att], errors="coerce") == 0
@@ -259,6 +278,25 @@ def transform_tracking(raw: pd.DataFrame, table: str, season: str,
     df["retrieved_date"] = stamp
     df["data_status"] = "OBSERVED"
     return df, issues
+
+
+def _check_range(s: pd.Series, table: str, col: str, upper: float) -> None:
+    v = pd.to_numeric(s, errors="coerce")
+    bad = (v < 0) | (v > upper)
+    if bad.any():
+        raise ValueError(
+            f"{table}: column {col} has {int(bad.sum())} value(s) outside 0-{upper:g} "
+            f"(range {v.min():g} to {v.max():g}). The scale is unclear, so nothing was "
+            "written. Check the raw file before rebuilding.")
+
+
+def _bounded_rate(s: pd.Series, table: str, col: str) -> pd.Series:
+    """A rate that cannot exceed 1: convert from 0-100 if needed, then require 0-1."""
+    v = pd.to_numeric(s, errors="coerce").astype(float)
+    if v.max() > 1:                       # NaN-safe: max() skips missing values
+        v = v / 100
+    _check_range(v, table, col, 1)
+    return v
 
 
 def validate_join(tracking: pd.DataFrame, league: pd.DataFrame,
@@ -325,11 +363,15 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(f"Folder holds season {manifest['season']}, not {args.season}.")
 
     check_tracking_columns(frames)          # all three valid before writing anything
+    try:                                    # transform all three before writing any file
+        built = {t: transform_tracking(frames[t], t, args.season, retrieved) for t in TABLES}
+    except ValueError as err:
+        raise SystemExit(f"\nBuild stopped, no derived files written: {err}")
     league = (pd.read_csv(league_path(args.season)) if league_path(args.season).exists()
               else None)
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     for table in TABLES:
-        derived, issues = transform_tracking(frames[table], table, args.season, retrieved)
+        derived, issues = built[table]
         out = derived_path(table, args.season)
         derived.to_csv(out, index=False)
         print(f"\nWrote {len(derived)} players to {_rel(out)}")
