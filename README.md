@@ -60,6 +60,20 @@ python -m src.build_candidates --season 2025-26
 Joins your list to the stats by NBA.com player ID and reports any name it can't match
 (it never guesses). Then `streamlit run app.py` and pick **Real candidates**.
 
+## Tracking data (data only, not used by the model yet)
+
+```bash
+python -m src.tracking_ingestion --season 2025-26             # 3 requests to NBA.com
+python -m src.tracking_ingestion --season 2025-26 --from-raw  # rebuild, no network
+```
+Downloads catch-and-shoot, drives and hustle stats for the regular season. Each download gets
+its own dated folder under `data/raw/<season>/tracking/` (never overwritten) containing, per
+table, the response body exactly as NBA.com sent it (`<table>.response.json`) and the table
+exactly as nba_api parsed it (`<table>.csv`, nothing added). Retrieval time, season and request
+parameters are in a separate `manifest.json`. Three cleaned files are written:
+`data/processed/tracking_{catch_shoot,drives,hustle}_<season>.csv` (one row per player ID;
+missing values stay missing). The app and scores don't use them yet.
+
 ## OKC roster view
 
 The **OKC roster** tab runs OKC's current roster through the same model, pool and weights
