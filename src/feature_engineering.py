@@ -19,6 +19,14 @@ import pandas as pd
 from src.config import (LOW_SAMPLE_MINUTES, METRICS, MIN_GROUP_SIZE, USAGE_BAND,
                         USAGE_PENALTY_PER_POINT, Metric)
 
+# Values are rounded to this many decimals before ranking, so two values that are equal
+# in exact arithmetic always tie, on every computer. Without it, a candidate (who is also
+# in the reference pool) could rank just above or below his own pool copy depending on
+# last-digit floating-point differences between machines. Metric values are at most a few
+# hundred in size (rates, percentages, per-100 counts), so 9 decimals is far finer than
+# any meaningful difference; tests/test_tie_determinism.py checks that on the real data.
+TIE_DECIMALS = 9
+
 
 def shrink_toward_mean(values: pd.Series, sample: pd.Series,
                        prior_mean: float | pd.Series, k: float) -> pd.Series:
@@ -59,9 +67,13 @@ def percentile_rank(values: pd.Series, reference: pd.Series,
     Uses the "mid-rank" definition: share of the reference strictly worse,
     plus half of the ties. So the median of a pool scores ~50 and the best
     value in a pool of n scores 100 - 50/n rather than a flat 100.
+
+    Values and reference are rounded to ``TIE_DECIMALS`` first, so ties don't depend
+    on last-digit floating-point noise.
     """
-    values = pd.to_numeric(values, errors="coerce").astype(float)
+    values = pd.to_numeric(values, errors="coerce").astype(float).round(TIE_DECIMALS)
     ref = pd.to_numeric(reference, errors="coerce").dropna().to_numpy(dtype=float)
+    ref = np.round(ref, TIE_DECIMALS)
     if ref.size == 0:
         return pd.Series(np.nan, index=values.index)
     if not higher_is_better:

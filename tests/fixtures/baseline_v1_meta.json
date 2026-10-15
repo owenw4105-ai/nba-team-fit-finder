@@ -1,0 +1,16 @@
+{
+  "description": "Golden outputs of the v1 fit model (Step 3, Patch 3.1).",
+  "season": "2025-26",
+  "inputs_sha256": {
+    "league": "86c278f1c2901b56de46241e320116a37efffd75312150f03c258109e5dfb85a",
+    "candidates": "4dfd760602e97bf9f95ef31cf69b5dea0d9d8b9eb87092554eca633a80291e3f",
+    "roster": "1d4b4290ea1f7f85c92181a2de58f1dd236ce4575c316de13f8618bb97ffb910"
+  },
+  "rows": {
+    "league_pool": 378,
+    "candidates": 190,
+    "roster": 21,
+    "relationships": 19
+  },
+  "regenerate_with": "python -m tests.baseline_v1 --write"
+}
