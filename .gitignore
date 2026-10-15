@@ -4,3 +4,4 @@ __pycache__/
 .agents/
 data/raw/
 .DS_Store
+data/processed/matchups_*.csv

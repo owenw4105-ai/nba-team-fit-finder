@@ -80,6 +80,23 @@ are converted from a 0-100 scale when needed; other ratios such as `DRIVE_PTS_PC
 as NBA.com sends them, and an out-of-range value stops the build. The app and scores don't
 use them yet.
 
+## Defensive matchups (data only, not used by the model yet)
+
+```bash
+python -m src.matchup_ingestion --season 2025-26             # 1 request to NBA.com (~20 MB)
+python -m src.matchup_ingestion --season 2025-26 --from-raw  # rebuild, no network
+```
+Downloads who-guarded-whom totals for the regular season in one league-wide request
+(`LeagueSeasonMatchups`, all filters blank). The raw download goes into its own dated folder
+under `data/raw/<season>/matchups/` (never overwritten): the response exactly as NBA.com sent
+it, the table exactly as parsed, and a separate `manifest.json` written last. The cleaned file
+`data/processed/matchups_<season>.csv` has one row per defender + offensive player (a traded
+defender's teams are combined, as NBA.com returns them) and is kept local, not in git.
+Minutes come from `MATCHUP_TIME_SEC`; the help-defense columns are left out because NBA.com
+does not fill them in; FG%/3P% with 0 attempts are blank. Every check runs before anything is
+written, and any failed check (bad IDs, a repeated pair, a season mismatch, minutes or
+percentages that don't add up, a non-zero help value) stops the build with examples.
+
 ## OKC roster view
 
 The **OKC roster** tab runs OKC's current roster through the same model, pool and weights
