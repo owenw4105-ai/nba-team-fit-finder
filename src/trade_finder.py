@@ -89,6 +89,20 @@ def needs_view(needs: pd.DataFrame, horizon: str) -> pd.DataFrame:
     return n[["Need", "Lasts", "reason"]].rename(columns={"reason": "Why"})
 
 
+def can_rescore(t: pd.DataFrame) -> bool:
+    """Targets files built before the sliders (step c7) lack the score components."""
+    from src.targets import SCORE_COLUMNS
+    return all(c in t.columns for c in SCORE_COLUMNS)
+
+
+def rescore(t: pd.DataFrame, weights: dict, quality_mix: dict,
+            cost_mix: dict) -> pd.DataFrame:
+    """Re-rank the targets with the app's slider settings."""
+    from src.targets import score_targets
+    out = score_targets(t, weights, quality_mix, cost_mix)
+    return out.sort_values("score", ascending=False).reset_index(drop=True)
+
+
 def quality_text(q, skill_text) -> str:
     """'72% (Point-of-attack defender 89%)'; older target files have no skill text."""
     if pd.isna(q):
@@ -102,7 +116,10 @@ def targets_view(t: pd.DataFrame) -> pd.DataFrame:
         "#": range(1, len(t) + 1), "Player": t["player_name"],
         "Team": t["team_slug"].map(team_name) + " (" + t["team_record"].astype(str) + ")",
         "Role": t["role"], "Defense": t["def_primary"], "Salary": t["cap_hit"].map(money),
-        "Price": t["price_tier"].str[2:], "How": t["route"]
+        "Price": t["price_tier"].str[2:],
+        "Moved last deadline": t.get("move_likelihood", pd.Series(float("nan"), index=t.index))
+        .map(lambda x: "" if pd.isna(x) else f"{x:.0%} of similar players"),
+        "How": t["route"]
         + t["send_out"].fillna("").map(lambda s: f": send {s}" if s else ""),
         "Tax": t["tax_change"].map(tax_text), "Fills": t["fills"].fillna(""),
         "Quality": [quality_text(q, txt) for q, txt in

@@ -68,3 +68,45 @@ def test_quality_text():
         "72% (Point-of-attack defender 89%)"
     assert tf.quality_text(0.5, "") == "50%"
     assert tf.quality_text(float("nan"), "x") == "unknown"
+
+
+def test_targets_view_shows_move_likelihood_when_present():
+    t = pd.DataFrame({"player_name": ["A"], "team_slug": ["utah-jazz"], "team_record": ["5-18"],
+                      "role": ["Spot-up spacer"], "def_primary": [""], "cap_hit": [3e6],
+                      "price_tier": ["3 several second-round picks"], "route": ["x"],
+                      "send_out": [""], "tax_change": [1e6], "fills": [""],
+                      "quality_pct": [0.5], "skill_text": [""], "score": [0.7],
+                      "move_likelihood": [0.24]})
+    v = tf.targets_view(t)
+    assert v.loc[0, "Moved last deadline"] == "24% of similar players"
+    assert v.loc[0, "Price"] == "several second-round picks"
+    assert tf.targets_view(t.drop(columns="move_likelihood")).loc[0, "Moved last deadline"] == ""
+
+
+@pytest.mark.skipif(not HAVE_DATA, reason="build steps 2-6 first")
+def test_weight_sliders_rerank_the_targets():
+    b = tf.load()
+    if not tf.can_rescore(b.targets):
+        pytest.skip("targets file predates the score components; rerun src.targets")
+    at = AppTest.from_file(PAGE, default_timeout=120).run()
+    assert not at.exception, at.exception
+    labels = [s.label for s in at.slider]
+    assert "Need fit" in labels and "Cost: likely to move" in labels
+    before = at.dataframe[2].value["Player"].tolist()
+    need = next(s for s in at.slider if s.label == "Need fit")
+    need.set_value(0).run()
+    assert not at.exception, at.exception
+    after = at.dataframe[2].value["Player"].tolist()
+    assert sorted(before) == sorted(after) and before != after
+
+
+def test_rescore_sorts_by_new_score():
+    t = pd.DataFrame({"player_name": ["A", "B"], "need_score": [1.0, 0.0],
+                      "skill_pct": [0.1, 0.9], "pie_pct": [0.1, 0.9],
+                      "price_score": [0.5, 0.5], "tax_score": [0.5, 0.5],
+                      "move_score": [0.5, 0.5]})
+    assert tf.can_rescore(t)
+    out = tf.rescore(t, {"need": 0, "quality": 100, "cost": 0}, {"skill": 70, "pie": 30},
+                     {"price": 1, "tax": 1, "move": 1})
+    assert list(out["player_name"]) == ["B", "A"]
+    assert not tf.can_rescore(t.drop(columns="move_score"))

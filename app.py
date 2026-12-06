@@ -60,7 +60,35 @@ st.subheader("3 · Targets")
 tab_now, tab_up, tab_detail = st.tabs(["Help now", "Upside bets", "Player detail"])
 
 with tab_now:
+    from src.targets import COST_MIX, QUALITY_MIX, WEIGHTS
     t = b.targets.copy()
+    if tf.can_rescore(t):
+        with st.expander("Adjust the ranking (weights)"):
+            st.caption("Defaults are hand-set starting points. Each group is rescaled to "
+                       "add up to 100%, so only the balance between sliders matters.")
+            w1, w2, w3 = st.columns(3)
+            weights = {"need": w1.slider("Need fit", 0, 100, int(WEIGHTS["need"] * 100), 5),
+                       "quality": w2.slider("Quality", 0, 100,
+                                            int(WEIGHTS["quality"] * 100), 5),
+                       "cost": w3.slider("Cost & availability", 0, 100,
+                                         int(WEIGHTS["cost"] * 100), 5)}
+            q1, c1, c2, c3 = st.columns(4)
+            skill = q1.slider("Quality: role skill vs PIE (% role skill)", 0, 100,
+                              int(QUALITY_MIX["skill"] * 100), 5)
+            cost = {"price": c1.slider("Cost: price tier", 0, 100,
+                                       round(COST_MIX["price"] * 100), 5),
+                    "tax": c2.slider("Cost: luxury tax", 0, 100,
+                                     round(COST_MIX["tax"] * 100), 5),
+                    "move": c3.slider("Cost: likely to move", 0, 100,
+                                      round(COST_MIX["move"] * 100), 5)}
+        t = tf.rescore(t, weights, {"skill": skill, "pie": 100 - skill}, cost)
+        shares = {k: v / (sum(weights.values()) or 1) for k, v in weights.items()}
+        rank_note = (f"Ranked {shares['need']:.0%} need fit (now + lasting), "
+                     f"{shares['quality']:.0%} quality ({skill}% role skill, "
+                     f"{100 - skill}% PIE), {shares['cost']:.0%} cost & availability.")
+    else:
+        rank_note = ("Ranked 60% need fit, 30% quality, 10% cost (rebuild targets to "
+                     "adjust the weights).")
     f1, f2, f3 = st.columns(3)
     tiers = sorted(t["price_tier"].dropna().unique())
     pick_tiers = f1.multiselect("Price", tiers, default=tiers, format_func=lambda s: s[2:])
@@ -70,8 +98,7 @@ with tab_now:
                         float(round(t["cap_hit"].max() / 1e6 + 0.5)), 0.5)
     t = t[t["price_tier"].isin(pick_tiers) & t["route"].isin(pick_routes)
           & (t["cap_hit"] <= max_sal * 1e6)]
-    st.caption(f"{len(t)} realistic players. Ranked 60% need fit (now + lasting), 30% quality "
-               "(last season's PIE percentile), 10% cost.")
+    st.caption(f"{len(t)} realistic players. {rank_note}")
     st.dataframe(tf.targets_view(t), hide_index=True, width="stretch", height=520)
 
 with tab_up:

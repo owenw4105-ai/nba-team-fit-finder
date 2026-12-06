@@ -38,20 +38,70 @@ def test_clifford_shape_is_second_round_tier():
     assert "minutes down sharply" in why and "outside the rotation" in why
 
 
-def test_seller_bench_player_goes_for_seconds_but_seller_starter_does_not():
+def test_seller_bench_player_goes_for_seconds_rotation_player_for_several():
     assert av.price_tier(row(posture="seller", mpg_now=16.0))[0] == av.TIER_SECONDS
-    assert av.price_tier(row(posture="seller", mpg_now=26.0, mpg_last=26.0))[0] == av.TIER_FIRST
+    assert av.price_tier(row(posture="seller", mpg_now=26.0, mpg_last=26.0))[0] == \
+        av.TIER_SEVERAL
 
 
-def test_last_season_starter_not_cheap_unless_minutes_collapsed():
-    assert av.price_tier(row(mpg_now=25.0, mpg_last=32.0))[0] == av.TIER_FIRST
+def test_rotation_player_costs_several_seconds_not_a_first():
+    # 2025-26 deadline: Dosunmu (26 mpg) went for 3 seconds, Alvarado for 2
+    t, why = av.price_tier(row(mpg_now=24.0, mpg_last=24.0, cap_hit=8_000_000))
+    assert t == av.TIER_SEVERAL and "not firsts" in why[-1]
+    assert av.price_tier(row(mpg_now=25.0, mpg_last=32.0))[0] == av.TIER_SEVERAL
     assert av.price_tier(row(mpg_now=10.0, mpg_last=32.0))[0] == av.TIER_SECONDS
 
 
-def test_big_contract_starter_or_high_pie_is_real_asset():
+def test_big_contract_or_high_pie_is_real_asset_cheap_starter_is_a_first():
     assert av.price_tier(row(cap_hit=20_000_000))[0] == av.TIER_ASSET
-    assert av.price_tier(row(mpg_now=30.0, mpg_last=30.0))[0] == av.TIER_ASSET
     assert av.price_tier(row(pie_last=13.0))[0] == av.TIER_ASSET
+    assert av.price_tier(row(mpg_now=30.0, mpg_last=30.0))[0] == av.TIER_FIRST
+    # young starter on a rookie deal: a core piece, not a protected first
+    assert av.price_tier(row(age=21, mpg_now=31.0, mpg_last=20.0))[0] == av.TIER_ASSET
+
+
+def test_tiers_sort_in_price_order():
+    tiers = [av.TIER_MINIMUM, av.TIER_SECONDS, av.TIER_SEVERAL, av.TIER_FIRST, av.TIER_ASSET]
+    assert tiers == sorted(tiers)
+    assert av.TIER_ASSET not in av.REALISTIC_TIERS
+
+
+# --- availability (2025-26 deadline evidence) ---------------------------------------------------
+
+def test_contender_core_is_untouchable():
+    r = row(posture="buyer", team_minutes_rank=2)
+    assert av.availability_status(r, av.RULES, 2026) == av.UNTOUCHABLE
+    assert av.availability_status(row(posture="middle", team_minutes_rank=2),
+                                  av.RULES, 2026) == av.AVAILABLE
+    assert av.availability_status(row(posture="buyer", team_minutes_rank=4),
+                                  av.RULES, 2026) == av.AVAILABLE
+
+
+def test_recent_high_pick_unlikely_unless_seller():
+    pick = dict(draft_year=2024, draft_number=6, team_minutes_rank=8)
+    assert av.availability_status(row(posture="middle", **pick), av.RULES, 2026) == av.UNLIKELY
+    assert av.availability_status(row(posture="seller", **pick), av.RULES, 2026) == \
+        av.AVAILABLE
+    old = dict(draft_year=2022, draft_number=6, team_minutes_rank=8)   # 5 drafts ago
+    assert av.availability_status(row(posture="middle", **old), av.RULES, 2026) == \
+        av.AVAILABLE
+    late = dict(draft_year=2025, draft_number=11, team_minutes_rank=8)
+    assert av.availability_status(row(posture="buyer", **late), av.RULES, 2026) == \
+        av.AVAILABLE
+
+
+def test_move_likelihood_shrinks_small_groups():
+    moves = pd.DataFrame({
+        "team_posture": ["seller"] * 4 + ["contender"] * 16,
+        "age_band": ["32+"] * 4 + ["24-27"] * 16,
+        "traded": [True, True, True, False] + [False] * 15 + [True]})
+    rates = av.move_rates(moves, prior=20)
+    overall = 4 / 20
+    assert rates["overall"] == pytest.approx(overall)
+    assert rates[("seller", "32+")] == pytest.approx((3 + 20 * overall) / 24)
+    assert av.move_likelihood("buyer", 25, rates) == pytest.approx((1 + 20 * overall) / 36)
+    assert av.move_likelihood("middle", 30, rates) == pytest.approx(overall)   # no data
+    assert pd.isna(av.move_likelihood("seller", 33, {}))
 
 
 def test_young_player_who_plays_gets_prospect_premium():

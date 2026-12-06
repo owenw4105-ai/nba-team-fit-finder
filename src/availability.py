@@ -14,8 +14,19 @@ Inputs (all committed files, no network):
 Output: ``data/processed/availability_<team>_<season>.csv`` (one row per player on another
 team's standard roster or two-way deal).
 
-The thresholds in ``RULES`` are starting points chosen by hand (2026-12-06) to be tuned
-after Owen reviews real results; they are not fitted to anything.
+The thresholds in ``RULES`` started as hand-set guesses (2026-12-06). Step 3 (c6, same
+day) reset the price tiers and added availability checks from the 2025-26 trade deadline
+(``deadline_moves_2025-26.csv``, see the project doc "deadline-2025-26-findings"):
+
+* Only 10 first-round picks moved all deadline; most rotation players went for seconds or
+  in player swaps. So a rotation player (15-28 mpg, up to $15M) now costs *several
+  seconds*, not a protected first. Firsts are for young players who play (McCain) or a
+  starter on a cheap deal; 28+ mpg on a bigger deal is a real asset (Jackson Jr., Zubac).
+* **Untouchable**: top-3 in minutes on a contender (0 of 30 moved).
+* **Unlikely**: a top-10 pick from the last 4 drafts on a contender or middle team (2 of 35
+  moved, both from sellers).
+* **Likely to move**: how often players with the same team position and age group were
+  traded at the 2025-26 deadline, pulled toward the overall rate for small groups.
 """
 from __future__ import annotations
 
@@ -35,9 +46,15 @@ from src.data_ingestion import PROCESSED_DIR, PROJECT_ROOT
 MANUAL_DIR = PROJECT_ROOT / "data" / "manual"
 
 TIER_MINIMUM = "1 minimum / two-way"
-TIER_SECONDS = "2 second-round picks"
-TIER_FIRST = "3 protected first / prospect"
-TIER_ASSET = "4 real asset"
+TIER_SECONDS = "2 one or two second-round picks"
+TIER_SEVERAL = "3 several second-round picks"
+TIER_FIRST = "4 protected first / prospect"
+TIER_ASSET = "5 real asset"
+REALISTIC_TIERS = (TIER_MINIMUM, TIER_SECONDS, TIER_SEVERAL, TIER_FIRST)
+
+AVAILABLE = "available"
+UNTOUCHABLE = "untouchable (top-3 minutes on a contender)"
+UNLIKELY = "unlikely (recent top-10 pick)"
 
 ROUTE_TPE = "picks only (trade exception)"
 ROUTE_MATCH = "salary matching"
@@ -58,7 +75,13 @@ RULES = {
     "seconds_max_cap_hit": 6_000_000,
     "first_max_cap_hit": 15_000_000,
     "young_age": 22,               # age <= this with real minutes: prospect premium
+    "young_starter_age": 24,       # age <= this with starter minutes: a core piece
     "high_pie": 12.0,              # last season PIE at/above this: real asset
+    # availability (2025-26 deadline evidence)
+    "core_minutes_rank": 3,        # top-N minutes on a contender: untouchable
+    "recent_drafts": 4,            # top-10 picks from this many drafts: unlikely ...
+    "high_pick": 10,               # ... unless the team is a seller
+    "likelihood_prior": 20,        # small groups pulled toward the overall trade rate
 }
 
 
@@ -178,12 +201,15 @@ def price_tier(r: pd.Series, rules: dict = RULES) -> tuple[str, list[str]]:
     if pd.notna(r.get("pie_last")) and r["pie_last"] >= rules["high_pie"]:
         why.append(f"PIE {r['pie_last']:.1f} last season")
         return TIER_ASSET, why
-    if hit > rules["first_max_cap_hit"] or starter:
-        why.append("starter role or big contract")
+    if hit > rules["first_max_cap_hit"]:
+        why.append("big contract")
         return TIER_ASSET, why
-    was_starter = pd.notna(mpg_last) and mpg_last >= rules["starter_mpg"]
-    if was_starter and not dropped:
-        why.append(f"starter-level minutes last season ({mpg_last:.1f} mpg)")
+    if starter and pd.notna(r.get("age")) and r["age"] <= rules["young_starter_age"]:
+        why.append(f"age {int(r['age'])} and starting: a core piece "
+                   "(Mathurin was the main price for Zubac)")
+        return TIER_ASSET, why
+    if starter:
+        why.append("starter minutes on a cheap deal")
         return TIER_FIRST, why
     if young and has_now and not fringe:
         why.append(f"age {int(r['age'])} and playing: prospect premium")
@@ -196,8 +222,56 @@ def price_tier(r: pd.Series, rules: dict = RULES) -> tuple[str, list[str]]:
         if seller:
             why.append(f"team is a seller ({r.get('team_record')})")
         return TIER_SECONDS, why
-    why.append("rotation player")
-    return TIER_FIRST, why
+    was_starter = pd.notna(mpg_last) and mpg_last >= rules["starter_mpg"]
+    if was_starter and not dropped:
+        why.append(f"starter-level minutes last season ({mpg_last:.1f} mpg)")
+    why.append("rotation player (last deadline: seconds or a player swap, not firsts)")
+    return TIER_SEVERAL, why
+
+
+# --- availability: who's off the table, who tends to move ------------------------------------
+
+def age_band(age) -> str:
+    """Same bands as src.deadline_moves (kept here so availability has no analysis import)."""
+    if pd.isna(age):
+        return "unknown"
+    if age <= 23:
+        return "23 and under"
+    if age <= 27:
+        return "24-27"
+    if age <= 31:
+        return "28-31"
+    return "32+"
+
+
+def move_rates(moves: pd.DataFrame | None, prior: float) -> dict:
+    """(posture, age band) -> shrunk share traded at the last deadline, plus 'overall'."""
+    if moves is None or not len(moves):
+        return {}
+    overall = moves["traded"].mean()
+    g = moves.groupby(["team_posture", "age_band"])["traded"].agg(["sum", "size"])
+    rates = {k: (r["sum"] + prior * overall) / (r["size"] + prior) for k, r in g.iterrows()}
+    rates["overall"] = overall
+    return rates
+
+
+def move_likelihood(posture: str, age, rates: dict) -> float:
+    if not rates:
+        return float("nan")
+    key = ("contender" if posture == "buyer" else posture, age_band(age))
+    return float(rates.get(key, rates["overall"]))
+
+
+def availability_status(r: pd.Series, rules: dict, draft_year_now: int) -> str:
+    if r.get("posture") == "buyer" and pd.notna(r.get("team_minutes_rank")) \
+            and r["team_minutes_rank"] <= rules["core_minutes_rank"]:
+        return UNTOUCHABLE
+    recent = (pd.notna(r.get("draft_year")) and pd.notna(r.get("draft_number"))
+              and r["draft_year"] > draft_year_now - rules["recent_drafts"]
+              and r["draft_number"] <= rules["high_pick"])
+    if recent and r.get("posture") != "seller":
+        return UNLIKELY
+    return AVAILABLE
 
 
 def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date) -> dict:
@@ -238,11 +312,27 @@ def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date) -> dict:
 
 
 def build(team_slug: str, season: str, salaries, team_cap, current, last, standings,
-          budget: Budget, as_of: date, rules: dict = RULES) -> pd.DataFrame:
+          budget: Budget, as_of: date, rules: dict = RULES,
+          player_index: pd.DataFrame | None = None,
+          deadline_moves: pd.DataFrame | None = None) -> pd.DataFrame:
     cy = cap_year(season)
     df = player_table(salaries, current, last, standings, season)
+    df["team_minutes_rank"] = (df.groupby("team_slug")["minutes_now"]
+                               .rank(ascending=False, method="first"))
     df = df[df["team_slug"] != team_slug].copy()
     df["posture"] = df["team_win_pct"].map(lambda w: team_posture(w, rules))
+    if player_index is not None and len(player_index):
+        idx = player_index.drop_duplicates("player_id").set_index("player_id")
+        df["draft_year"] = df["nba_player_id"].map(idx["draft_year"])
+        df["draft_number"] = df["nba_player_id"].map(idx["draft_number"])
+    else:
+        df["draft_year"] = df["draft_number"] = float("nan")
+    draft_year_now = int(season[:4])          # 2026-27 -> the 2026 draft is the latest
+    df["availability"] = df.apply(lambda r: availability_status(r, rules, draft_year_now),
+                                  axis=1)
+    rates = move_rates(deadline_moves, rules["likelihood_prior"])
+    df["move_likelihood"] = [move_likelihood(p, a, rates)
+                             for p, a in zip(df["posture"], df["age"])]
     rd = df["trade_restriction"].map(_restriction_date)
     df["tradable_now"] = ~(rd.notna() & (rd > as_of)) & ~df["trade_restriction"].fillna(
         "").str.contains("Poison pill")
@@ -254,10 +344,13 @@ def build(team_slug: str, season: str, salaries, team_cap, current, last, standi
                           index=df.index)
     df = pd.concat([df, routes], axis=1)
     df["realistic"] = (df["tradable_now"] & (df["route"] != ROUTE_NONE)
-                       & df["price_tier"].isin([TIER_MINIMUM, TIER_SECONDS, TIER_FIRST]))
+                       & df["price_tier"].isin(REALISTIC_TIERS)
+                       & (df["availability"] == AVAILABLE))
     cols = ["player_name", "nba_player_id", "team_slug", "team_record", "posture", "position",
             "age", "status", "cap_hit", "future_years_with_salary", "next_season_status",
-            "games_now", "mpg_now", "mpg_last", "pie_last", "price_tier", "tier_reasons",
+            "games_now", "mpg_now", "mpg_last", "pie_last", "team_minutes_rank",
+            "draft_year", "draft_number", "availability", "move_likelihood",
+            "price_tier", "tier_reasons",
             "tradable_now", "tradable_from", "trade_restriction", "route", "send_out",
             "tax_change", "roster_note", "route_note", "realistic"]
     df["as_of"] = as_of.isoformat()
@@ -286,17 +379,25 @@ def main(argv: list[str] | None = None) -> None:
     current = rd(f"players_{args.season}_to_date.csv")
     standings = rd(f"standings_{args.season}.csv")
     last = rd(f"league_players_{args.last_season}.csv")
+    opt = lambda n: (pd.read_csv(PROCESSED_DIR / n)  # noqa: E731
+                     if (PROCESSED_DIR / n).exists() else None)
+    player_index = opt(f"player_index_{args.season}.csv")
+    moves = opt(f"deadline_moves_{args.last_season}.csv")
+    for name, frame in (("player index", player_index), ("deadline moves", moves)):
+        if frame is None:
+            print(f"NOTE: no {name} file; that availability check is skipped")
     as_of = date.fromisoformat(str(current["as_of"].iloc[0]))
     budget = load_budget(args.team, salaries, team_cap, cy, args.prefix,
                          hard_line=args.budget_line)
     out = build(args.team, args.season, salaries, team_cap, current, last, standings,
-                budget, as_of)
+                budget, as_of, player_index=player_index, deadline_moves=moves)
     path = output_path(args.prefix, args.season)
     out.to_csv(path, index=False)
     room = budget.budget_line - budget.cap.apron_salary
     print(f"{args.team}: ${room:,} under the {args.budget_line.replace('_', ' ')} "
           f"(as of {as_of}); roster {budget.cap.standard_roster}/15")
     print(out.groupby(["realistic", "price_tier"]).size().to_string())
+    print(out["availability"].value_counts().to_string())
     print(f"Wrote {path.relative_to(PROJECT_ROOT)}")
 
 

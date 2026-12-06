@@ -135,3 +135,35 @@ def test_rank_blends_role_skill_with_pie():
     assert out.loc[0, "quality_pct"] == pytest.approx(0.7 * 0.9 + 0.3 * 0.5)
     without = T.rank(avail, roles, NEEDS, team, league)          # no skills file: PIE only
     assert without.loc[0, "quality_pct"] == pytest.approx(0.5)
+
+
+# --- re-scoring for the app's sliders (step c7) --------------------------------------------
+
+def _components():
+    return pd.DataFrame({
+        "player_name": ["NeedGuy", "GoodGuy"], "need_score": [1.0, 0.4],
+        "skill_pct": [0.2, 0.95], "pie_pct": [0.3, 0.9], "price_score": [0.65, 0.65],
+        "tax_score": [0.5, 0.5], "move_score": [0.5, 0.5]})
+
+
+def test_score_targets_defaults_match_documented_weights():
+    out = T.score_targets(_components()).set_index("player_name")
+    q = 0.7 * 0.2 + 0.3 * 0.3
+    cost = (0.65 + 0.5 + 0.5) / 3
+    assert out.loc["NeedGuy", "quality_pct"] == pytest.approx(q)
+    assert out.loc["NeedGuy", "score"] == pytest.approx(0.6 * 1.0 + 0.3 * q + 0.1 * cost)
+
+
+def test_score_targets_weights_change_the_order_and_are_rescaled():
+    base = T.score_targets(_components()).sort_values("score", ascending=False)
+    assert base.iloc[0]["player_name"] == "NeedGuy"
+    q_heavy = T.score_targets(_components(), {"need": 20, "quality": 80, "cost": 0})
+    assert q_heavy.sort_values("score").iloc[-1]["player_name"] == "GoodGuy"
+    same = T.score_targets(_components(), {"need": 6, "quality": 3, "cost": 1})
+    assert list(same["score"]) == pytest.approx(list(base.sort_index()["score"]))
+
+
+def test_score_targets_without_likelihood_drops_it_from_cost():
+    c = _components().assign(move_score=float("nan"))
+    out = T.score_targets(c)
+    assert out.loc[0, "cost_score"] == pytest.approx((0.65 + 0.5) / 2)

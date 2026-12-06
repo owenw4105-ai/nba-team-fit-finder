@@ -4,7 +4,8 @@ Order of the questions, as agreed with Owen: **budget, then need, then fit/quali
 
 1. **Budget / availability** (step 2): only players marked ``realistic`` in
    ``availability_<team>_<season>.csv`` are ranked. They are tradable now, have a legal
-   route under the second apron, and are priced at most a protected first.
+   route under the second apron, are priced at most a protected first, and aren't
+   untouchable or unlikely (step c6).
 2. **Need** (step 4): how much of the team's *current* needs the player's roles cover.
    * A role match is worth the need's vacated minutes (primary offensive role or defensive
      profile = full credit, secondary offensive role = 60%).
@@ -25,8 +26,9 @@ Order of the questions, as agreed with Owen: **budget, then need, then fit/quali
    * With no skill score, quality is the PIE percentile alone; with neither (rookies), it
      is unknown and counted as low-ish (0.25), as before.
 
-``score`` = 60% need fit + 30% quality percentile + 10% cost (cheaper tier and smaller tax
-bill = higher). Need fit is half "now" and half "lasting" (each scaled 0-1 within the
+``score`` = 60% need fit + 30% quality percentile + 10% cost and availability (one third
+each: cheaper price tier, smaller tax bill, and how often similar players were traded at
+the 2025-26 deadline, scaled to the most likely candidate). Need fit is half "now" and half "lasting" (each scaled 0-1 within the
 list), so players who help now *and* after the injured players return rank highest. The weights are a hand-set starting
 point to review, not fitted. Every component is in the output, so the ranking can be read
 and re-sorted.
@@ -39,6 +41,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.availability import (TIER_ASSET, TIER_FIRST, TIER_MINIMUM, TIER_SECONDS,
+                              TIER_SEVERAL)
 from src.data_ingestion import PROCESSED_DIR, PROJECT_ROOT
 from src.needs import NOT_A_ROLE
 
@@ -55,8 +59,8 @@ CHECKLIST_ROLE = {          # checklist need -> roles that satisfy it
     "perimeter_defenders": {"Point-of-attack defender (guards top options)",
                             "Perimeter contester (3PT contests)"},
 }
-TIER_COST = {"1 minimum / two-way": 1.0, "2 second-round picks": 0.8,
-             "3 protected first / prospect": 0.4, "4 real asset": 0.0}
+TIER_COST = {TIER_MINIMUM: 1.0, TIER_SECONDS: 0.85, TIER_SEVERAL: 0.65, TIER_FIRST: 0.35,
+             TIER_ASSET: 0.0}
 
 
 def position_needs(team_table: pd.DataFrame, roles: pd.DataFrame) -> dict[str, dict]:
@@ -151,6 +155,44 @@ def _short(label) -> str:
     return str(label).split(" (")[0]
 
 
+COST_MIX = {"price": 1 / 3, "tax": 1 / 3, "move": 1 / 3}
+SCORE_COLUMNS = ["need_score", "skill_pct", "pie_pct", "price_score", "tax_score",
+                 "move_score"]
+
+
+def _share(d: dict) -> dict:
+    """Scale weights to sum to 1 (all zero = equal weights)."""
+    tot = sum(d.values())
+    return {k: (v / tot if tot > 0 else 1 / len(d)) for k, v in d.items()}
+
+
+def score_targets(a: pd.DataFrame, weights: dict | None = None,
+                  quality_mix: dict | None = None,
+                  cost_mix: dict | None = None) -> pd.DataFrame:
+    """Combine the 0-1 components into quality, cost and the final score.
+
+    Pure and cheap, so the app's sliders can re-rank without rebuilding anything. Weights
+    are rescaled to sum to 1. Missing likelihood (older files) drops out of the cost mix.
+    """
+    w = _share(weights or WEIGHTS)
+    qm = _share(quality_mix or QUALITY_MIX)
+    cm = dict(cost_mix or COST_MIX)
+    if a["move_score"].isna().all():
+        cm["move"] = 0.0
+    cm = _share(cm)
+    a = a.copy()
+    a["quality_pct"] = np.where(
+        a["skill_pct"].notna() & a["pie_pct"].notna(),
+        qm["skill"] * a["skill_pct"] + qm["pie"] * a["pie_pct"],
+        a["skill_pct"].fillna(a["pie_pct"]))
+    a["cost_score"] = (cm["price"] * a["price_score"] + cm["tax"] * a["tax_score"]
+                       + cm["move"] * a["move_score"].fillna(0))
+    a["score"] = (w["need"] * a["need_score"]
+                  + w["quality"] * a["quality_pct"].fillna(0.25)   # unknown = low-ish
+                  + w["cost"] * a["cost_score"])
+    return a
+
+
 def rank(availability, roles, needs, team_table, league_last,
          skills: pd.DataFrame | None = None) -> pd.DataFrame:
     a = availability[availability["realistic"]].copy()
@@ -176,26 +218,27 @@ def rank(availability, roles, needs, team_table, league_last,
           for pid, (_, p) in zip(a["nba_player_id"], a.iterrows())]
     a["skill_pct"] = [v for v, _ in rs]
     a["skill_text"] = [t for _, t in rs]
-    a["quality_pct"] = np.where(
-        a["skill_pct"].notna() & a["pie_pct"].notna(),
-        QUALITY_MIX["skill"] * a["skill_pct"] + QUALITY_MIX["pie"] * a["pie_pct"],
-        a["skill_pct"].fillna(a["pie_pct"]))
     tax = a["tax_change"].clip(lower=0)
-    tax_score = 1 - (tax / tax.max()) if tax.max() > 0 else 1.0
-    a["cost_score"] = 0.5 * a["price_tier"].map(TIER_COST).fillna(0) + 0.5 * tax_score
+    a["tax_score"] = 1 - (tax / tax.max()) if tax.max() > 0 else 1.0
+    a["price_score"] = a["price_tier"].map(TIER_COST).fillna(0)
+    if "move_likelihood" in a and a["move_likelihood"].notna().any():
+        lk = a["move_likelihood"]
+        a["move_score"] = (lk / lk.max()).fillna(0)
+    else:                                       # older availability file: no likelihood
+        a["move_likelihood"] = a.get("move_likelihood", float("nan"))
+        a["move_score"] = float("nan")
     top = a["need_fit"].max() or 1.0
     top_l = a["lasting_need_fit"].max() or 1.0
-    need = 0.5 * a["need_fit"] / top + 0.5 * a["lasting_need_fit"] / top_l
-    a["score"] = (WEIGHTS["need"] * need
-                  + WEIGHTS["quality"] * a["quality_pct"].fillna(0.25)   # unknown = low-ish
-                  + WEIGHTS["cost"] * a["cost_score"])
+    a["need_score"] = 0.5 * a["need_fit"] / top + 0.5 * a["lasting_need_fit"] / top_l
+    a = score_targets(a)
     a["role"] = a["off_primary"].where(a["off_secondary"].isin(NOT_A_ROLE | {""}),
                                        a["off_primary"] + " / " + a["off_secondary"])
     cols = ["player_name", "team_slug", "team_record", "age", "position", "role",
-            "def_primary", "cap_hit", "price_tier", "route", "send_out", "tax_change",
+            "def_primary", "cap_hit", "price_tier", "move_likelihood", "route", "send_out",
+            "tax_change",
             "need_fit", "lasting_need_fit", "fills", "quality_pct", "skill_pct", "skill_text",
-            "pie_pct", "pie_last", "mpg_now",
-            "mpg_last", "cost_score", "score", "tier_reasons", "roster_note"]
+            "pie_pct", "pie_last", "mpg_now", "mpg_last", "need_score", "price_score",
+            "tax_score", "move_score", "cost_score", "score", "tier_reasons", "roster_note"]
     return a.sort_values("score", ascending=False)[cols].reset_index(drop=True)
 
 
