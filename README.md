@@ -168,6 +168,20 @@ asset) with the reasons in words. Tiers are hand-set starting rules in `RULES`
 age, and team posture (seller ≤ .400, buyer ≥ .600). They are a first pass to review, not
 a model. `--budget-line first_apron` tightens the line.
 
+## Play types (data only, for player roles)
+
+```bash
+python -m src.playtype_ingestion --season 2025-26             # 11 requests to NBA.com
+python -m src.playtype_ingestion --season 2026-27             # 11 requests
+python -m src.playtype_ingestion --season 2025-26 --from-raw  # rebuild, no network
+```
+Offensive possessions per player for each NBA.com play type (isolation, transition,
+pick-and-roll ball handler and roll man, post-up, spot-up, handoff, cut, off screen,
+putback, misc). Raw downloads go to dated folders under `data/raw/<season>/playtypes/`
+(never overwritten, with a manifest); `data/processed/playtypes_<season>.csv` has one row
+per player and play type (a traded player's teams are summed). The 2026-27 tracking files
+come from the existing `python -m src.tracking_ingestion --season 2026-27`.
+
 ## OKC roster view
 
 The **OKC roster** tab runs OKC's current roster through the same model, pool and weights
