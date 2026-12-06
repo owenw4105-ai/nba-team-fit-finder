@@ -88,3 +88,50 @@ def test_rank_orders_need_then_quality_and_skips_unrealistic():
 def test_tax_wording():
     assert T._tax(9_000_000) == "tax +$9.0M"
     assert T._tax(-2_300_000) == "saves $2.3M in tax"
+
+
+# --- role skill in quality (step c5) --------------------------------------------------------
+
+POA = "Point-of-attack defender (guards top options)"
+
+
+def test_matched_slots_vacated_and_checklist():
+    needs = pd.DataFrame({"kind": ["vacated minutes", "checklist"],
+                          "need": [POA, "shooters"]})
+    p = pd.Series({"off_primary": "Spot-up spacer", "off_secondary": "Connector",
+                   "def_primary": POA})
+    assert T.matched_slots(p, needs) == ["off1", "def1"]
+
+
+def test_role_skill_averages_matched_slots_then_falls_back():
+    row = pd.Series({"off_primary": "Spot-up spacer", "off_primary_skill": 0.9,
+                     "off_secondary": "", "off_secondary_skill": float("nan"),
+                     "def_primary": POA, "def_primary_skill": 0.5})
+    v, txt = T.role_skill(row, ["off1", "def1"])
+    assert v == pytest.approx(0.7)
+    assert txt == "Spot-up spacer 90%, Point-of-attack defender 50%"
+    v, txt = T.role_skill(row, [])                    # position-only fit: overall average
+    assert v == pytest.approx(0.7) and txt == "overall 70%"
+    assert pd.isna(T.role_skill(None, ["off1"])[0])
+
+
+def test_rank_blends_role_skill_with_pie():
+    avail = _avail([{"player_name": "Fits", "nba_player_id": 1, "cap_hit": 2e6,
+                     "pie_last": 9.0, "price_tier": "2 second-round picks",
+                     "tax_change": 8e6}])
+    roles = pd.DataFrame({"player_id": [1], "off_primary": ["Spot-up spacer"],
+                          "off_secondary": [""], "def_primary": [POA], "f_is_big": [0]})
+    team = pd.DataFrame({"player_name": ["W"], "nba_player_id": [99], "status": ["out_long"],
+                         "expected_mpg": [30.0]})
+    league = pd.DataFrame({"minutes": [600, 700, 800, 900], "pie": [6.0, 9.0, 12.0, 15.0]})
+    skills = pd.DataFrame({"player_id": [1], "off_primary": ["Spot-up spacer"],
+                           "off_primary_skill": [0.2], "off_secondary": [""],
+                           "off_secondary_skill": [float("nan")], "def_primary": [POA],
+                           "def_primary_skill": [0.9]})
+    out = T.rank(avail, roles, NEEDS, team, league, skills)
+    # NEEDS asks for a point-of-attack defender, not a spacer: rated on defense only
+    assert out.loc[0, "skill_pct"] == pytest.approx(0.9)
+    assert out.loc[0, "skill_text"] == "Point-of-attack defender 90%"
+    assert out.loc[0, "quality_pct"] == pytest.approx(0.7 * 0.9 + 0.3 * 0.5)
+    without = T.rank(avail, roles, NEEDS, team, league)          # no skills file: PIE only
+    assert without.loc[0, "quality_pct"] == pytest.approx(0.5)

@@ -61,3 +61,10 @@ def test_app_without_data_says_what_to_build(monkeypatch):
     at = AppTest.from_file(PAGE, default_timeout=60).run()
     assert not at.exception
     assert at.warning and "haven't been built" in at.warning[0].value
+
+
+def test_quality_text():
+    assert tf.quality_text(0.72, "Point-of-attack defender 89%") == \
+        "72% (Point-of-attack defender 89%)"
+    assert tf.quality_text(0.5, "") == "50%"
+    assert tf.quality_text(float("nan"), "x") == "unknown"

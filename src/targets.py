@@ -14,8 +14,16 @@ Order of the questions, as agreed with Owen: **budget, then need, then fit/quali
      the wing minutes" like Clifford still registers.
    * Needs that end when an injured player returns are tagged "until return". The
      ``lasting_need_fit`` column counts only needs that don't end soon.
-3. **Quality**: last season's PIE as a percentile among players with 500+ minutes (missing
-   for rookies, shown as unknown, not as zero).
+3. **Quality** (2026-12-06, step c5): 70% **role skill** + 30% general impact (last
+   season's PIE percentile among players with 500+ minutes).
+   * Role skill comes from ``skills_<season>.csv`` (``src.skills``): the player's
+     percentile among players with the same role. It uses the roles that fill the team's
+     needs (averaged if several), so a defender filling a defensive hole is rated on his
+     defense, not on a skill the team doesn't need.
+   * A player who only fills by position (no role match) gets the average of his
+     offensive and defensive skill.
+   * With no skill score, quality is the PIE percentile alone; with neither (rookies), it
+     is unknown and counted as low-ish (0.25), as before.
 
 ``score`` = 60% need fit + 30% quality percentile + 10% cost (cheaper tier and smaller tax
 bill = higher). Need fit is half "now" and half "lasting" (each scaled 0-1 within the
@@ -35,6 +43,7 @@ from src.data_ingestion import PROCESSED_DIR, PROJECT_ROOT
 from src.needs import NOT_A_ROLE
 
 WEIGHTS = {"need": 0.6, "quality": 0.3, "cost": 0.1}
+QUALITY_MIX = {"skill": 0.7, "pie": 0.3}
 SECONDARY_CREDIT = 0.6
 POSITION_CREDIT = 0.5
 CHECKLIST_MINUTES = 15.0
@@ -101,7 +110,49 @@ def need_fit(player: pd.Series, needs_now: pd.DataFrame, pos: dict) -> tuple[flo
     return fit, lasting, why
 
 
-def rank(availability, roles, needs, team_table, league_last) -> pd.DataFrame:
+def matched_slots(player: pd.Series, needs_now: pd.DataFrame) -> list[str]:
+    """Which of the player's role slots ('off1', 'off2', 'def1') fill a current need."""
+    labels = {"off1": player.get("off_primary", ""), "off2": player.get("off_secondary", ""),
+              "def1": player.get("def_primary", "")}
+    wanted: set = set()
+    for _, n in needs_now.iterrows():
+        if n["kind"] == "vacated minutes":
+            wanted.add(n["need"])
+        else:
+            wanted |= CHECKLIST_ROLE.get(n["need"], set())
+    return [slot for slot, lab in labels.items() if lab and lab in wanted]
+
+
+SLOT_SKILL = {"off1": "off_primary", "off2": "off_secondary", "def1": "def_primary"}
+
+
+def role_skill(skill_row, slots: list[str]) -> tuple[float, str]:
+    """(skill percentile, 'Role NN%, ...') averaged over the matched slots (he is rated on
+    every need he fills), else the average of the primary offensive and defensive skills.
+    (nan, '') when there's no skill score."""
+    if skill_row is None:
+        return np.nan, ""
+    best = [(skill_row.get(f"{SLOT_SKILL[s]}_skill"), skill_row.get(SLOT_SKILL[s]))
+            for s in slots]
+    best = [(v, lab) for v, lab in best if pd.notna(v)]
+    if best:
+        v = float(np.mean([x for x, _ in best]))
+        return v, ", ".join(f"{_short(lab)} {x:.0%}" for x, lab in best)
+    vals = [skill_row.get(c) for c in ("off_primary_skill", "def_primary_skill")]
+    vals = [v for v in vals if pd.notna(v)]
+    if not vals:
+        return np.nan, ""
+    v = float(np.mean(vals))
+    return v, f"overall {v:.0%}"
+
+
+def _short(label) -> str:
+    """'Point-of-attack defender (guards top options)' -> 'Point-of-attack defender'."""
+    return str(label).split(" (")[0]
+
+
+def rank(availability, roles, needs, team_table, league_last,
+         skills: pd.DataFrame | None = None) -> pd.DataFrame:
     a = availability[availability["realistic"]].copy()
     r = roles.drop_duplicates("player_id").set_index("player_id")
     for c in ("off_primary", "off_secondary", "def_primary"):
@@ -115,9 +166,20 @@ def rank(availability, roles, needs, team_table, league_last) -> pd.DataFrame:
     a["fills"] = ["; ".join(w) for _, _, w in fits]
 
     pool = league_last[league_last["minutes"] >= 500]["pie"].dropna().sort_values().to_numpy()
-    a["quality_pct"] = a["pie_last"].map(
+    a["pie_pct"] = a["pie_last"].map(
         lambda v: np.nan if pd.isna(v) else float(np.searchsorted(pool, v, side="right")
                                                    / len(pool)))
+    sk = (skills.drop_duplicates("player_id").set_index("player_id")
+          if skills is not None and len(skills) else None)
+    rs = [role_skill(sk.loc[pid] if sk is not None and pid in sk.index else None,
+                     matched_slots(p, now))
+          for pid, (_, p) in zip(a["nba_player_id"], a.iterrows())]
+    a["skill_pct"] = [v for v, _ in rs]
+    a["skill_text"] = [t for _, t in rs]
+    a["quality_pct"] = np.where(
+        a["skill_pct"].notna() & a["pie_pct"].notna(),
+        QUALITY_MIX["skill"] * a["skill_pct"] + QUALITY_MIX["pie"] * a["pie_pct"],
+        a["skill_pct"].fillna(a["pie_pct"]))
     tax = a["tax_change"].clip(lower=0)
     tax_score = 1 - (tax / tax.max()) if tax.max() > 0 else 1.0
     a["cost_score"] = 0.5 * a["price_tier"].map(TIER_COST).fillna(0) + 0.5 * tax_score
@@ -131,7 +193,8 @@ def rank(availability, roles, needs, team_table, league_last) -> pd.DataFrame:
                                        a["off_primary"] + " / " + a["off_secondary"])
     cols = ["player_name", "team_slug", "team_record", "age", "position", "role",
             "def_primary", "cap_hit", "price_tier", "route", "send_out", "tax_change",
-            "need_fit", "lasting_need_fit", "fills", "quality_pct", "pie_last", "mpg_now",
+            "need_fit", "lasting_need_fit", "fills", "quality_pct", "skill_pct", "skill_text",
+            "pie_pct", "pie_last", "mpg_now",
             "mpg_last", "cost_score", "score", "tier_reasons", "roster_note"]
     return a.sort_values("score", ascending=False)[cols].reset_index(drop=True)
 
@@ -162,11 +225,17 @@ def main(argv: list[str] | None = None) -> None:
     avail_path = PROJECT_ROOT / "data" / "manual" / f"{args.prefix}_availability.csv"
     t = apply_availability(team_table(args.team, salaries, roles, current, last, args.season),
                            pd.read_csv(avail_path) if avail_path.exists() else None)
+    skills_path = PROCESSED_DIR / f"skills_{args.season}.csv"
+    skills = pd.read_csv(skills_path) if skills_path.exists() else None
+    if skills is None:
+        print("NOTE: no skills file; quality is PIE only (run python -m src.skills)")
     out = rank(rd(f"availability_{args.prefix}_{args.season}.csv"), roles,
-               rd(f"needs_{args.prefix}_{args.season}.csv"), t, last)
+               rd(f"needs_{args.prefix}_{args.season}.csv"), t, last, skills)
     out.to_csv(output_path(args.prefix, args.season), index=False)
     for i, r in out.head(args.top).iterrows():
-        q = "rookie/unknown" if pd.isna(r["quality_pct"]) else f"{r['quality_pct']:.0%} PIE pct"
+        q = ("rookie/unknown" if pd.isna(r["quality_pct"]) else
+             f"quality {r['quality_pct']:.0%} ({r['skill_text'] or 'no skill score'}"
+             + ("" if pd.isna(r["pie_pct"]) else f", PIE {r['pie_pct']:.0%}") + ")")
         via = r["route"] + (f" (send {r['send_out']})" if isinstance(r["send_out"], str)
                             and r["send_out"] else "")
         print(f"{i + 1:>2}. {r['player_name']} ({r['team_slug']}, ${r['cap_hit'] / 1e6:.1f}M) "

@@ -89,6 +89,14 @@ def needs_view(needs: pd.DataFrame, horizon: str) -> pd.DataFrame:
     return n[["Need", "Lasts", "reason"]].rename(columns={"reason": "Why"})
 
 
+def quality_text(q, skill_text) -> str:
+    """'72% (Point-of-attack defender 89%)'; older target files have no skill text."""
+    if pd.isna(q):
+        return "unknown"
+    st = skill_text if isinstance(skill_text, str) and skill_text else ""
+    return f"{q:.0%}" + (f" ({st})" if st else "")
+
+
 def targets_view(t: pd.DataFrame) -> pd.DataFrame:
     v = pd.DataFrame({
         "#": range(1, len(t) + 1), "Player": t["player_name"],
@@ -97,7 +105,8 @@ def targets_view(t: pd.DataFrame) -> pd.DataFrame:
         "Price": t["price_tier"].str[2:], "How": t["route"]
         + t["send_out"].fillna("").map(lambda s: f": send {s}" if s else ""),
         "Tax": t["tax_change"].map(tax_text), "Fills": t["fills"].fillna(""),
-        "Quality": t["quality_pct"].map(lambda q: "unknown" if pd.isna(q) else f"{q:.0%}"),
+        "Quality": [quality_text(q, txt) for q, txt in
+                    zip(t["quality_pct"], t.get("skill_text", pd.Series("", index=t.index)))],
         "Score": t["score"].round(2)})
     return v.reset_index(drop=True)
 
