@@ -13,9 +13,9 @@ Two steps:
 * ``--build`` parses every page in the newest (or given) folder and writes:
 
   - ``data/processed/salaries_<season>.csv``: one row per player, section and season
-    (``active`` / ``dead`` / ``cap_hold`` / ``roster_charge``), with cap hit, status (salary, team /
-    player / mutual option, UFA, RFA, two-way, estimate) and Spotrac's trade-restriction
-    and extension-eligibility text. NBA.com player IDs are added where the name matches
+    (``active`` / ``dead`` / ``cap_hold`` / ``roster_charge``), with cap hit, status
+    (salary, team / player / mutual option, non-guaranteed, UFA, RFA, two-way, estimate)
+    and Spotrac's trade-restriction and extension-eligibility text. NBA.com player IDs are added where the name matches
     exactly one player in the league or roster files; ``data/manual/spotrac_id_map.csv``
     overrides; anything unmatched is listed, never guessed.
   - ``data/processed/team_cap_<season>.csv``: one row per team with Spotrac's own totals
@@ -52,7 +52,8 @@ ID_MAP_PATH = PROJECT_ROOT / "data" / "manual" / "spotrac_id_map.csv"
 MANIFEST = "manifest.json"
 SECTIONS = {"table_active": "active", "table_dead": "dead", "table_cap-hold": "cap_hold"}
 STATUS_CLASSES = {"yv-st-club": "team_option", "yv-st-player": "player_option",
-                  "yv-st-mutual": "mutual_option", "yv-st-ufa": "ufa", "yv-st-rfa": "rfa"}
+                  "yv-st-mutual": "mutual_option", "yv-st-ufa": "ufa", "yv-st-rfa": "rfa",
+                  "yv-st-non-guaranteed": "non_guaranteed"}
 SALARY_COLUMNS = ["team_slug", "section", "player_name", "spotrac_id", "nba_player_id",
                   "position", "age", "trade_restriction", "extension_eligible", "season",
                   "cap_hit", "status", "is_estimate", "has_note"]
@@ -205,6 +206,10 @@ def parse_team_page(html_text: str) -> TeamPage:
             for season, cell in zip(seasons, row[first_season_col:]):
                 status = _status(cell)
                 hit = _money(_export(cell))
+                if hit is None and status == "non_guaranteed":
+                    # shown as "$0NG" with no export value: a $0 current cap hit
+                    amt = re.match(r"\$([\d,]+)", cell.text)
+                    hit = _money(amt.group(1)) if amt else None
                 if hit is None and not status:
                     continue
                 records.append({

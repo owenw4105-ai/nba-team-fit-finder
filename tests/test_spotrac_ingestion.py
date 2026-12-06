@@ -32,13 +32,15 @@ HEAD = ("<tr><th>{label}</th><th>Pos</th><th>Age</th><th>Trade Restr.</th><th>Ex
         "<th>2026-27</th><th>2027-28</th></tr>")
 
 
-def page(active_total="$13,000,000", header="Player (2 + 1 TW)"):
+def page(active_total="$13,000,000", header="Player (3 + 1 TW)"):
     active = "".join([
         _player("Alpha One", 11, "SF", 25, "", [("10000000", "$10,000,000"),
                                                ("11000000", "$11,000,000", "is-status yv-st yv-st-club", "TO")]),
         _player("Beta Two", 22, "PG", 22, "Can&#x27;t trade until Dec 15, 2026",
                 [("3000000", "$3,000,000"), ("", "UFA", "is-status yv-st yv-st-ufa")]),
         _player("Gamma Three", 33, "C", 20, "", [("", "Two-Way"), ("", "")]),
+        _player("Eps Five", 55, "PF", 27, "", [("", "$0NG", "is-status yv-st yv-st-non-guaranteed"),
+                                              ("", "")]),
     ])
     dead = _player("Delta Four", 44, "SG", "", "", [("500000", "$500,000"), ("", "")])
     totals = ("<table id=\"yearly_totals\">"
@@ -62,7 +64,7 @@ def test_parse_rows_and_status():
     p = parse_team_page(page())
     assert p.team_slug == "test-team"
     assert p.seasons == ["2026-27", "2027-28"]
-    assert p.header_counts == (2, 1)
+    assert p.header_counts == (3, 1)
     r = p.rows.set_index(["player_name", "season"])
     assert r.loc[("Alpha One", "2026-27"), "cap_hit"] == 10_000_000
     assert r.loc[("Alpha One", "2027-28"), "status"] == "team_option"
@@ -72,6 +74,9 @@ def test_parse_rows_and_status():
     assert r.loc[("Gamma Three", "2026-27"), "status"] == "two_way"
     assert r.loc[("Delta Four", "2026-27"), "section"] == "dead"
     assert int(r.loc[("Alpha One", "2026-27"), "spotrac_id"]) == 11
+    # non-guaranteed $0 rows (Spotrac shows "$0NG") count as roster players with a $0 hit
+    assert r.loc[("Eps Five", "2026-27"), "status"] == "non_guaranteed"
+    assert r.loc[("Eps Five", "2026-27"), "cap_hit"] == 0
 
 
 def test_totals_read_from_their_own_header_columns():
@@ -89,8 +94,8 @@ def test_validate_passes_when_rows_add_up():
 def test_validate_catches_total_mismatch_and_bad_counts():
     probs = validate_team_page(parse_team_page(page(active_total="$14,000,000")), "2026-27")
     assert any("active rows add up to $13,000,000" in p for p in probs)
-    probs = validate_team_page(parse_team_page(page(header="Player (3 + 1 TW)")), "2026-27")
-    assert any("2 standard + 1 two-way" in p for p in probs)
+    probs = validate_team_page(parse_team_page(page(header="Player (4 + 1 TW)")), "2026-27")
+    assert any("3 standard + 1 two-way" in p for p in probs)
 
 
 def test_not_a_team_page():
@@ -129,10 +134,10 @@ def test_import_copies_bytes_and_build_writes_tables(tmp_path):
     assert (folder / "manifest.json").exists()
     people = pd.DataFrame({"player_id": [1], "player_name": ["Alpha One"]})
     salaries, team_cap, unmatched = build(folder, "2026-27", people)
-    assert team_cap.loc[0, "standard_players"] == 2
+    assert team_cap.loc[0, "standard_players"] == 3
     assert team_cap.loc[0, "two_way_players"] == 1
     assert team_cap.loc[0, "tax_salaries"] == 13_500_000
-    assert len(unmatched) == 2
+    assert len(unmatched) == 3
 
 
 def test_build_stops_on_failed_check(tmp_path):
