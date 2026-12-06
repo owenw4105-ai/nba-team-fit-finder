@@ -182,6 +182,22 @@ putback, misc). Raw downloads go to dated folders under `data/raw/<season>/playt
 per player and play type (a traded player's teams are summed). The 2026-27 tracking files
 come from the existing `python -m src.tracking_ingestion --season 2026-27`.
 
+## Player roles (not used by the app yet)
+
+```bash
+python -m src.roles        # writes data/processed/roles_2026-27.csv
+```
+Every player gets a primary and secondary **offensive role** (primary creator, offensive hub,
+secondary creator, post hub, movement shooter, spot-up spacer, stretch big, roll/lob big,
+slasher/cutter, connector) from how his possessions are used (play types), usage, assist
+rate, catch-and-shoot threes and drives, and a **defensive activity profile** (rim protector,
+perimeter disruptor, perimeter contester, mobile big, back-line helper) from blocks, steals,
+deflections and contests. The defensive labels describe activity, not how good a defender
+is. Seasons are blended by adding counts (`2025-26 + 2 x 2026-27`), so this season's weight
+grows with its sample. Players with under 150 blended play-type possessions (or 300 tracking
+minutes for defense) are marked "Not enough data". Rules and thresholds are in
+`src/roles.py`, with the evidence for each label written out in the output.
+
 ## OKC roster view
 
 The **OKC roster** tab runs OKC's current roster through the same model, pool and weights
