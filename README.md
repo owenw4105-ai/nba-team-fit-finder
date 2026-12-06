@@ -198,6 +198,20 @@ grows with its sample. Players with under 150 blended play-type possessions (or 
 minutes for defense) are marked "Not enough data". Rules and thresholds are in
 `src/roles.py`, with the evidence for each label written out in the output.
 
+## OKC needs (not used by the app yet)
+
+```bash
+python -m src.needs        # writes data/processed/needs_okc_2026-27.csv
+```
+Two horizons: **now** (through the deadline, using the injury list in
+`data/manual/okc_availability.csv`) and **full health** (everyone back). Needs come from
+(1) **vacated minutes**: each unavailable player's normal minutes credited to his roles
+(this season's minutes on OKC if he has played 8+ games, otherwise last season's), with
+short-term absences marked "until return"; and (2) a **checklist** for the top 9 (one
+engine, three creators, three shooters, two bigs, a rim protector, two perimeter defenders).
+Copying good teams' role counts was considered and dropped: good and bad teams' rotations
+have nearly the same role mix.
+
 ## OKC roster view
 
 The **OKC roster** tab runs OKC's current roster through the same model, pool and weights
