@@ -153,6 +153,21 @@ OKC's trade exceptions (`data/manual/okc_trade_exceptions.csv`, amounts approxim
 confirmed) and the players Owen would send out as matching salary
 (`data/manual/okc_outgoing_salary.csv`) are hand-entered.
 
+## Availability: who could OKC realistically get? (not used by the app yet)
+
+```bash
+python -m src.availability            # writes data/processed/availability_okc_2026-27.csv
+```
+For every player on another team: whether he can be traded today (Spotrac trade
+restrictions), the cheapest legal way for OKC to take him on **without going over the
+second apron** (picks only into a trade exception, or salary matching with the players in
+`data/manual/okc_outgoing_salary.csv`), the luxury-tax change, roster spots needed, and a
+rough **price tier** (minimum/two-way, second-round picks, protected first/prospect, real
+asset) with the reasons in words. Tiers are hand-set starting rules in `RULES`
+(`src/availability.py`): contract size, minutes this season vs last, last season's PIE,
+age, and team posture (seller ≤ .400, buyer ≥ .600). They are a first pass to review, not
+a model. `--budget-line first_apron` tightens the line.
+
 ## OKC roster view
 
 The **OKC roster** tab runs OKC's current roster through the same model, pool and weights
