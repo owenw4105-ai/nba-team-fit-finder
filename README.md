@@ -257,6 +257,21 @@ list, and a **Player detail** view (contract, price and why, how OKC gets him, t
 roles with evidence). It only reads the files built by the steps above; the original page is
 unchanged.
 
+## Matchup context per defender (2025-26)
+
+```bash
+python -m src.matchup_features --season 2025-26           # offline; needs the local pair file
+python -m src.matchup_features --season 2025-26 --check   # rebuild and compare, write nothing
+```
+Builds `data/processed/matchup_defenders_<season>.csv` (one row per defender, committed) from the
+local `matchups_<season>.csv` pair file (not committed, from Step 2b). Measures: **assignment
+difficulty** as possession-weighted usage % and PIE of the players a defender guarded (kept
+separate; they overlap), **points vs expected** per 100 *eligible* possessions (leave-one-out:
+each opponent's scoring rate excludes the defender being evaluated), and **versatility**
+(shares against guards/wings/bigs). Context measures are blank below 500 partial possessions.
+Used next to tell point-of-attack defenders (who guard the other team's top options) from
+players who are just active (deflections/steals on easier assignments).
+
 ## OKC roster view
 
 The **OKC roster** tab runs OKC's current roster through the same model, pool and weights
