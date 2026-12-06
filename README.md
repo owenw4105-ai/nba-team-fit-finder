@@ -224,6 +224,16 @@ percentile (last season's PIE among 500+ minute players; unknown for rookies) an
 score (price tier and tax bill). `score` = 60% need (half now, half lasting) + 30% quality +
 10% cost. Hand-set weights, every component in the output.
 
+## Player index (data only, for the upside list)
+
+```bash
+python -m src.player_index --season 2026-27             # 1 request to NBA.com
+python -m src.player_index --season 2026-27 --from-raw  # rebuild, no network
+```
+Draft year/round/pick, height, weight, position and first season for every current player
+(rookies included). Raw download in a dated folder under `data/raw/2026-27/player_index/`;
+`data/processed/player_index_2026-27.csv` keeps undrafted players' draft fields blank.
+
 ## OKC roster view
 
 The **OKC roster** tab runs OKC's current roster through the same model, pool and weights
