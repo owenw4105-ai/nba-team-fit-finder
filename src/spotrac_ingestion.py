@@ -49,6 +49,7 @@ from src.data_ingestion import PROCESSED_DIR, PROJECT_ROOT, RAW_DIR
 
 SPOTRAC_RAW = RAW_DIR / "spotrac"
 ID_MAP_PATH = PROJECT_ROOT / "data" / "manual" / "spotrac_id_map.csv"
+ALIASES_PATH = PROJECT_ROOT / "data" / "manual" / "name_aliases.csv"
 MANIFEST = "manifest.json"
 SECTIONS = {"table_active": "active", "table_dead": "dead", "table_cap-hold": "cap_hold"}
 STATUS_CLASSES = {"yv-st-club": "team_option", "yv-st-player": "player_option",
@@ -266,22 +267,48 @@ def validate_team_page(page: TeamPage, season: str) -> list[str]:
 
 # --- NBA.com IDs -------------------------------------------------------------------------
 
+_APOSTROPHES = str.maketrans({"\u2019": "'", "\u2018": "'", "\u02bc": "'", "`": "'"})
+
+
+def match_key(name) -> str:
+    """Name key for matching Spotrac to NBA.com spellings.
+
+    Builds on v1's ``normalize_name`` (left unchanged) and additionally:
+    curly apostrophes count as straight ones ("Jae\u2019Sean" = "Jae'Sean"), and initials
+    match with or without dots ("C.J. McCollum" = "CJ McCollum").
+    """
+    if not isinstance(name, str):
+        return ""
+    s = normalize_name(name.translate(_APOSTROPHES))
+    return re.sub(r"\b([a-z]) (?=[a-z]\b)", r"\1", s)
+
+
 def match_nba_ids(rows: pd.DataFrame, people: pd.DataFrame,
-                  id_map: pd.DataFrame | None = None) -> tuple[pd.Series, list[str]]:
-    """NBA.com player_id per row: manual map first, then a unique normalized-name match."""
-    by_name = (people.assign(_n=people["player_name"].map(normalize_name))
+                  id_map: pd.DataFrame | None = None,
+                  aliases: pd.DataFrame | None = None) -> tuple[pd.Series, list[str]]:
+    """NBA.com player_id per row: manual ID map first, then a unique name match.
+
+    ``aliases`` (columns ``spotrac_name``, ``nba_name``) handles nicknames such as
+    "Herb Jones" -> "Herbert Jones". Ambiguous or missing names stay unmatched.
+    """
+    by_name = (people.assign(_n=people["player_name"].map(match_key))
                .drop_duplicates(["player_id"]).groupby("_n")["player_id"].apply(list))
     manual = {}
     if id_map is not None and len(id_map):
         manual = dict(zip(id_map["spotrac_id"].astype("int64"),
                           id_map["nba_player_id"].astype("int64")))
+    alias = {}
+    if aliases is not None and len(aliases):
+        alias = {match_key(a): match_key(b)
+                 for a, b in zip(aliases["spotrac_name"], aliases["nba_name"])}
     ids, unmatched = [], {}
     for _, r in rows.iterrows():
         sid = r["spotrac_id"]
         if pd.notna(sid) and int(sid) in manual:
             ids.append(manual[int(sid)])
             continue
-        hits = by_name.get(normalize_name(r["player_name"]), [])
+        key = match_key(r["player_name"])
+        hits = by_name.get(alias.get(key, key), [])
         if len(hits) == 1:
             ids.append(int(hits[0]))
         else:
@@ -334,7 +361,8 @@ def newest_raw_folder(raw_root: Path = SPOTRAC_RAW) -> Path:
 
 
 def build(folder: Path, season: str, people: pd.DataFrame,
-          id_map: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
+          id_map: pd.DataFrame | None = None, aliases: pd.DataFrame | None = None
+          ) -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
     """Parse every page in ``folder``. Returns (salaries, team_cap, unmatched names)."""
     pages = sorted(folder.glob("*.html"))
     if not pages:
@@ -352,7 +380,7 @@ def build(folder: Path, season: str, people: pd.DataFrame,
     if problems:
         raise SpotracParseError("Spotrac pages failed checks:\n  " + "\n  ".join(problems))
     salaries = pd.concat(all_rows, ignore_index=True)
-    salaries["nba_player_id"], unmatched = match_nba_ids(salaries, people, id_map)
+    salaries["nba_player_id"], unmatched = match_nba_ids(salaries, people, id_map, aliases)
     salaries = salaries[SALARY_COLUMNS].sort_values(
         ["team_slug", "section", "player_name", "season"], kind="mergesort")
     team_cap = pd.DataFrame(teams).reindex(columns=TEAM_COLUMNS)
@@ -361,11 +389,14 @@ def build(folder: Path, season: str, people: pd.DataFrame,
     return salaries.reset_index(drop=True), team_cap, unmatched
 
 
-def load_people(season_stats: str = "2025-26") -> pd.DataFrame:
-    """Names + NBA.com IDs from the league stats file and the OKC roster file."""
+def load_people(season_stats: str = "2025-26", current: str = "2026-27") -> pd.DataFrame:
+    """Names + NBA.com IDs: last season's league file, the OKC roster file, and (if
+    downloaded) this season's players-to-date file, which covers rookies and players who
+    missed last season."""
     frames = []
     for p in (PROCESSED_DIR / f"league_players_{season_stats}.csv",
-              PROCESSED_DIR / "okc_roster.csv"):
+              PROCESSED_DIR / "okc_roster.csv",
+              PROCESSED_DIR / f"players_{current}_to_date.csv"):
         if p.exists():
             frames.append(pd.read_csv(p, usecols=["player_id", "player_name"]))
     return pd.concat(frames, ignore_index=True) if frames else \
@@ -388,7 +419,9 @@ def main(argv: list[str] | None = None) -> None:
     if args.build:
         folder = args.raw or newest_raw_folder()
         id_map = pd.read_csv(ID_MAP_PATH) if ID_MAP_PATH.exists() else None
-        salaries, team_cap, unmatched = build(folder, args.season, load_people(), id_map)
+        aliases = pd.read_csv(ALIASES_PATH) if ALIASES_PATH.exists() else None
+        salaries, team_cap, unmatched = build(folder, args.season, load_people(), id_map,
+                                              aliases)
         PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
         s_path = PROCESSED_DIR / f"salaries_{args.season}.csv"
         t_path = PROCESSED_DIR / f"team_cap_{args.season}.csv"

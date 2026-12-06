@@ -135,6 +135,24 @@ needed. Deliberately not modelled: Bird rights, cap holds, trade kickers, sign-a
 OKC's draft picks and trade exceptions are hand-entered in `data/manual/okc_draft_picks.csv`
 and `data/manual/okc_trade_exceptions.csv` (empty until the amounts are confirmed).
 
+## This season so far (data only)
+
+```bash
+python -m src.current_season --season 2026-27             # 2 requests to NBA.com
+python -m src.current_season --season 2026-27 --from-raw  # rebuild, no network
+```
+Downloads 2026-27 season-to-date player games/minutes and the standings into a dated raw
+folder (`data/raw/2026-27/current/<date>/`, never overwritten, with a manifest) and writes
+`data/processed/players_2026-27_to_date.csv` and `data/processed/standings_2026-27.csv`
+(with each team's Spotrac slug). Re-run `python -m src.spotrac_ingestion --build` afterwards:
+the players file gives NBA.com IDs to rookies and players who missed last season.
+
+Name matching between Spotrac and NBA.com treats curly and straight apostrophes alike and
+initials with or without dots ("C.J." = "CJ"). Nicknames go in `data/manual/name_aliases.csv`.
+OKC's trade exceptions (`data/manual/okc_trade_exceptions.csv`, amounts approximate until
+confirmed) and the players Owen would send out as matching salary
+(`data/manual/okc_outgoing_salary.csv`) are hand-entered.
+
 ## OKC roster view
 
 The **OKC roster** tab runs OKC's current roster through the same model, pool and weights

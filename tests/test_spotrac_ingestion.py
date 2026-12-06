@@ -162,3 +162,33 @@ def test_real_tax_bills_match_spotrac():
         # The file doesn't say who is a repeater: accept either rate table.
         options = [luxury_tax(r["tax_salaries"], cy, repeater=rep) for rep in (False, True)]
         assert min(abs(o - r["est_tax_bill"]) for o in options) <= 1, r["team_slug"]
+
+
+# --- name matching -------------------------------------------------------------------------
+
+from src.spotrac_ingestion import match_key  # noqa: E402
+
+
+@pytest.mark.parametrize("a,b", [
+    ("C.J. McCollum", "CJ McCollum"), ("P.J. Washington", "PJ Washington"),
+    ("G.G. Jackson", "GG Jackson"), ("Jae’Sean Tate", "Jae'Sean Tate"),
+    ("Bogoljub Marković", "Bogoljub Markovic"),
+])
+def test_match_key_equivalent_spellings(a, b):
+    assert match_key(a) == match_key(b)
+
+
+def test_match_key_keeps_different_players_apart():
+    assert match_key("Jalen Williams") != match_key("Jaylin Williams")
+    assert match_key("A.J. Green") != match_key("AJ Johnson")
+
+
+def test_aliases_resolve_nicknames():
+    rows = pd.DataFrame({"player_name": ["Herb Jones"], "spotrac_id": pd.array([1], "Int64"),
+                         "section": ["active"], "team_slug": ["nop"]})
+    people = pd.DataFrame({"player_id": [1630529], "player_name": ["Herbert Jones"]})
+    ids, probs = match_nba_ids(rows, people)
+    assert pd.isna(ids.iloc[0]) and probs
+    aliases = pd.DataFrame({"spotrac_name": ["Herb Jones"], "nba_name": ["Herbert Jones"]})
+    ids, probs = match_nba_ids(rows, people, aliases=aliases)
+    assert ids.iloc[0] == 1630529 and not probs
