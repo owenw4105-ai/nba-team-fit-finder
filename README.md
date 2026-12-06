@@ -248,6 +248,15 @@ a low salary or team option), 20% signs of talent (last season's PIE among young
 plus a small tiebreak for the size OKC is missing. This season's rookies and top-10 picks
 from the last two drafts are left out. Every component is in the output.
 
+## Trade finder page (app)
+
+`streamlit run app.py` now has a second page in the sidebar, **Trade Finder**: OKC's budget
+(room under the second apron, tax bill, tax per extra $1M, trade exceptions), needs (now vs
+full health), the **Help now** ranking with price/route/salary filters, the **Upside bets**
+list, and a **Player detail** view (contract, price and why, how OKC gets him, tax, minutes,
+roles with evidence). It only reads the files built by the steps above; the original page is
+unchanged.
+
 ## OKC roster view
 
 The **OKC roster** tab runs OKC's current roster through the same model, pool and weights

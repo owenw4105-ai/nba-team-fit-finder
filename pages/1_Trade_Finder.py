@@ -1,0 +1,96 @@
+"""Trade finder (2026-27): budget -> needs -> realistic targets and upside bets.
+
+Read-only view of the outputs of build steps 1-6 (see README). The original fit-finder
+page (app.py) is unchanged.
+"""
+import streamlit as st
+
+from src import trade_finder as tf
+
+st.set_page_config(page_title="OKC Trade Finder", page_icon="🏀", layout="wide")
+st.title("🏀 OKC Trade Finder: 2026-27")
+
+missing = tf.missing_files()
+if missing:
+    st.warning("Some outputs haven't been built yet: " + ", ".join(missing)
+               + ". Run the steps in the README (availability, roles, needs, targets, upside).")
+    st.stop()
+
+b = tf.load()
+bud = tf.budget(b)
+st.caption(f"Data as of {b.as_of} · salaries: Spotrac (saved pages) · stats: NBA.com · "
+           "rules, not a model: every number below has its reason next to it")
+
+# ---------------------------------------------------------------- 1. budget
+st.subheader("1 · Budget")
+c = st.columns(4)
+c[0].metric("Room under 2nd apron", tf.money(bud["room_second_apron"]),
+            help="OKC treats the second apron as a hard line.")
+c[1].metric("Over 1st apron", tf.money(bud["over_first_apron"]),
+            help="Above the first apron: incoming salary can be at most 100% of outgoing.")
+c[2].metric("Projected tax bill", tf.money(bud["tax_bill"]))
+c[3].metric("Tax per extra $1M", tf.money(bud["tax_per_extra_million"]))
+with st.expander(f"Roster {bud['roster']} · trade exceptions · players OKC would send out"):
+    if len(b.exceptions):
+        st.dataframe(b.exceptions[["label", "amount", "expires", "notes"]],
+                     hide_index=True, width="stretch")
+    if len(b.outgoing):
+        st.write("Would send out as matching salary: "
+                 + ", ".join(b.outgoing["player_name"]))
+    st.caption("A trade exception only helps up to the second-apron room above: absorbing "
+               "more pushes OKC over the line.")
+
+# ---------------------------------------------------------------- 2. needs
+st.subheader("2 · Needs")
+n1, n2 = st.columns(2)
+with n1:
+    st.markdown("**Now (through the Feb 11 deadline)**")
+    st.dataframe(tf.needs_view(b.needs, "now"), hide_index=True, width="stretch")
+with n2:
+    st.markdown("**Full health (playoffs)**")
+    full = tf.needs_view(b.needs, "full_health")
+    if len(full):
+        st.dataframe(full, hide_index=True, width="stretch")
+    else:
+        st.success("No gaps once everyone is back.")
+
+# ---------------------------------------------------------------- 3. targets
+st.subheader("3 · Targets")
+tab_now, tab_up, tab_detail = st.tabs(["Help now", "Upside bets", "Player detail"])
+
+with tab_now:
+    t = b.targets.copy()
+    f1, f2, f3 = st.columns(3)
+    tiers = sorted(t["price_tier"].dropna().unique())
+    pick_tiers = f1.multiselect("Price", tiers, default=tiers, format_func=lambda s: s[2:])
+    routes = sorted(t["route"].dropna().unique())
+    pick_routes = f2.multiselect("How", routes, default=routes)
+    max_sal = f3.slider("Max salary ($M)", 0.0, float(round(t["cap_hit"].max() / 1e6 + 0.5)),
+                        float(round(t["cap_hit"].max() / 1e6 + 0.5)), 0.5)
+    t = t[t["price_tier"].isin(pick_tiers) & t["route"].isin(pick_routes)
+          & (t["cap_hit"] <= max_sal * 1e6)]
+    st.caption(f"{len(t)} realistic players. Ranked 60% need fit (now + lasting), 30% quality "
+               "(last season's PIE percentile), 10% cost.")
+    st.dataframe(tf.targets_view(t), hide_index=True, width="stretch", height=520)
+
+with tab_up:
+    st.caption("Young players not getting minutes on bad teams: on a seller (.400 or worse), "
+               "out of the rotation. Ranked 30% youth, 30% draft pedigree, 20% cheap years, "
+               "20% talent signs. This season's rookies and recent top-10 picks are left out.")
+    st.dataframe(tf.upside_view(b.upside), hide_index=True, width="stretch",
+                 height=520)
+
+with tab_detail:
+    names = list(dict.fromkeys(list(b.targets["player_name"]) + list(b.upside["player_name"])))
+    name = st.selectbox("Player", names)
+    d = tf.player_detail(b, name)
+    if d:
+        st.markdown(f"### {d['name']}")
+        st.markdown(f"**Team:** {d['team']}  \n**Contract:** {d['contract']}  \n"
+                    f"**Tradable now:** {d['tradable']}")
+        st.markdown(f"**Price:** {d['price']}")
+        st.markdown(f"**How OKC gets him:** {d['route']}  \n**Luxury tax:** {d['tax']}"
+                    + (f"  \n**Roster:** {d['roster']}" if d["roster"] else ""))
+        st.markdown(f"**Minutes:** {d['minutes']}"
+                    + (f" ({d['minutes_last']})" if d["minutes_last"] else ""))
+        st.markdown(f"**Offense:** {d['offense']}  \n**Defense (activity):** {d['defense']}")

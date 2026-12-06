@@ -1,0 +1,144 @@
+"""Data for the "Trade finder" app page (build step 7): loads the committed outputs of
+steps 1-6 and shapes them for display. No scoring happens here; this only reads.
+
+Files (all under ``data/processed/``): team_cap, availability, needs, targets, upside,
+roles, plus ``data/manual/<team>_trade_exceptions.csv`` and ``<team>_outgoing_salary.csv``.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+import pandas as pd
+
+from src.cap_config import cap_year
+from src.cap_rules import luxury_tax
+from src.data_ingestion import PROCESSED_DIR, PROJECT_ROOT
+
+MANUAL_DIR = PROJECT_ROOT / "data" / "manual"
+REQUIRED = ["team_cap_{s}.csv", "availability_{p}_{s}.csv", "needs_{p}_{s}.csv",
+            "targets_{p}_{s}.csv", "upside_{p}_{s}.csv", "roles_{s}.csv"]
+
+
+@dataclass
+class Bundle:
+    team_cap: pd.Series
+    availability: pd.DataFrame
+    needs: pd.DataFrame
+    targets: pd.DataFrame
+    upside: pd.DataFrame
+    roles: pd.DataFrame
+    exceptions: pd.DataFrame
+    outgoing: pd.DataFrame
+    as_of: str
+
+
+def missing_files(prefix="okc", season="2026-27", folder: Path = PROCESSED_DIR) -> list[str]:
+    return [n.format(p=prefix, s=season) for n in REQUIRED
+            if not (folder / n.format(p=prefix, s=season)).exists()]
+
+
+def load(team="oklahoma-city-thunder", prefix="okc", season="2026-27",
+         folder: Path = PROCESSED_DIR, manual: Path = MANUAL_DIR) -> Bundle:
+    rd = lambda n: pd.read_csv(folder / n.format(p=prefix, s=season))  # noqa: E731
+    tc = rd("team_cap_{s}.csv").set_index("team_slug").loc[team]
+    av = rd("availability_{p}_{s}.csv")
+    opt = lambda n: pd.read_csv(manual / n) if (manual / n).exists() else pd.DataFrame()  # noqa: E731
+    return Bundle(tc, av, rd("needs_{p}_{s}.csv"), rd("targets_{p}_{s}.csv"),
+                  rd("upside_{p}_{s}.csv"), rd("roles_{s}.csv"),
+                  opt(f"{prefix}_trade_exceptions.csv"), opt(f"{prefix}_outgoing_salary.csv"),
+                  str(av["as_of"].iloc[0]) if "as_of" in av and len(av) else "unknown")
+
+
+def budget(b: Bundle, season="2026-27") -> dict:
+    cy = cap_year(season)
+    apron = int(b.team_cap["apron_salaries"])
+    tax_sal = int(b.team_cap["tax_salaries"])
+    per_m = luxury_tax(tax_sal + 1_000_000, cy) - luxury_tax(tax_sal, cy)
+    return {"apron_salary": apron, "room_second_apron": cy.second_apron - apron,
+            "over_first_apron": apron - cy.first_apron, "tax_bill": luxury_tax(tax_sal, cy),
+            "tax_per_extra_million": per_m,
+            "roster": f"{int(b.team_cap['standard_players'])}/15 standard, "
+                      f"{int(b.team_cap['two_way_players'])}/3 two-way"}
+
+
+def team_name(slug: str) -> str:
+    """'philadelphia-76ers' -> 'Philadelphia 76ers', 'la-clippers' -> 'LA Clippers'."""
+    words = [w.capitalize() for w in str(slug).split("-")]
+    return " ".join("LA" if w == "La" else w for w in words)
+
+
+def money(x) -> str:
+    if pd.isna(x):
+        return "—"
+    return f"-${abs(x) / 1e6:.1f}M" if x < 0 else f"${x / 1e6:.1f}M"
+
+
+def tax_text(x) -> str:
+    if pd.isna(x):
+        return "—"
+    return f"+{money(x)}" if x >= 0 else f"saves {money(-x)}"
+
+
+def needs_view(needs: pd.DataFrame, horizon: str) -> pd.DataFrame:
+    n = needs[needs["horizon"] == horizon].copy()
+    if not len(n):
+        return pd.DataFrame(columns=["Need", "Why", "Lasts"])
+    n["Lasts"] = n["short_term_only"].map(lambda s: "until return" if s else "season")
+    n["Need"] = n["need"].str.replace("_", " ").str.capitalize()
+    return n[["Need", "Lasts", "reason"]].rename(columns={"reason": "Why"})
+
+
+def targets_view(t: pd.DataFrame) -> pd.DataFrame:
+    v = pd.DataFrame({
+        "#": range(1, len(t) + 1), "Player": t["player_name"],
+        "Team": t["team_slug"].map(team_name) + " (" + t["team_record"].astype(str) + ")",
+        "Role": t["role"], "Defense": t["def_primary"], "Salary": t["cap_hit"].map(money),
+        "Price": t["price_tier"].str[2:], "How": t["route"]
+        + t["send_out"].fillna("").map(lambda s: f": send {s}" if s else ""),
+        "Tax": t["tax_change"].map(tax_text), "Fills": t["fills"].fillna(""),
+        "Quality": t["quality_pct"].map(lambda q: "unknown" if pd.isna(q) else f"{q:.0%}"),
+        "Score": t["score"].round(2)})
+    return v.reset_index(drop=True)
+
+
+def upside_view(u: pd.DataFrame) -> pd.DataFrame:
+    v = pd.DataFrame({
+        "#": range(1, len(u) + 1), "Player": u["player_name"],
+        "Team": u["team_slug"].map(team_name) + " (" + u["team_record"].astype(str) + ")",
+        "Age": u["age"].astype("Int64"),
+        "Pick": u["draft_number"].map(lambda n: "undrafted" if pd.isna(n) else f"#{int(n)}")
+        + u["draft_year"].map(lambda y: "" if pd.isna(y) else f" ({int(y)})"),
+        "Salary": u["cap_hit"].map(money), "Cheap yrs": u["future_years_with_salary"],
+        "Price": u["price_tier"].str[2:], "Tax": u["tax_change"].map(tax_text),
+        "Why": u["why"], "Score": u["upside_score"].round(2)})
+    return v.reset_index(drop=True)
+
+
+def player_detail(b: Bundle, name: str) -> dict:
+    a = b.availability[b.availability["player_name"] == name]
+    if not len(a):
+        return {}
+    a = a.iloc[0]
+    r = b.roles[b.roles["player_id"] == a["nba_player_id"]]
+    r = r.iloc[0] if len(r) else pd.Series(dtype=object)
+    return {
+        "name": name, "team": f"{team_name(a['team_slug'])} ({a['team_record']}, {a['posture']})",
+        "contract": f"{money(a['cap_hit'])} this season; {int(a['future_years_with_salary'])} "
+                    f"more season(s) under contract; next season: {a['next_season_status'] or '—'}",
+        "price": f"{a['price_tier'][2:]}: {a['tier_reasons']}",
+        "route": a["route"] + (f" (send {a['send_out']})" if isinstance(a["send_out"], str)
+                               and a["send_out"] else "")
+        + (f"; {a['route_note']}" if isinstance(a["route_note"], str) and a["route_note"] else ""),
+        "tax": tax_text(a["tax_change"]),
+        "roster": a["roster_note"] if isinstance(a["roster_note"], str) else "",
+        "minutes": f"{a['mpg_now']:.1f} mpg this season" if pd.notna(a["mpg_now"]) else "no minutes this season",
+        "minutes_last": f"{a['mpg_last']:.1f} mpg last season" if pd.notna(a["mpg_last"]) else "",
+        "offense": f"{r.get('off_primary', '—')}"
+                   + (f" / {r['off_secondary']}" if isinstance(r.get("off_secondary"), str)
+                      and r.get("off_secondary") else "")
+                   + (f" ({r['off_evidence']})" if isinstance(r.get("off_evidence"), str) else ""),
+        "defense": f"{r.get('def_primary', '—')}"
+                   + (f" ({r['def_evidence']})" if isinstance(r.get("def_evidence"), str) else ""),
+        "tradable": "yes" if a["tradable_now"] else f"not until {a['tradable_from']}",
+    }
