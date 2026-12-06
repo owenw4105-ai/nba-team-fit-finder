@@ -1,0 +1,138 @@
+trade_id,trade_date,from_team,to_team,asset_type,player_name,bbref_id,pick_year,pick_round,pick_original_team,pick_protections,cash_amount,waived_after_trade,source_url,confidence,notes
+T01,2026-01-09,ATL,WAS,player,Trae Young,youngtr01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T01,2026-01-09,WAS,ATL,player,Corey Kispert,kispeco01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T01,2026-01-09,WAS,ATL,player,CJ McCollum,mccolcj01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T02,2026-02-01,ATL,POR,player,Vit Krejci,krejcvi01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T02,2026-02-01,POR,ATL,player,Duop Reath,reathdu01,,,,,,yes,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T02,2026-02-01,POR,ATL,pick,,,2027,2,ATL,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T02,2026-02-01,POR,ATL,pick,,,2030,2,NYK,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T03,2026-02-01,CHI,CLE,player,Emanuel Miller,milleem01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T03,2026-02-01,CLE,CHI,pick,,,2027,2,CLE,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T03,2026-02-01,CLE,SAC,player,De'Andre Hunter,huntede01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T03,2026-02-01,SAC,CHI,player,Dario Saric,saricda01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T03,2026-02-01,SAC,CHI,pick,,,2029,2,SAC,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T03,2026-02-01,SAC,CLE,player,Keon Ellis,elliske01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T03,2026-02-01,SAC,CLE,player,Dennis Schroder,schrode01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T04,2026-02-03,MEM,UTA,player,Jaren Jackson Jr.,jacksja02,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T04,2026-02-03,MEM,UTA,player,John Konchar,konchjo01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T04,2026-02-03,MEM,UTA,player,Jock Landale,landajo01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T04,2026-02-03,MEM,UTA,player,Vince Williams Jr.,willivi01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T04,2026-02-03,UTA,MEM,player,Kyle Anderson,anderky01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T04,2026-02-03,UTA,MEM,player,Walter Clayton Jr.,claytwa01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T04,2026-02-03,UTA,MEM,player,Taylor Hendricks,hendrta01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T04,2026-02-03,UTA,MEM,player,Georges Niang,niangge01,,,,,,yes,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T04,2026-02-03,UTA,MEM,pick,,,2027,1,,more favorable conditional 2027 first-round pick,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Original pick owner not specified clearly in transaction summary
+T04,2026-02-03,UTA,MEM,pick,,,2027,1,LAL,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T04,2026-02-03,UTA,MEM,pick,,,2031,1,PHX,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T05,2026-02-03,CHI,DET,player,Kevin Huerter,huertke01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T05,2026-02-03,CHI,DET,player,Dario Saric,saricda01,,,,,,yes,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T05,2026-02-03,DET,CHI,player,Jaden Ivey,iveyja01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T05,2026-02-03,DET,MIN,pick,,,2026,1,DET,top-19 protected; swap structure,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Right to swap 2026 1sts (DET top-19 protected); became MIN pick. Paired with MIN->DET row.
+T05,2026-02-03,DET,MIN,cash,,,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Cash amount not reported
+T05,2026-02-03,MIN,CHI,player,Mike Conley,conlemi01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,Traded again by CHI next day (T11)
+T05,2026-02-03,MIN,DET,pick,,,2026,1,MIN,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,2026 first-round pick involved in reciprocal swap
+T06,2026-02-04,CHA,OKC,player,Mason Plumlee,plumlma01,,,,,,yes,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,Waived by Oklahoma City after trade
+T06,2026-02-04,OKC,CHA,player,Ousmane Dieng,diengou01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T06,2026-02-04,OKC,CHA,pick,,,2029,2,,more favorable,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Original pick ownership not specified in summary
+T07,2026-02-04,CLE,LAC,player,Darius Garland,garlada01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T07,2026-02-04,CLE,LAC,pick,,,2026,2,CLE,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T07,2026-02-04,LAC,CLE,player,James Harden,hardeja01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T08,2026-02-04,UTA,OKC,draft_rights,Balsa Koprivica,kopriba01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,Draft rights to Balsa Koprivica
+T08,2026-02-04,OKC,UTA,cash,,,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Cash amount not reported
+T09,2026-02-04,PHI,OKC,player,Jared McCain,mccaija01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T09,2026-02-04,OKC,PHI,pick,,,2026,1,HOU,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T09,2026-02-04,OKC,PHI,pick,,,2027,2,,more favorable,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,More favorable pick; original owner not specified
+T09,2026-02-04,OKC,PHI,pick,,,2028,2,OKC,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T09,2026-02-04,OKC,PHI,pick,,,2028,2,MIL,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T10,2026-02-04,ORL,CHA,player,Tyus Jones,jonesty01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T10,2026-02-04,ORL,CHA,pick,,,2027,2,,least favorable,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Original pick ownership not specified
+T10,2026-02-04,ORL,CHA,pick,,,2028,2,ORL,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T10,2026-02-04,CHA,ORL,cash,,,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Cash amount not reported
+T11,2026-02-04,CHI,CHA,player,Mike Conley,conlemi01,,,,,,yes,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,Previously acquired by Chicago in T05
+T11,2026-02-04,CHI,CHA,player,Coby White,whiteco01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T11,2026-02-04,CHA,CHI,player,Ousmane Dieng,diengou01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,Previously acquired by Charlotte in T06
+T11,2026-02-04,CHA,CHI,player,Collin Sexton,sextoco01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T11,2026-02-04,CHA,CHI,pick,,,2031,2,DEN,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T11,2026-02-04,CHA,CHI,pick,,,2031,2,NYK,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T12,2026-02-05,UTA,ATL,player,Jock Landale,landajo01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,Separate Basketball-Reference entry; NBA.com grouping differs
+T12,2026-02-05,ATL,UTA,cash,,,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Cash amount not reported
+T13,2026-02-05,BKN,LAC,draft_rights,Vanja Marinkovic,marinva01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,Draft rights to Vanja Marinkovic
+T13,2026-02-05,LAC,BKN,cash,,,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Cash amount not reported
+T13,2026-02-05,LAC,TOR,player,Chris Paul,paulch01,,,,,,yes,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,Waived by Toronto within two weeks
+T13,2026-02-05,TOR,BKN,player,Ochai Agbaji,agbajoc01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T13,2026-02-05,TOR,BKN,pick,,,2032,2,TOR,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T13,2026-02-05,TOR,BKN,cash,,,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Cash amount not reported
+T14,2026-02-05,CLE,UTA,player,Lonzo Ball,balllo01,,,,,,yes,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,Waived by Utah
+T14,2026-02-05,CLE,UTA,pick,,,2028,2,CLE,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T14,2026-02-05,CLE,UTA,pick,,,2032,2,CLE,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T14,2026-02-05,UTA,CLE,cash,,,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Cash amount not reported
+T15,2026-02-05,BOS,CHI,player,Anfernee Simons,simonan01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T15,2026-02-05,BOS,CHI,pick,,,2026,2,,most favorable of POR NOP NYK MIN; became NOP pick,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,medium,Original ownership was a multi-team conditional pool
+T15,2026-02-05,CHI,BOS,player,Nikola Vucevic,vucevni01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T15,2026-02-05,CHI,BOS,pick,,,2027,2,DEN,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T16,2026-02-05,BOS,UTA,player,Chris Boucher,bouchch01,,,,,,yes,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,Waived by Utah
+T16,2026-02-05,BOS,UTA,pick,,,2027,2,DEN,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T16,2026-02-05,BOS,UTA,cash,,,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Cash amount not reported
+T16,2026-02-05,UTA,BOS,player,John Tonje,tonjejo01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T17,2026-02-05,CHI,NYK,player,Dalen Terry,terryda01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,Traded again by NYK same day (T25)
+T17,2026-02-05,NYK,CHI,player,Guerschon Yabusele,yabusgu01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T17,2026-02-05,NYK,CHI,cash,,,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Cash amount not reported
+T18,2026-02-05,MEM,PHI,draft_rights,Justinian Jessup,jessuju01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,Unsigned draft rights (no 2025-26 contract found)
+T18,2026-02-05,PHI,MEM,player,Eric Gordon,gordoer01,,,,,,yes,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,Waived by Memphis
+T18,2026-02-05,PHI,MEM,swap_rights,,,2032,2,PHI,swap right,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,medium,Second-round pick swap right
+T19,2026-02-05,ATL,GSW,player,Kristaps Porzingis,porzikr01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T19,2026-02-05,GSW,ATL,player,Buddy Hield,hieldbu01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T19,2026-02-05,GSW,ATL,player,Jonathan Kuminga,kuminjo01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T20,2026-02-05,CHA,DAL,player,Tyus Jones,jonesty01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T20,2026-02-05,DAL,WAS,player,Anthony Davis,davisan02,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T20,2026-02-05,DAL,WAS,player,Dante Exum,exumda01,,,,,,yes,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,Waived by Washington within two weeks
+T20,2026-02-05,DAL,WAS,player,Jaden Hardy,hardyja02,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T20,2026-02-05,DAL,WAS,player,D'Angelo Russell,russeda01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T20,2026-02-05,WAS,CHA,player,Malaki Branham,branhma01,,,,,,yes,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,Waived by Charlotte after trade
+T20,2026-02-05,WAS,DAL,player,Marvin Bagley III,baglema01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T20,2026-02-05,WAS,DAL,player,A.J. Johnson,johnsaj01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T20,2026-02-05,WAS,DAL,player,Khris Middleton,middlkh01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T20,2026-02-05,WAS,DAL,pick,,,2026,1,,least favorable of OKC HOU and LAC; HOU top-4 protected,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Original ownership depends on conditional selection
+T20,2026-02-05,WAS,DAL,pick,,,2026,2,PHX,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T20,2026-02-05,WAS,DAL,pick,,,2027,2,CHI,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T20,2026-02-05,WAS,DAL,pick,,,2029,2,HOU,conditional,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,medium,
+T20,2026-02-05,WAS,DAL,pick,,,2030,1,GSW,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T21,2026-02-05,GSW,TOR,player,Trayce Jackson-Davis,jackstr02,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T21,2026-02-05,TOR,GSW,pick,,,2026,2,LAL,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T22,2026-02-05,IND,LAC,player,Isaiah Jackson,jacksis01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T22,2026-02-05,IND,LAC,player,Bennedict Mathurin,mathube01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T22,2026-02-05,IND,LAC,pick,,,2026,1,IND,top-4 and 10-30 protected,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T22,2026-02-05,IND,LAC,pick,,,2028,2,DAL,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T22,2026-02-05,IND,LAC,pick,,,2029,1,IND,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T22,2026-02-05,LAC,IND,player,Kobe Brown,brownko01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T22,2026-02-05,LAC,IND,player,Ivica Zubac,zubaciv01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T23,2026-02-05,CHI,MIN,player,Ayo Dosunmu,dosunay01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T23,2026-02-05,CHI,MIN,player,Julian Phillips,phillju01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T23,2026-02-05,MIN,CHI,player,Rob Dillingham,dilliro01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T23,2026-02-05,MIN,CHI,player,Leonard Miller,millele01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T23,2026-02-05,MIN,CHI,pick,,,2026,2,,least favorable of DEN and GSW; became DEN,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,medium,Original pool contained two teams
+T23,2026-02-05,MIN,CHI,pick,,,2027,2,CLE,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T23,2026-02-05,MIN,CHI,swap_rights,,,2031,2,,right to swap,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Original pick owner not specified
+T23,2026-02-05,MIN,CHI,pick,,,2032,2,,more favorable,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Original pick owners not specified
+T24,2026-02-05,ATL,LAL,player,Luke Kennard,kennalu01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T24,2026-02-05,LAL,ATL,player,Gabe Vincent,vincega01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T24,2026-02-05,LAL,ATL,pick,,,2032,2,LAL,none,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T25,2026-02-05,NOP,NYK,player,Jose Alvarado,alvarjo01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T25,2026-02-05,NOP,NYK,draft_rights,Latavious Williams,willila01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,Unsigned draft rights (no 2025-26 contract found)
+T25,2026-02-05,NYK,NOP,player,Dalen Terry,terryda01,,,,,,yes,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,Waived by New Orleans after trade
+T25,2026-02-05,NYK,NOP,cash,,,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Cash amount not reported
+T25,2026-02-05,NYK,NOP,pick,,,2026,2,,least favorable of ORL DET MIL; became DET,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,medium,Original pick pool conditional
+T25,2026-02-05,NYK,NOP,pick,,,2027,2,,second-most favorable of IND MIA HOU OKC,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Original owner not determinable from summary
+T26,2026-02-05,BOS,BKN,player,Josh Minott,minotjo01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T26,2026-02-05,BKN,BOS,cash,,,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Cash amount not reported
+T27,2026-02-05,CHI,MIL,player,Ousmane Dieng,diengou01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T27,2026-02-05,MIL,PHX,player,Cole Anthony,anthoco01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T27,2026-02-05,MIL,PHX,player,Amir Coffey,coffeam01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T27,2026-02-05,PHX,CHI,player,Nick Richards,richani01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T27,2026-02-05,PHX,MIL,player,Nigel Hayes-Davis,hayesni01,,,,,,yes,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,Waived by Milwaukee after trade
+T28,2026-02-05,BOS,CHA,player,Xavier Tillman,tillmxa01,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T28,2026-02-05,BOS,CHA,cash,,,,,,,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Cash amount not reported
+T28,2026-02-05,CHA,BOS,pick,,,2030,2,CHA,conditional,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,medium,Conditional second-round pick
+T29,2026-02-05,BKN,DEN,pick,,,2026,2,,least favorable of LAC and ATL; became ATL,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,medium,Original pick pool conditional
+T29,2026-02-05,DEN,BKN,player,Hunter Tyson,tysonhu01,,,,,,yes,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,high,
+T29,2026-02-05,DEN,BKN,pick,,,2032,2,,not specified,,no,https://www.basketball-reference.com/leagues/NBA_2026_transactions.html,low,Original pick owner not specified
