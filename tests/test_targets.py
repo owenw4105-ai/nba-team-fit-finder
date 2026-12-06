@@ -5,7 +5,7 @@ import pytest
 from src import targets as T
 
 NEEDS = pd.DataFrame([
-    {"horizon": "now", "need": "Perimeter disruptor (deflections + steals)",
+    {"horizon": "now", "need": "Point-of-attack defender (guards top options)",
      "kind": "vacated minutes", "minutes": 55.0, "short_term_only": False},
     {"horizon": "now", "need": "Rim protector (blocks + 2PT contests)",
      "kind": "vacated minutes", "minutes": 29.0, "short_term_only": True},
@@ -25,7 +25,7 @@ def player(**kw):
 
 def test_role_match_counts_minutes_and_lasting_excludes_until_return():
     fit, lasting, why = T.need_fit(
-        player(def_primary="Perimeter disruptor (deflections + steals)"),
+        player(def_primary="Point-of-attack defender (guards top options)"),
         NEEDS[NEEDS["horizon"] == "now"], POS)
     assert fit == pytest.approx(55 + 0.5 * 55)          # role + perimeter position credit
     assert lasting == pytest.approx(55 + 0.5 * 55)
@@ -74,7 +74,7 @@ def test_rank_orders_need_then_quality_and_skips_unrealistic():
     roles = pd.DataFrame({"player_id": [1, 2, 3],
                           "off_primary": ["Spot-up spacer", "Post hub", "Primary creator"],
                           "off_secondary": ["", "", ""],
-                          "def_primary": ["Perimeter disruptor (deflections + steals)",
+                          "def_primary": ["Point-of-attack defender (guards top options)",
                                           "No standout activity", ""],
                           "f_is_big": [0, float("nan"), 0]})
     team = pd.DataFrame({"player_name": ["W"], "nba_player_id": [99], "status": ["out_long"],

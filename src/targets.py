@@ -43,7 +43,7 @@ CHECKLIST_ROLE = {          # checklist need -> roles that satisfy it
     "engine": {"Primary creator", "Offensive hub (high usage)"},
     "creators": {"Primary creator", "Offensive hub (high usage)", "Secondary creator"},
     "shooters": {"Spot-up spacer", "Movement shooter", "Stretch big"},
-    "perimeter_defenders": {"Perimeter disruptor (deflections + steals)",
+    "perimeter_defenders": {"Point-of-attack defender (guards top options)",
                             "Perimeter contester (3PT contests)"},
 }
 TIER_COST = {"1 minimum / two-way": 1.0, "2 second-round picks": 0.8,

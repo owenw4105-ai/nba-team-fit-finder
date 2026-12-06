@@ -191,9 +191,12 @@ Every player gets a primary and secondary **offensive role** (primary creator, o
 secondary creator, post hub, movement shooter, spot-up spacer, stretch big, roll/lob big,
 slasher/cutter, connector) from how his possessions are used (play types), usage, assist
 rate, catch-and-shoot threes and drives, and a **defensive activity profile** (rim protector,
-perimeter disruptor, perimeter contester, mobile big, back-line helper) from blocks, steals,
-deflections and contests. The defensive labels describe activity, not how good a defender
-is. Seasons are blended by adding counts (`2025-26 + 2 x 2026-27`), so this season's weight
+point-of-attack defender, active hands, perimeter contester, mobile big, back-line helper).
+**Point-of-attack defender** comes from the 2025-26 matchup data: a perimeter player whose
+assignments (usage of the players he guarded) are in the top 25%, i.e. he guards the other
+team's top options. **Active hands** = lots of deflections and steals on easier assignments;
+it describes a player but doesn't count as filling a defensive need. The other defensive
+labels describe activity, not how good a defender is. Seasons are blended by adding counts (`2025-26 + 2 x 2026-27`), so this season's weight
 grows with its sample. Players with under 150 blended play-type possessions (or 300 tracking
 minutes for defense) are marked "Not enough data". Rules and thresholds are in
 `src/roles.py`, with the evidence for each label written out in the output.

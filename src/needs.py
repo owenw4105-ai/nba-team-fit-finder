@@ -34,12 +34,16 @@ MAX_MINUTES = 34.0          # cap one player's expected minutes
 MIN_GAMES_NOW = 8           # games this season to use this season's minutes (role on THIS team)
 MIN_GAMES_LAST = 20         # otherwise last season's, if he played enough then
 NOT_A_ROLE = {"Not enough data", "No standout activity", "Role player (no clear role)", ""}
+# Profiles that describe a player but aren't something a team needs to replace (Owen,
+# 2026-12-06: deflections on easy assignments don't fill a defensive hole).
+NOT_A_NEED = {"Active hands (deflections + steals, easier assignments)"}
 
 ENGINE = {"Primary creator", "Offensive hub (high usage)"}
 CREATOR = ENGINE | {"Secondary creator"}
 SHOOTER = {"Spot-up spacer", "Movement shooter", "Stretch big"}
 RIM = {"Rim protector (blocks + 2PT contests)"}
-PERIMETER_D = {"Perimeter disruptor (deflections + steals)",
+PERIMETER_D = {"Point-of-attack defender (guards top options)",
+               "Active hands (deflections + steals, easier assignments)",
                "Perimeter contester (3PT contests)"}
 
 # need name -> (test on the rotation table, minimum count, what to look for)
@@ -115,7 +119,7 @@ def vacated(t: pd.DataFrame) -> pd.DataFrame:
         for side, cols in (("offense", ("off_primary", "off_secondary")),
                            ("defense", ("def_primary",))):
             for c in cols:
-                if p[c] not in NOT_A_ROLE:
+                if p[c] not in NOT_A_ROLE and p[c] not in NOT_A_NEED:
                     rows.append({"side": side, "role": p[c], "player": p["player_name"],
                                  "minutes": p["expected_mpg"], "status": p["status"],
                                  "expected_return": p["expected_return"]})

@@ -85,9 +85,9 @@ def test_defense_rim_protector_supersedes_helper():
     assert k[0] == "rim_protector" and "help_rebounder" not in k
 
 
-def test_perimeter_disruptor_needs_both_deflections_and_steals():
-    assert "perimeter_disruptor" in keys(row(deflections_36=4, stl_per100=2.2), roles.DEFENSE)
-    assert "perimeter_disruptor" not in keys(row(deflections_36=4, stl_per100=1.0),
+def test_active_hands_needs_both_deflections_and_steals():
+    assert "hands_gambler" in keys(row(deflections_36=4, stl_per100=2.2), roles.DEFENSE)
+    assert "hands_gambler" not in keys(row(deflections_36=4, stl_per100=1.0),
                                              roles.DEFENSE)
 
 
@@ -120,3 +120,27 @@ def test_build_features_end_to_end_small():
     assert out.loc["Big", "off_primary"] == "Roll / lob big"
     assert out.loc["Big", "def_primary"].startswith("Rim protector")
     assert f.loc[1, "cs_3pa_36"] == pytest.approx(6.0)
+
+
+def test_point_of_attack_needs_tough_assignments_and_beats_active_hands():
+    poa = row(deflections_36=4, stl_per100=2.2, opp_usg_pctile=0.9)
+    gambler = row(deflections_36=4, stl_per100=2.2, opp_usg_pctile=0.6)   # the Hield case
+    k = keys(poa, roles.DEFENSE)
+    assert k[0] == "point_of_attack" and "hands_gambler" not in k
+    assert keys(gambler, roles.DEFENSE)[0] == "hands_gambler"
+    assert "point_of_attack" not in keys(row(is_big=1, opp_usg_pctile=0.95), roles.DEFENSE)
+    assert "point_of_attack" not in keys(row(opp_usg_pctile=float("nan")), roles.DEFENSE)
+
+
+def test_matchups_give_perimeter_percentile():
+    last = pd.concat([pt(i, f"P{i}", {"spot_up": 200}) for i in (1, 2, 3, 4)])
+    league = pd.DataFrame({"player_id": [1, 2, 3, 4], "usg_pct": [15] * 4, "ast_pct": [10] * 4,
+                           "blk_per100": [0.5] * 4, "stl_per100": [1.0] * 4,
+                           "drb_pct": [10] * 4, "role_group": ["wing", "wing", "guard", "big"],
+                           "height": ["6-6"] * 4, "position": ["F"] * 4})
+    m = pd.DataFrame({"def_player_id": [1, 2, 3, 4], "meets_minimum": [True] * 4,
+                      "opp_usg_pct": [22.0, 19.0, 20.0, 25.0]})
+    f = roles.build_features(last, None, league, None, None, None, None, None, None,
+                             names=last[["player_id", "player_name"]], matchups=m)
+    assert f.loc[1, "opp_usg_pctile"] == pytest.approx(2 / 3)
+    assert pd.isna(f.loc[4, "opp_usg_pctile"])          # bigs aren't ranked against wings

@@ -10,8 +10,8 @@ def team():
     # name, id, mpg_now, games_now, mpg_last, games_last, off1, off2, def1, is_big
     rows = [
         ("Star", 1, 34, 20, 33, 70, "Primary creator", "", "No standout activity", 0),
-        ("Guard2", 2, 28, 20, 20, 60, "Secondary creator", "", "Perimeter disruptor (deflections + steals)", 0),
-        ("Wing3", 3, 2, 2, 30, 70, "Spot-up spacer", "", "Perimeter disruptor (deflections + steals)", 0),
+        ("Guard2", 2, 28, 20, 20, 60, "Secondary creator", "", "Point-of-attack defender (guards top options)", 0),
+        ("Wing3", 3, 2, 2, 30, 70, "Spot-up spacer", "", "Point-of-attack defender (guards top options)", 0),
         ("Big4", 4, 3, 3, 29, 60, "Stretch big", "", "Rim protector (blocks + 2PT contests)", 1),
         ("Big5", 5, 24, 20, 20, 60, "Roll / lob big", "Connector", "Mobile big (contests out to the arc)", 1),
         ("Wing6", 6, 22, 20, 15, 50, "Spot-up spacer", "", "No standout activity", 0),
@@ -53,10 +53,10 @@ def test_vacated_minutes_by_role_and_short_term_flag():
     needs, _ = nd.build("t", SEASON, sal, roles, cur, last, a)
     now = needs[(needs["horizon"] == "now") & (needs["kind"] == "vacated minutes")]
     by = now.set_index("need")
-    assert by.loc["Perimeter disruptor (deflections + steals)", "minutes"] == 30
+    assert by.loc["Point-of-attack defender (guards top options)", "minutes"] == 30
     assert by.loc["Rim protector (blocks + 2PT contests)", "short_term_only"]
     assert not by.loc["Spot-up spacer", "short_term_only"]
-    assert now.iloc[0]["need"] == "Perimeter disruptor (deflections + steals)"  # most minutes
+    assert now.iloc[0]["need"] == "Point-of-attack defender (guards top options)"  # most minutes
 
 
 def test_checklist_flags_missing_rim_protector_now_but_not_at_full_health():
@@ -80,3 +80,11 @@ def test_non_roles_are_not_needs():
     needs, _ = nd.build("t", SEASON, sal, roles, cur, last, a)
     assert not needs["need"].isin(nd.NOT_A_ROLE).any()
     assert "Primary creator" in set(needs["need"])
+
+
+def test_active_hands_is_not_a_need_to_replace():
+    sal, roles, cur, last = team()
+    roles.loc[roles["player_id"] == 3, "def_primary"] = \
+        "Active hands (deflections + steals, easier assignments)"
+    needs, _ = nd.build("t", SEASON, sal, roles, cur, last, avail([("Wing3", "out_long", "x")]))
+    assert not needs["need"].str.startswith("Active hands").any()

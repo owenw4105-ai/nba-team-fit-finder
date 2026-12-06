@@ -9,10 +9,12 @@ isolation, pick-and-roll ball handler / roll man, spot-up, cut, off-screen, hand
 post-up, putback, transition), plus usage %, assist % (last season only: no 2026-27 league
 file yet), catch-and-shoot threes and drives per 36.
 
-**Defense** is an *activity profile*, not a measure of how good a defender is: blocks and
-steals per 100 (last season), deflections and 2PT/3PT contests per 36 (both seasons), size
-group. Matchup data (who a player usually guards) isn't in it yet. Earlier checks found
-activity stats reliable but not proof of defensive quality, so labels are worded that way.
+**Defense**: who a player guards plus what he does. *Point-of-attack defender* comes from
+2025-26 matchup data: a perimeter player whose assignments (possession-weighted usage of the
+players he guarded) are in the top 25% guards the other team's top options. The rest is an
+*activity profile*, not a measure of quality: blocks and steals per 100 (last season),
+deflections and 2PT/3PT contests per 36 (both seasons), size group. "Active hands" =
+lots of deflections and steals without the tough assignments (Owen's Buddy Hield example).
 
 **Blending seasons** (Owen, 2026-12-05: heavier on 2025-26, weighted by sample):
 counts are combined as ``last + W * current`` before dividing, so the current season's
@@ -62,12 +64,19 @@ OFFENSE = {
                        [("is_big_max", 0), ("slash_score", 1.0)], "slash_score"),
     "connector": ("Connector", [("ast_pct", 15.0), ("usg_pct_max", 20.0)], "ast_pct"),
 }
+POA_PERCENTILE = 0.75   # top 25% of perimeter players by usage of the players they guard
+
 DEFENSE = {
+    # Owen (2026-12-06): the defense need is about guys who guard the other team's top
+    # options, not players who rack up deflections on easier assignments.
+    "point_of_attack": ("Point-of-attack defender (guards top options)",
+                        [("is_big_max", 0), ("opp_usg_pctile", POA_PERCENTILE)],
+                        "opp_usg_pctile"),
     "rim_protector": ("Rim protector (blocks + 2PT contests)",
                       [("blk_per100", 2.0), ("contests_2pt_36", 6.0)], "blk_per100"),
-    "perimeter_disruptor": ("Perimeter disruptor (deflections + steals)",
-                            [("is_big_max", 0), ("deflections_36", 3.0),
-                             ("stl_per100", 1.8)], "deflections_36"),
+    "hands_gambler": ("Active hands (deflections + steals, easier assignments)",
+                      [("is_big_max", 0), ("deflections_36", 3.0),
+                       ("stl_per100", 1.8)], "deflections_36"),
     "perimeter_contester": ("Perimeter contester (3PT contests)",
                             [("is_big_max", 0), ("contests_3pt_36", 3.5)], "contests_3pt_36"),
     "mobile_big": ("Mobile big (contests out to the arc)",
@@ -105,7 +114,8 @@ def _tracking_blend(last, cur, cols, w=CURRENT_WEIGHT):
 
 def build_features(pt_last, pt_cur, league_last, cs_last, cs_cur, dr_last, dr_cur,
                    hu_last, hu_cur, names: pd.DataFrame,
-                   positions: pd.DataFrame | None = None) -> pd.DataFrame:
+                   positions: pd.DataFrame | None = None,
+                   matchups: pd.DataFrame | None = None) -> pd.DataFrame:
     p = blend_playtypes(pt_last, pt_cur)
     shares = p[PLAY_TYPES].div(p["poss_blended"].where(p["poss_blended"] > 0), axis=0)
     f = shares.copy()
@@ -143,6 +153,17 @@ def build_features(pt_last, pt_cur, league_last, cs_last, cs_cur, dr_last, dr_cu
         big = big.fillna(fallback)
     f["is_big"] = big
     f["is_big_max"] = f["is_big"]
+    # assignment difficulty (2025-26 matchups): usage of the players he guarded, and its
+    # percentile among perimeter players with enough matchup possessions
+    f["opp_usg_pct"] = np.nan
+    f["opp_usg_pctile"] = np.nan
+    if matchups is not None and len(matchups):
+        mm = matchups[matchups["meets_minimum"].astype(bool)].drop_duplicates("def_player_id")
+        f["opp_usg_pct"] = mm.set_index("def_player_id")["opp_usg_pct"].reindex(f.index)
+        perim = f["opp_usg_pct"].where(f["is_big"] == 0).dropna()
+        f["opp_usg_pctile"] = f["opp_usg_pct"].map(
+            lambda v: np.nan if pd.isna(v) else float((perim < v).mean())).where(
+            f["is_big"] == 0)
     f["usg_pct_max"] = f["usg_pct"]
     # slashing: drives or cuts well above typical, for players who aren't primarily
     # pick-and-roll creators (their drives are part of creation)
@@ -167,7 +188,8 @@ def _meets(row, feat, minimum):
 
 # If the left role qualifies, the right one is dropped (it describes the same thing, less).
 SUPERSEDES = {("primary_creator", "secondary_creator"), ("offensive_hub", "secondary_creator"),
-              ("primary_creator", "offensive_hub"), ("rim_protector", "help_rebounder")}
+              ("primary_creator", "offensive_hub"), ("rim_protector", "help_rebounder"),
+              ("point_of_attack", "hands_gambler")}
 
 
 def assign(row: pd.Series, rules: dict) -> list[tuple[str, float]]:
@@ -180,7 +202,7 @@ def assign(row: pd.Series, rules: dict) -> list[tuple[str, float]]:
     keys = {k for k, _ in hits}
     hits = [h for h in hits if not any(a in keys and b == h[0] for a, b in SUPERSEDES)]
     # the creator/hub label leads when it applies: it says the most about how he's used
-    lead = {"primary_creator", "offensive_hub"}
+    lead = {"primary_creator", "offensive_hub", "point_of_attack"}
     return sorted(hits, key=lambda h: (h[0] not in lead, -h[1]))
 
 
@@ -192,6 +214,7 @@ def _fmt(row, keys):
               "drives_36": "{:.1f} drives/36", "cut": "cuts {:.0%}",
               "blk_per100": "{:.1f} blk/100", "contests_2pt_36": "{:.1f} 2PT contests/36",
               "contests_3pt_36": "{:.1f} 3PT contests/36", "stl_per100": "{:.1f} stl/100",
+              "opp_usg_pctile": "guards tougher assignments than {:.0%} of perimeter players",
               "deflections_36": "{:.1f} deflections/36", "drb_pct": "DRB {:.0f}%"}
     return ", ".join(labels[k].format(row[k]) for k in keys if k in labels and pd.notna(row[k]))
 
@@ -247,6 +270,7 @@ def load_inputs(season: str, last: str) -> dict:
     frames = [x[["player_id", "player_name"]] for x in d.values()
               if x is not None and "player_name" in x.columns]
     d["names"] = pd.concat(frames, ignore_index=True)
+    d["matchups"] = rd(f"matchup_defenders_{last}.csv")
     sal = rd(f"salaries_{season}.csv")
     if sal is not None:
         d["positions"] = (sal.dropna(subset=["nba_player_id"])
