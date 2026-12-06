@@ -1,0 +1,77 @@
+team_slug,section,player_name,spotrac_id,nba_player_id,position,age,trade_restriction,extension_eligible,season,cap_hit,status,is_estimate,has_note
+oklahoma-city-thunder,active,Aday Mara,107930,1643530,C,21.0,,"Jul 1, 2029",2026-27,5791680,salary,False,False
+oklahoma-city-thunder,active,Aday Mara,107930,1643530,C,21.0,,"Jul 1, 2029",2027-28,6081480,salary,False,False
+oklahoma-city-thunder,active,Aday Mara,107930,1643530,C,21.0,,"Jul 1, 2029",2028-29,6371160,team_option,False,False
+oklahoma-city-thunder,active,Aday Mara,107930,1643530,C,21.0,,"Jul 1, 2029",2029-30,8779459,team_option,False,False
+oklahoma-city-thunder,active,Aday Mara,107930,1643530,C,21.0,,"Jul 1, 2029",2030-31,,rfa,False,False
+oklahoma-city-thunder,active,Ajay Mitchell,92958,1642349,PG,24.0,,"Jul 6, 2027",2026-27,2850000,salary,False,False
+oklahoma-city-thunder,active,Ajay Mitchell,92958,1642349,PG,24.0,,"Jul 6, 2027",2027-28,2850000,team_option,False,False
+oklahoma-city-thunder,active,Ajay Mitchell,92958,1642349,PG,24.0,,"Jul 6, 2027",2028-29,,ufa,False,False
+oklahoma-city-thunder,active,Alex Caruso,21076,1627936,SG,32.0,,"Dec 22, 2027",2026-27,19550160,salary,False,False
+oklahoma-city-thunder,active,Alex Caruso,21076,1627936,SG,32.0,,"Dec 22, 2027",2027-28,20998320,salary,False,False
+oklahoma-city-thunder,active,Alex Caruso,21076,1627936,SG,32.0,,"Dec 22, 2027",2028-29,22446480,salary,False,False
+oklahoma-city-thunder,active,Alex Caruso,21076,1627936,SG,32.0,,"Dec 22, 2027",2029-30,,ufa,False,False
+oklahoma-city-thunder,active,Bennett Stirtz,107939,1642892,PG,23.0,,"Jul 1, 2029",2026-27,4717320,salary,False,False
+oklahoma-city-thunder,active,Bennett Stirtz,107939,1642892,PG,23.0,,"Jul 1, 2029",2027-28,4953240,salary,False,False
+oklahoma-city-thunder,active,Bennett Stirtz,107939,1642892,PG,23.0,,"Jul 1, 2029",2028-29,5189400,team_option,False,False
+oklahoma-city-thunder,active,Bennett Stirtz,107939,1642892,PG,23.0,,"Jul 1, 2029",2029-30,7960540,team_option,False,False
+oklahoma-city-thunder,active,Bennett Stirtz,107939,1642892,PG,23.0,,"Jul 1, 2029",2030-31,,rfa,False,False
+oklahoma-city-thunder,active,Brooks Barnhizer,99258,1642964,SF,24.0,,,2026-27,,two_way,False,False
+oklahoma-city-thunder,active,Cason Wallace,82207,1641717,PG,23.0,"Poison pill until Jul 1, 2027",Now,2026-27,7420806,salary,False,False
+oklahoma-city-thunder,active,Cason Wallace,82207,1641717,PG,23.0,"Poison pill until Jul 1, 2027",Now,2027-28,23275862,salary,False,True
+oklahoma-city-thunder,active,Cason Wallace,82207,1641717,PG,23.0,"Poison pill until Jul 1, 2027",Now,2028-29,25137931,salary,False,True
+oklahoma-city-thunder,active,Cason Wallace,82207,1641717,PG,23.0,"Poison pill until Jul 1, 2027",Now,2029-30,27000000,salary,False,True
+oklahoma-city-thunder,active,Cason Wallace,82207,1641717,PG,23.0,"Poison pill until Jul 1, 2027",Now,2030-31,28862069,salary,False,True
+oklahoma-city-thunder,active,Cason Wallace,82207,1641717,PG,23.0,"Poison pill until Jul 1, 2027",Now,2031-32,30724138,salary,False,True
+oklahoma-city-thunder,active,Cason Wallace,82207,1641717,PG,23.0,"Poison pill until Jul 1, 2027",Now,2032-33,,ufa,False,False
+oklahoma-city-thunder,active,Chet Holmgren,78108,1631096,PF,24.0,,"Jul 9, 2028",2026-27,41240250,salary,False,False
+oklahoma-city-thunder,active,Chet Holmgren,78108,1631096,PF,24.0,,"Jul 9, 2028",2027-28,44539470,salary,False,False
+oklahoma-city-thunder,active,Chet Holmgren,78108,1631096,PF,24.0,,"Jul 9, 2028",2028-29,47838690,salary,False,False
+oklahoma-city-thunder,active,Chet Holmgren,78108,1631096,PF,24.0,,"Jul 9, 2028",2029-30,51137910,salary,False,False
+oklahoma-city-thunder,active,Chet Holmgren,78108,1631096,PF,24.0,,"Jul 9, 2028",2030-31,54437130,salary,False,False
+oklahoma-city-thunder,active,Chet Holmgren,78108,1631096,PF,24.0,,"Jul 9, 2028",2031-32,,ufa,False,False
+oklahoma-city-thunder,active,Isaiah Hartenstein,23644,1628392,C,28.0,"Can't trade until Dec 15, 2026",,2026-27,23148148,salary,False,False
+oklahoma-city-thunder,active,Isaiah Hartenstein,23644,1628392,C,28.0,"Can't trade until Dec 15, 2026",,2027-28,25000000,salary,False,False
+oklahoma-city-thunder,active,Isaiah Hartenstein,23644,1628392,C,28.0,"Can't trade until Dec 15, 2026",,2028-29,26851852,mutual_option,False,False
+oklahoma-city-thunder,active,Isaiah Hartenstein,23644,1628392,C,28.0,"Can't trade until Dec 15, 2026",,2029-30,,ufa,False,False
+oklahoma-city-thunder,active,Jalen Williams,78126,1631114,SF,25.0,,2028-29,2026-27,41240250,salary,False,False
+oklahoma-city-thunder,active,Jalen Williams,78126,1631114,SF,25.0,,2028-29,2027-28,44539470,salary,False,False
+oklahoma-city-thunder,active,Jalen Williams,78126,1631114,SF,25.0,,2028-29,2028-29,47838690,salary,False,False
+oklahoma-city-thunder,active,Jalen Williams,78126,1631114,SF,25.0,,2028-29,2029-30,51137910,salary,False,False
+oklahoma-city-thunder,active,Jalen Williams,78126,1631114,SF,25.0,,2028-29,2030-31,54437130,salary,False,False
+oklahoma-city-thunder,active,Jalen Williams,78126,1631114,SF,25.0,,2028-29,2031-32,,ufa,False,False
+oklahoma-city-thunder,active,Jared McCain,91760,1642272,PG,22.0,,"Jul 1, 2027",2026-27,4422600,salary,False,False
+oklahoma-city-thunder,active,Jared McCain,91760,1642272,PG,22.0,,"Jul 1, 2027",2027-28,6784268,salary,False,False
+oklahoma-city-thunder,active,Jared McCain,91760,1642272,PG,22.0,,"Jul 1, 2027",2028-29,,rfa,False,False
+oklahoma-city-thunder,active,Jaylin Williams,78150,1631119,C,24.0,,2027-28,2026-27,7774648,salary,False,False
+oklahoma-city-thunder,active,Jaylin Williams,78150,1631119,C,24.0,,2027-28,2027-28,7774648,team_option,False,False
+oklahoma-city-thunder,active,Jaylin Williams,78150,1631119,C,24.0,,2027-28,2028-29,,ufa,False,False
+oklahoma-city-thunder,active,Josh Dix,108841,1643717,SG,22.0,,,2026-27,,two_way,False,False
+oklahoma-city-thunder,active,Kenrich Williams,27758,1629026,PF,32.0,"Can't trade until Dec 15, 2026",,2026-27,5000000,salary,False,True
+oklahoma-city-thunder,active,Kenrich Williams,27758,1629026,PF,32.0,"Can't trade until Dec 15, 2026",,2027-28,,ufa,False,False
+oklahoma-city-thunder,active,Micah Peavy,98645,1642877,SF,25.0,,"Jul 6, 2027",2026-27,,two_way,False,False
+oklahoma-city-thunder,active,Nikola Topic,91737,1642260,PG,21.0,,"Jul 1, 2027",2026-27,5429760,salary,False,False
+oklahoma-city-thunder,active,Nikola Topic,91737,1642260,PG,21.0,,"Jul 1, 2027",2027-28,,ufa,False,False
+oklahoma-city-thunder,active,Nique Clifford,98612,1642363,SF,24.0,,"Jul 1, 2028",2026-27,3263400,salary,False,False
+oklahoma-city-thunder,active,Nique Clifford,98612,1642363,SF,24.0,,"Jul 1, 2028",2027-28,3418800,team_option,False,False
+oklahoma-city-thunder,active,Nique Clifford,98612,1642363,SF,24.0,,"Jul 1, 2028",2028-29,5979481,team_option,False,False
+oklahoma-city-thunder,active,Nique Clifford,98612,1642363,SF,24.0,,"Jul 1, 2028",2029-30,,rfa,False,False
+oklahoma-city-thunder,active,Shai Gilgeous-Alexander,26977,1628983,PG,28.0,,Now,2026-27,40806150,salary,False,False
+oklahoma-city-thunder,active,Shai Gilgeous-Alexander,26977,1628983,PG,28.0,,Now,2027-28,61600000,salary,True,False
+oklahoma-city-thunder,active,Shai Gilgeous-Alexander,26977,1628983,PG,28.0,,Now,2028-29,66528000,salary,True,False
+oklahoma-city-thunder,active,Shai Gilgeous-Alexander,26977,1628983,PG,28.0,,Now,2029-30,71456000,salary,True,False
+oklahoma-city-thunder,active,Shai Gilgeous-Alexander,26977,1628983,PG,28.0,,Now,2030-31,76384000,player_option,False,False
+oklahoma-city-thunder,active,Shai Gilgeous-Alexander,26977,1628983,PG,28.0,,Now,2031-32,,ufa,False,False
+oklahoma-city-thunder,active,Thomas Sorber,98621,1642850,C,21.0,,"Jul 1, 2028",2026-27,4887720,salary,False,False
+oklahoma-city-thunder,active,Thomas Sorber,98621,1642850,C,21.0,,"Jul 1, 2028",2027-28,5120400,salary,False,False
+oklahoma-city-thunder,active,Thomas Sorber,98621,1642850,C,21.0,,"Jul 1, 2028",2028-29,7849573,team_option,False,False
+oklahoma-city-thunder,active,Thomas Sorber,98621,1642850,C,21.0,,"Jul 1, 2028",2029-30,,rfa,False,False
+oklahoma-city-thunder,cap_hold,Alex Ducas,94882,,G,26.0,,,2026-27,,ufa,False,False
+oklahoma-city-thunder,cap_hold,Alex Ducas,94882,,G,26.0,,,2027-28,,ufa,False,False
+oklahoma-city-thunder,cap_hold,Alex Ducas,94882,,G,26.0,,,2028-29,,ufa,False,False
+oklahoma-city-thunder,cap_hold,Alex Ducas,94882,,G,26.0,,,2029-30,,ufa,False,False
+oklahoma-city-thunder,cap_hold,Alex Ducas,94882,,G,26.0,,,2030-31,,ufa,False,False
+oklahoma-city-thunder,dead,Dalen Terry,78128,1631207,SG,,,,2026-27,105629,salary,False,False
+oklahoma-city-thunder,roster_charge,Incomplete Roster Charge,,,,,,,2028-29,3007538,salary,False,False
+oklahoma-city-thunder,roster_charge,Incomplete Roster Charge,,,,,,,2029-30,9473742,salary,False,False
+oklahoma-city-thunder,roster_charge,Incomplete Roster Charge,,,,,,,2030-31,13263240,salary,False,False

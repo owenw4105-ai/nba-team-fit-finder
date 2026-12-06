@@ -109,6 +109,32 @@ does not fill them in; FG%/3P% with 0 attempts are blank. Every check runs befor
 written, and any failed check (bad IDs, a repeated pair, a season mismatch, minutes or
 percentages that don't add up, a non-zero help value) stops the build with examples.
 
+## Salaries and budget rules (data + rules only, not used by the app yet)
+
+Salaries come from Spotrac team pages that you save from your browser
+(`https://www.spotrac.com/nba/<team>/yearly`; Chrome: File → Save Page As → "Webpage, HTML
+Only"; Safari: File → Save As → "Page Source"). Nothing here downloads anything.
+
+```bash
+python -m src.spotrac_ingestion --import ~/Downloads/*Multi-Year*.html   # copy into data/raw/spotrac/<today>/
+python -m src.spotrac_ingestion --build --season 2026-27                  # parse the newest folder
+```
+`--import` copies each page unchanged to `data/raw/spotrac/<date>/<team>.html` (local, not
+in git) with a `manifest.json` of SHA-256 hashes. `--build` writes
+`data/processed/salaries_2026-27.csv` (one row per player, section and season: cap hit,
+option/UFA/RFA/two-way status, trade restriction) and `data/processed/team_cap_2026-27.csv`
+(Spotrac's own team totals and roster counts). The build stops if a page's player rows don't
+add up to its totals. NBA.com IDs are matched by exact (normalized) name; put any fixes in
+`data/manual/spotrac_id_map.csv`. Unmatched names are listed, never guessed.
+
+`src/cap_rules.py` (figures in `src/cap_config.py`, with sources) checks one team's side of a
+trade: luxury tax by bracket, apron position, salary matching (expanded bands below the first
+apron, 100% above it), trade exceptions (an exception created before the offseason hard-caps
+the team at the first apron), hard caps from aggregating or sending cash, and roster spots
+needed. Deliberately not modelled: Bird rights, cap holds, trade kickers, sign-and-trades.
+OKC's draft picks and trade exceptions are hand-entered in `data/manual/okc_draft_picks.csv`
+and `data/manual/okc_trade_exceptions.csv` (empty until the amounts are confirmed).
+
 ## OKC roster view
 
 The **OKC roster** tab runs OKC's current roster through the same model, pool and weights
