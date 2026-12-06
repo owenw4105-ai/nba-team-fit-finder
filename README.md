@@ -212,6 +212,18 @@ engine, three creators, three shooters, two bigs, a rim protector, two perimeter
 Copying good teams' role counts was considered and dropped: good and bad teams' rotations
 have nearly the same role mix.
 
+## OKC target ranking (not used by the app yet)
+
+```bash
+python -m src.targets          # prints the top 15, writes data/processed/targets_okc_2026-27.csv
+```
+Budget first, then need, then quality. Only players the availability step marks
+**realistic** are ranked. Each gets a **need fit** (vacated minutes of OKC needs his roles
+cover, half-credit for size alone, "until return" needs tracked separately), a **quality**
+percentile (last season's PIE among 500+ minute players; unknown for rookies) and a **cost**
+score (price tier and tax bill). `score` = 60% need (half now, half lasting) + 30% quality +
+10% cost. Hand-set weights, every component in the output.
+
 ## OKC roster view
 
 The **OKC roster** tab runs OKC's current roster through the same model, pool and weights
