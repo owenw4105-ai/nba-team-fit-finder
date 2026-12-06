@@ -234,6 +234,18 @@ Draft year/round/pick, height, weight, position and first season for every curre
 (rookies included). Raw download in a dated folder under `data/raw/2026-27/player_index/`;
 `data/processed/player_index_2026-27.csv` keeps undrafted players' draft fields blank.
 
+## Upside bets (not used by the app yet)
+
+```bash
+python -m src.upside       # prints the top 15, writes data/processed/upside_okc_2026-27.csv
+```
+A separate list from the "help now" ranking: young (25 or under), realistic players scored
+on youth, draft pedigree, cheap control (seasons left at a low salary or team option), signs
+of talent (last season's PIE among young players) and opportunity (minutes dropped, buried,
+or on a seller), with a small tiebreak for the size OKC is missing. This season's rookies and
+top-10 picks from the last two drafts are left out (not realistically available at these
+prices). Weights are hand-set in `src/upside.py`; every component is in the output.
+
 ## OKC roster view
 
 The **OKC roster** tab runs OKC's current roster through the same model, pool and weights
