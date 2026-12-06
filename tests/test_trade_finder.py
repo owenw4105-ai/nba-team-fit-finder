@@ -1,4 +1,4 @@
-"""Trade finder page (pages/1_Trade_Finder.py + src/trade_finder.py). No network."""
+"""The app (app.py = Trade Finder) and src/trade_finder.py. No network."""
 from pathlib import Path
 
 import pandas as pd
@@ -8,7 +8,7 @@ from streamlit.testing.v1 import AppTest
 from src import trade_finder as tf
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGE = str(ROOT / "pages" / "1_Trade_Finder.py")
+PAGE = str(ROOT / "app.py")
 HAVE_DATA = not tf.missing_files()
 
 
@@ -54,3 +54,10 @@ def test_page_runs_and_detail_works():
     for name in at.selectbox[0].options[:3]:
         at.selectbox[0].select(name).run()
         assert not at.exception, at.exception
+
+
+def test_app_without_data_says_what_to_build(monkeypatch):
+    monkeypatch.setattr(tf, "missing_files", lambda *a, **k: ["targets_okc_2026-27.csv"])
+    at = AppTest.from_file(PAGE, default_timeout=60).run()
+    assert not at.exception
+    assert at.warning and "haven't been built" in at.warning[0].value

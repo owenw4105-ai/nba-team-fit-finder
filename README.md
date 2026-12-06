@@ -1,13 +1,14 @@
 # NBA Team Fit Finder — Oklahoma City Thunder
 
-An interactive tool for finding role players who complement OKC's roster, keeping
-**basketball fit**, **player quality**, **contract**, and **acquisition feasibility**
-as separate, inspectable signals.
+A trade finder for the Oklahoma City Thunder that asks the questions in a front office's
+order: **budget** (cap, aprons, trade exceptions, tax), **availability** (who could OKC
+actually get, and roughly for what), **need** (what the rotation is missing now and at full
+health), then **fit and quality**. Every number in the app comes with its reason.
 
-> **Status: milestone 2 — real data.** `data/manual/candidates_manual.csv` holds 19
-> researched candidates (verified 2026-10-13). The app ships with a **synthetic** sample
-> ("Sample Wing A", etc.) for development. Real players appear once you run the
-> ingestion steps below.
+> **Status (2026-12-06):** the app is the **Trade Finder**: budget, needs, a "Help now"
+> ranking, an "Upside bets" list and player detail. The earlier v1 fit-score page has been
+> removed from the app; its model code (`src/fit_model.py`, `src/feature_engineering.py`,
+> ...) and golden tests are kept for reference.
 
 ## Run it
 
@@ -15,8 +16,8 @@ as separate, inspectable signals.
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest                   # FULL_APP_TEST=1 also walks every player page
-streamlit run app.py
+python -m pytest
+streamlit run app.py               # the Trade Finder (needs the files built by the steps below)
 ```
 
 ## Getting real data
@@ -61,7 +62,7 @@ A candidate counts as **verified** only with both URLs and a `last_verified` dat
 python -m src.build_candidates --season 2025-26
 ```
 Joins your list to the stats by NBA.com player ID and reports any name it can't match
-(it never guesses). Then `streamlit run app.py` and pick **Real candidates**.
+(it never guesses). (This fed the removed v1 page; the Trade Finder doesn't use it.)
 
 ## Tracking data (data only, not used by the model yet)
 
@@ -251,14 +252,13 @@ a low salary or team option), 20% signs of talent (last season's PIE among young
 plus a small tiebreak for the size OKC is missing. This season's rookies and top-10 picks
 from the last two drafts are left out. Every component is in the output.
 
-## Trade finder page (app)
+## The app: Trade Finder
 
-`streamlit run app.py` now has a second page in the sidebar, **Trade Finder**: OKC's budget
-(room under the second apron, tax bill, tax per extra $1M, trade exceptions), needs (now vs
-full health), the **Help now** ranking with price/route/salary filters, the **Upside bets**
-list, and a **Player detail** view (contract, price and why, how OKC gets him, tax, minutes,
-roles with evidence). It only reads the files built by the steps above; the original page is
-unchanged.
+`streamlit run app.py` opens the **Trade Finder**: OKC's budget (room under the second apron,
+tax bill, tax per extra $1M, trade exceptions), needs (now vs full health), the **Help now**
+ranking with price/route/salary filters, the **Upside bets** list, and a **Player detail**
+view (contract, price and why, how OKC gets him, tax, minutes, roles with evidence). It only
+reads the files built by the steps above; if any are missing it says which.
 
 ## Matchup context per defender (2025-26)
 
@@ -275,15 +275,20 @@ each opponent's scoring rate excludes the defender being evaluated), and **versa
 Used next to tell point-of-attack defenders (who guard the other team's top options) from
 players who are just active (deflections/steals on easier assignments).
 
-## OKC roster view
+## v1 fit-score model (no longer in the app)
 
-The **OKC roster** tab runs OKC's current roster through the same model, pool and weights
+The sections below describe the original fit-score model. Its page was removed from the
+app on 2026-12-06; the code and its golden tests remain in the repo for reference.
+
+### OKC roster view
+
+The **OKC roster** tab ran OKC's current roster through the same model, pool and weights
 as the candidates. Players with under 500 minutes in the stats season (or no stats, e.g.
 rookies) are listed but not scored. On **Player detail** and **Compare** you can put a
 candidate next to an OKC player. The suggested relationship (potential replacement /
 complementary addition / unclear role) is a simple heuristic in `src/roster.py`, not a fact.
 
-## How the score works
+### How the score works
 
 ```
 raw stat ─▶ shrink toward group average by sample size ─▶ percentile vs league position group
@@ -308,7 +313,8 @@ All tunable assumptions live in `src/config.py`.
 ## Layout
 
 ```
-app.py                       Streamlit UI only
+app.py                       Streamlit UI: the Trade Finder
+src/trade_finder.py          loads/shapes the step outputs for the app
 src/config.py                metric registry, weights, scenarios, thresholds
 src/data_ingestion.py        NBA.com fetch (network) + transform (pure, tested)
 src/build_candidates.py      joins manual research to stats; verification rules
@@ -329,4 +335,4 @@ tests/                       pytest suite
 - Defense relies on noisy proxies (matchup FG% vs. expected, steals, blocks).
 - Position groups come from NBA.com's coarse listings plus height.
 - Shrinkage constants are reasoned guesses, not fitted stabilization rates.
-- No salary-matching or apron rules yet.
+- Salary-matching and apron rules cover the common cases only (see `src/cap_rules.py`).
