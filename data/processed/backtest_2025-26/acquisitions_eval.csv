@@ -1,0 +1,39 @@
+trade_id,buyer,player_name,mpg,fills,buyer_needs,need_hit
+T01,ATL,Corey Kispert,19.733064516129033,Shooting,,False
+T01,ATL,CJ McCollum,30.040035460992907,"Creation, Shooting",,False
+T01,WAS,Trae Young,28.010333333333335,Creation,"Finishing, Size (bigs)",False
+T03,CLE,Keon Ellis,17.652121212121212,"Perimeter D, Shooting",,False
+T03,SAC,De'Andre Hunter,26.15727272727273,Shooting,"Perimeter D, Rim protection, Shooting",True
+T04,MEM,Kyle Anderson,20.063583333333337,,,False
+T04,MEM,Walter Clayton Jr.,18.026481481481483,Perimeter D,,False
+T04,UTA,Jaren Jackson Jr.,30.721444444444444,"Creation, Perimeter D, Shooting, Size (bigs)",,False
+T04,UTA,Jock Landale,23.55703703703703,Size (bigs),,False
+T04,UTA,Vince Williams Jr.,21.643970588235295,,,False
+T05,CHI,Jaden Ivey,16.812272727272727,,"Finishing, Rim protection, Size (bigs)",False
+T05,CHI,Mike Conley,18.45810606060606,,"Finishing, Rim protection, Size (bigs)",False
+T05,DET,Kevin Huerter,23.567840909090908,,Shooting,False
+T07,CLE,James Harden,35.43837121212121,Creation,,False
+T07,LAC,Darius Garland,30.460320512820513,Creation,,False
+T09,OKC,Jared McCain,16.75945945945946,Shooting,Shooting,True
+T10,CHA,Tyus Jones,15.70909722222222,Shooting,,False
+T11,CHA,Coby White,29.08367816091954,,,False
+T11,CHI,Collin Sexton,22.322063492063492,Creation,"Finishing, Rim protection, Size (bigs)",False
+T12,ATL,Jock Landale,23.55703703703703,Size (bigs),,False
+T13,BKN,Ochai Agbaji,15.477460317460316,Perimeter D,"Creation, Finishing",False
+T15,CHI,Anfernee Simons,24.526496598639454,Creation,"Finishing, Rim protection, Size (bigs)",False
+T19,ATL,Buddy Hield,17.45655303030303,Shooting,,False
+T19,ATL,Jonathan Kuminga,23.807416666666665,Finishing,,False
+T20,DAL,Tyus Jones,15.70909722222222,Shooting,Shooting,True
+T20,DAL,Marvin Bagley III,19.22868421052632,"Perimeter D, Size (bigs)",Shooting,False
+T20,DAL,Khris Middleton,24.32264705882353,,Shooting,False
+T20,WAS,Anthony Davis,31.2815,"Perimeter D, Rim protection, Size (bigs)","Finishing, Size (bigs)",True
+T20,WAS,D'Angelo Russell,19.029807692307692,Creation,"Finishing, Size (bigs)",False
+T22,IND,Ivica Zubac,30.894263565891475,"Creation, Finishing, Rim protection, Size (bigs)",Perimeter D,False
+T22,LAC,Isaiah Jackson,16.791403508771932,"Perimeter D, Size (bigs)",,False
+T22,LAC,Bennedict Mathurin,31.81833333333333,,,False
+T23,MIN,Ayo Dosunmu,26.382444444444445,Shooting,,False
+T24,ATL,Gabe Vincent,19.266551724137933,Shooting,,False
+T24,LAL,Luke Kennard,20.50960144927536,Shooting,Shooting,True
+T25,NYK,Jose Alvarado,21.86467479674797,,Rim protection,False
+T26,BKN,Josh Minott,15.928989898989895,"Perimeter D, Shooting","Creation, Finishing",False
+T27,PHX,Cole Anthony,15.046714285714286,,Size (bigs),False

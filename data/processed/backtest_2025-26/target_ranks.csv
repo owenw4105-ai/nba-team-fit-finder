@@ -1,0 +1,39 @@
+buyer,player_name,in_pool,pool,buyer_has_need,fit,rank_need,rank_pie
+ATL,Corey Kispert,True,369,False,0.0,218,218
+ATL,CJ McCollum,True,369,False,0.0,138,138
+WAS,Trae Young,True,370,True,0.0,200,90
+CLE,Keon Ellis,True,370,False,0.0,353,353
+SAC,De'Andre Hunter,True,371,True,31.107272727272733,35,249
+MEM,Kyle Anderson,True,369,False,0.0,179,179
+MEM,Walter Clayton Jr.,True,369,False,0.0,272,272
+UTA,Jaren Jackson Jr.,True,371,False,0.0,133,133
+UTA,Jock Landale,True,371,False,0.0,148,148
+UTA,Vince Williams Jr.,True,371,False,0.0,217,217
+CHI,Jaden Ivey,True,372,True,0.0,244,190
+CHI,Mike Conley,True,372,True,0.0,335,329
+DET,Kevin Huerter,True,372,True,9.427136363636363,166,196
+CLE,James Harden,True,370,False,0.0,26,26
+LAC,Darius Garland,True,371,False,0.0,134,134
+OKC,Jared McCain,True,370,True,8.299999999999997,130,287
+CHA,Tyus Jones,True,370,False,0.0,314,314
+CHA,Coby White,True,370,False,0.0,152,152
+CHI,Collin Sexton,True,372,True,9.2,141,78
+ATL,Jock Landale,True,369,False,0.0,147,147
+BKN,Ochai Agbaji,True,372,True,0.0,364,363
+CHI,Anfernee Simons,True,372,True,0.0,216,143
+ATL,Buddy Hield,True,369,False,0.0,237,237
+ATL,Jonathan Kuminga,True,369,False,0.0,146,146
+DAL,Tyus Jones,True,369,True,15.70909722222222,120,310
+DAL,Marvin Bagley III,True,369,True,0.0,260,61
+DAL,Khris Middleton,True,369,True,0.0,337,269
+WAS,Anthony Davis,True,370,True,4.600000000000001,106,20
+WAS,D'Angelo Russell,True,370,True,0.0,220,151
+IND,Ivica Zubac,True,370,True,4.5,280,46
+LAC,Isaiah Jackson,True,371,False,0.0,166,166
+LAC,Bennedict Mathurin,True,371,False,0.0,163,163
+MIN,Ayo Dosunmu,True,374,False,0.0,102,102
+ATL,Gabe Vincent,True,369,False,0.0,369,369
+LAL,Luke Kennard,True,371,True,20.50960144927536,86,181
+NYK,Jose Alvarado,True,373,True,0.0,245,235
+BKN,Josh Minott,True,372,True,0.0,215,152
+PHX,Cole Anthony,True,373,True,0.0,265,241

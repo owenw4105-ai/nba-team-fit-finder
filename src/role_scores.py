@@ -56,6 +56,8 @@ FEATURES = {
     "movement_share": (150, "off-screen + handoff share", "{:.0%}", True),
     "finisher_share": (150, "roll + cut + putback share", "{:.0%}", True),
     "cut_share": (150, "cut share", "{:.0%}", True),
+    # h7c: measured but not used in any role (backtest exploration only)
+    "transition_share": (150, "transition share", "{:.0%}", True),
     "creation_ppp": (75, "iso + PnR pts/play", "{:.2f}", True),
     "post_ppp": (75, "post-up pts/play", "{:.2f}", True),
     "finish_ppp": (75, "roll + cut + putback pts/play", "{:.2f}", True),
@@ -84,8 +86,8 @@ FEATURES = {
 # 3% post-up share doesn't look big just because most players never post up. Everything
 # else (usage, AST%, efficiency, rim FG% allowed) is a percentile in the reference group.
 LOAD = {"creation_share", "post_share", "spot_share", "movement_share", "finisher_share",
-        "cut_share", "cs_3pa_36", "drives_36", "deflections_36", "contests_2pt_36",
-        "contests_3pt_36", "blk_36", "stl_36"}
+        "cut_share", "transition_share", "cs_3pa_36", "drives_36", "deflections_36",
+        "contests_2pt_36", "contests_3pt_36", "blk_36", "stl_36"}
 LOAD_TOP = 0.90
 # Niche jobs most players never do: anchor higher, or a 9% post-up share counts as a full
 # post-up load (the 90th percentile of everyone is only ~9%; Embiid and Jokic are ~20%).
@@ -186,7 +188,8 @@ def playtype_obs(pt: pd.DataFrame | None) -> list[pd.DataFrame]:
     total = poss.sum(axis=1)
     groups = {"creation": ["isolation", "pnr_ball_handler"], "post": ["post_up"],
               "spot": ["spot_up"], "movement": ["off_screen", "handoff"],
-              "finisher": ["pnr_roll_man", "cut", "putback"], "cut": ["cut"]}
+              "finisher": ["pnr_roll_man", "cut", "putback"], "cut": ["cut"],
+              "transition": ["transition"]}
     out = []
     for g, names in groups.items():
         p = col(poss, names)
@@ -207,11 +210,14 @@ def rates_obs(rates: pd.DataFrame | None) -> list[pd.DataFrame]:
     m = d["minutes"]
     if "blk_per100" in d:
         blk, stl = d["blk_per100"] * POSS_PER_36 / 100, d["stl_per100"] * POSS_PER_36 / 100
+    elif "blk" in d and "stl" in d:
+        blk, stl = 36 * _div(d["blk"], m), 36 * _div(d["stl"], m)
     else:
-        blk, stl = 36 * _div(d.get("blk"), m), 36 * _div(d.get("stl"), m)
+        blk = stl = pd.Series(np.nan, index=d.index)
     out = [_obs(d[c], m, c) for c in ("usg_pct", "ast_pct", "tov_pct", "orb_pct", "drb_pct")
            if c in d]
-    out.append(_obs(_div(d["ast_pct"], d["usg_pct"]), m, "ast_usg"))
+    if "ast_pct" in d and "usg_pct" in d:
+        out.append(_obs(_div(d["ast_pct"], d["usg_pct"]), m, "ast_usg"))
     return out + [_obs(blk, m, "blk_36"), _obs(stl, m, "stl_36")]
 
 

@@ -313,6 +313,22 @@ python -m src.skill_ingestion --season 2024-25
 python -m src.role_scores
 ```
 
+## Backtest: the 2025-26 deadline (h7c)
+
+```bash
+python -m src.backtest_ingestion
+python -m src.backtest
+```
+
+The first is a one-time download (4 requests to NBA.com): catch-and-shoot, drives, hustle
+and rim-defense stats **through Feb 4, 2026**, saved apart from the app's files in
+`data/processed/backtest_2025-26/`. The second runs the h7b model as it stood on
+2026-12-07 on what was known the day before the deadline and compares it with the 38 real
+acquisitions. It writes `report.txt` and three CSVs to the same folder. The rules
+(inputs, eligible players, baselines, 1,000 shuffles) are fixed in the docstring of
+`src/backtest.py`. Point-of-attack D is left out (no date-limited matchup data) and every
+team is assessed at full health (no injury list from then).
+
 ## Needs from role coverage (h7b)
 
 ```bash

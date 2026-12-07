@@ -1,0 +1,88 @@
+h7c backtest: the h7b model on 2026-02-04 (day before the 2025-26 deadline)
+2025-26 rates from: raw download data/raw/2025-26/deadline/2026-12-06
+Every team assessed at full health; point-of-attack D left out (no date-limited matchup data).
+
+Teams per tier (Feb 4):
+tier            need  moderate    ok  not enough data
+family                                               
+creation         1.0      11.0  18.0              0.0
+shooting         7.0       4.0  18.0              1.0
+finishing        5.0       7.0  18.0              0.0
+perimeter_d      4.0       8.0  18.0              0.0
+rim_protection   8.0       4.0  18.0              0.0
+size             7.0       5.0  18.0              0.0
+
+TEST 1, needs (38 acquisitions; player fills a family = score 65+)
+  buyer had it as a need: 5 of 38  |  random shuffles: mean 5.1, 95th pct 8  |  p = 0.617
+  buyer had it as a need or weaker: 13 of 38  |  random shuffles: mean 13.0, 95th pct 17  |  p = 0.607
+
+  Acquisition by acquisition:
+trade_id buyer        player_name       mpg                                    fills                            buyer_needs  need_hit
+     T01   ATL      Corey Kispert 19.733065                                 Shooting                                            False
+     T01   ATL        CJ McCollum 30.040035                       Creation, Shooting                                            False
+     T01   WAS         Trae Young 28.010333                                 Creation                 Finishing, Size (bigs)     False
+     T03   CLE         Keon Ellis 17.652121                    Perimeter D, Shooting                                            False
+     T03   SAC    De'Andre Hunter 26.157273                                 Shooting  Perimeter D, Rim protection, Shooting      True
+     T04   MEM      Kyle Anderson 20.063583                                                                                     False
+     T04   MEM Walter Clayton Jr. 18.026481                              Perimeter D                                            False
+     T04   UTA  Jaren Jackson Jr. 30.721444 Creation, Perimeter D, Shooting, Size...                                            False
+     T04   UTA       Jock Landale 23.557037                              Size (bigs)                                            False
+     T04   UTA Vince Williams Jr. 21.643971                                                                                     False
+     T05   CHI         Jaden Ivey 16.812273                                          Finishing, Rim protection, Size (bigs)     False
+     T05   CHI        Mike Conley 18.458106                                          Finishing, Rim protection, Size (bigs)     False
+     T05   DET      Kevin Huerter 23.567841                                                                        Shooting     False
+     T07   CLE       James Harden 35.438371                                 Creation                                            False
+     T07   LAC     Darius Garland 30.460321                                 Creation                                            False
+     T09   OKC       Jared McCain 16.759459                                 Shooting                               Shooting      True
+     T10   CHA         Tyus Jones 15.709097                                 Shooting                                            False
+     T11   CHA         Coby White 29.083678                                                                                     False
+     T11   CHI      Collin Sexton 22.322063                                 Creation Finishing, Rim protection, Size (bigs)     False
+     T12   ATL       Jock Landale 23.557037                              Size (bigs)                                            False
+     T13   BKN       Ochai Agbaji 15.477460                              Perimeter D                    Creation, Finishing     False
+     T15   CHI    Anfernee Simons 24.526497                                 Creation Finishing, Rim protection, Size (bigs)     False
+     T19   ATL        Buddy Hield 17.456553                                 Shooting                                            False
+     T19   ATL   Jonathan Kuminga 23.807417                                Finishing                                            False
+     T20   DAL         Tyus Jones 15.709097                                 Shooting                               Shooting      True
+     T20   DAL  Marvin Bagley III 19.228684                 Perimeter D, Size (bigs)                               Shooting     False
+     T20   DAL    Khris Middleton 24.322647                                                                        Shooting     False
+     T20   WAS      Anthony Davis 31.281500 Perimeter D, Rim protection, Size (bigs)                 Finishing, Size (bigs)      True
+     T20   WAS   D'Angelo Russell 19.029808                                 Creation                 Finishing, Size (bigs)     False
+     T22   IND        Ivica Zubac 30.894264 Creation, Finishing, Rim protection, ...                            Perimeter D     False
+     T22   LAC     Isaiah Jackson 16.791404                 Perimeter D, Size (bigs)                                            False
+     T22   LAC Bennedict Mathurin 31.818333                                                                                     False
+     T23   MIN        Ayo Dosunmu 26.382444                                 Shooting                                            False
+     T24   ATL       Gabe Vincent 19.266552                                 Shooting                                            False
+     T24   LAL       Luke Kennard 20.509601                                 Shooting                               Shooting      True
+     T25   NYK      Jose Alvarado 21.864675                                                                  Rim protection     False
+     T26   BKN        Josh Minott 15.928990                    Perimeter D, Shooting                    Creation, Finishing     False
+     T27   PHX       Cole Anthony 15.046714                                                                     Size (bigs)     False
+
+TEST 2, targets (38 acquired players in the buyer's eligible pool)
+  need-fit ranking  median percentile 51%, top 10: 0, top 25: 0
+  PIE only          median percentile 47%, top 10: 0, top 25: 1
+  chance            median percentile 50%, top 10: 1.0, top 25: 2.6  (p for need-fit top 10 vs chance = 1.000)
+  need-fit ranked the player higher than PIE did: 5; lower: 14
+
+TEST 3, creation (frozen model):
+team creation_tier  creation_rank  coverage                 bought_creator                 verdict
+ ATL      moderate             29      52.3                    CJ McCollum bought one, not flagged
+ BKN          need             30       0.0                                flagged, didn't buy one
+ CHI            ok              7     104.6 Collin Sexton, Anfernee Simons bought one, not flagged
+ CLE      moderate             22      64.3                   James Harden bought one, not flagged
+ IND      moderate             21      64.4                    Ivica Zubac bought one, not flagged
+ LAC            ok              6     109.0                 Darius Garland bought one, not flagged
+ UTA      moderate             26      60.5              Jaren Jackson Jr. bought one, not flagged
+ WAS      moderate             28      53.3   Trae Young, D'Angelo Russell bought one, not flagged
+
+  Exploration, NOT the frozen model: transition share added to creation (10%):
+team creation_tier  creation_rank  coverage                 bought_creator                 verdict
+ ATL      moderate             27      55.7                    CJ McCollum bought one, not flagged
+ BKN          need             30       0.0                                flagged, didn't buy one
+ CHI            ok              5     111.7 Collin Sexton, Anfernee Simons bought one, not flagged
+ CLE      moderate             22      66.9                   James Harden bought one, not flagged
+ IND      moderate             21      67.6                    Ivica Zubac bought one, not flagged
+ LAC            ok              6     110.1                 Darius Garland bought one, not flagged
+ UTA      moderate             26      58.4              Jaren Jackson Jr. bought one, not flagged
+ WAS      moderate             28      53.3   Trae Young, D'Angelo Russell bought one, not flagged
+
+LIMITS: 38 acquisitions is a small sample. A match is not proof the trade was right; a buyer without a flagged need counts as a miss even if buying was right. Findings here can change the current model, but a changed model is not then validated by this same test.
