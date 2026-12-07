@@ -307,4 +307,248 @@ def player_detail(b: Bundle, name: str) -> dict:
         "defense": f"{r.get('def_primary', '—')}"
                    + (f" ({r['def_evidence']})" if isinstance(r.get("def_evidence"), str) else ""),
         "tradable": "yes" if a["tradable_now"] else f"not until {a['tradable_from']}",
+        "deal": deal_text(a),
+        "status": STATUS_TEXT.get(a.get("availability"), a.get("availability") or ""),
     }
+
+
+# step g2: "available" only means nothing we can see takes him off the table
+STATUS_TEXT = {"available": "no sign he's off the table (we can't see what his team wants)",
+               "unlikely": "unlikely: his team would rather keep him",
+               "untouchable": "off the table"}
+
+
+def deal_text(a) -> str:
+    """'1 player + 1 second (Conventional): send ... · 6 of 23 deals ... · note'"""
+    def t(x):
+        return x if isinstance(x, str) and x.strip() and x != "nan" else ""
+    if not t(a.get("deal_shape")):
+        return ""
+    parts = [f"{a['deal_shape']} ({t(a.get('plausibility'))})"]
+    if t(a.get("send_picks")):
+        parts.append(f"picks: {a['send_picks']}")
+    if t(a.get("picks_note")):
+        parts.append(a["picks_note"])
+    if t(a.get("precedents")):
+        parts.append(a["precedents"])
+    return " · ".join(parts)
+
+
+# --- team page (h1): picker, standings, roster, draft picks -------------------------------
+
+OKC = "oklahoma-city-thunder"
+
+
+def pick_team(requested, valid, default: str = OKC) -> str:
+    """The team in the URL (?team=slug) if it's a real one, else the default."""
+    valid = list(valid)
+    if isinstance(requested, list):
+        requested = requested[0] if requested else None
+    if requested in valid:
+        return requested
+    return default if default in valid or not valid else valid[0]
+
+
+def standings(season="2026-27", folder: Path = PROCESSED_DIR) -> pd.DataFrame:
+    """The standings file plus posture and abbreviation; extras (L10, streak, PPG...) are
+    empty when the download didn't have them. Empty frame if there is no file."""
+    p = folder / f"standings_{season}.csv"
+    if not p.exists():
+        return pd.DataFrame()
+    from src.availability import team_posture
+    from src.ui import TEAM_COLORS
+    s = pd.read_csv(p)
+    for col in ("home", "road", "l10", "streak", "games_back", "ppg", "opp_ppg", "diff"):
+        if col not in s:
+            s[col] = pd.NA
+    s["posture"] = s["win_pct"].map(team_posture)
+    s["abbr"] = s["team_slug"].map(lambda t: TEAM_COLORS.get(t, ("",))[0])
+    s["record"] = s["wins"].astype(str) + "-" + s["losses"].astype(str)
+    return s.sort_values(["conference", "conference_rank"]).reset_index(drop=True)
+
+
+def _num(x, fmt="{:.1f}", plus=False) -> str:
+    v = pd.to_numeric(x, errors="coerce")
+    if pd.isna(v):
+        return ""
+    return ("+" if plus and v > 0 else "") + fmt.format(v)
+
+
+def ordinal(n) -> str:
+    n = int(n)
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
+def team_strip(st: pd.DataFrame, team: str) -> list[tuple[str, str]]:
+    """[(value, label)] for the header: conference rank, L10, streak, PPG, opp PPG, diff.
+    Items whose value is missing are left out."""
+    if not len(st) or team not in set(st["team_slug"]):
+        return []
+    r = st.set_index("team_slug").loc[team]
+    conf = str(r["conference"])
+    items = [(f"{ordinal(r['conference_rank'])}", f"in the {conf}"),
+             (str(r["l10"]) if pd.notna(r["l10"]) else "", "last 10"),
+             (str(r["streak"]).replace(" ", "") if pd.notna(r["streak"]) else "", "streak"),
+             (_num(r["ppg"]), "points"), (_num(r["opp_ppg"]), "allowed"),
+             (_num(r["diff"], plus=True), "margin")]
+    return [(v, lab) for v, lab in items if v]
+
+
+def season_stats(folder: Path = PROCESSED_DIR) -> pd.DataFrame:
+    p = folder / "season_stats.csv"
+    return pd.read_csv(p) if p.exists() else pd.DataFrame()
+
+
+INJURY_TEXT = {"out_long": "Out (long)", "out_short": "Out", "day_to_day": "Day-to-day"}
+OPTION_TEXT = {"player_option": "player option", "team_option": "team option",
+               "mutual_option": "mutual option", "non_guaranteed": "non-guaranteed"}
+
+
+def _through(rows: pd.DataFrame) -> str:
+    """Contract rows for one player -> '2028-29 (team option)' / 'this season'."""
+    paid = rows[rows["cap_hit"].notna()].sort_values("season")
+    if not len(paid):
+        return ""
+    last = paid.iloc[-1]
+    opt = OPTION_TEXT.get(last["status"], "")
+    return str(last["season"]) + (f" ({opt})" if opt else "")
+
+
+def short_date(iso: str) -> str:
+    """'2027-03-02' -> 'Mar 2'; anything else comes back unchanged."""
+    d = pd.to_datetime(iso, errors="coerce")
+    return iso if pd.isna(d) else f"{d:%b} {d.day}"
+
+
+def roster_view(team: str, season="2026-27", folder: Path = PROCESSED_DIR,
+                stats: pd.DataFrame | None = None) -> pd.DataFrame:
+    """One row per player under contract this season (standard and two-way), most minutes
+    first: minutes and box line this season, contract, keep tier and injury."""
+    sal = pd.read_csv(folder / f"salaries_{season}.csv")
+    act = sal[(sal["team_slug"] == team) & (sal["section"] == "active")]
+    now = act[act["season"] == season].drop_duplicates("player_name")
+    if not len(now):
+        return pd.DataFrame()
+    out = pd.DataFrame({"player_name": now["player_name"].values,
+                        "player_id": pd.to_numeric(now["nba_player_id"], errors="coerce").values,
+                        "pos": now["position"].values, "age": now["age"].values,
+                        "cap_hit": now["cap_hit"].values,
+                        "two_way": (now["status"] == "two_way").values})
+    out["through"] = [_through(act[act["player_name"] == n]) for n in out["player_name"]]
+    out.loc[out["two_way"], "through"] = "two-way"
+
+    keep_p = folder / f"keep_tiers_{season}.csv"
+    if keep_p.exists():
+        k = pd.read_csv(keep_p)
+        k = k[k["team_slug"] == team].set_index("player_name")["tier"]
+        out["keep"] = out["player_name"].map(k).map(TIER_LABELS).fillna("")
+    else:
+        out["keep"] = ""
+
+    inj_p = folder / f"injuries_{season}.csv"
+    if inj_p.exists():
+        inj = pd.read_csv(inj_p)
+        inj = inj[inj["team_slug"] == team].drop_duplicates("player_name").set_index("player_name")
+        status = out["player_name"].map(inj["status"]).map(INJURY_TEXT)
+        back = out["player_name"].map(inj["est_return"])
+        out["injury"] = [("" if pd.isna(s) else
+                          f"Out, back ~{short_date(b)}" if isinstance(b, str)
+                          and s != "Day-to-day" else s)
+                         for s, b in zip(status, back)]
+    else:
+        out["injury"] = ""
+
+    stats = season_stats(folder) if stats is None else stats
+    cur = stats[stats["season"] == season] if len(stats) else pd.DataFrame()
+    if len(cur):
+        cur = cur.drop_duplicates("player_id").set_index("player_id")
+        for c in ("gp", "mpg", "pts", "reb", "ast"):
+            out[c] = out["player_id"].map(cur[c])
+    else:   # no box file yet: minutes from the season-to-date file
+        p = folder / f"players_{season}_to_date.csv"
+        cur = pd.read_csv(p).drop_duplicates("player_id").set_index("player_id") \
+            if p.exists() else pd.DataFrame(columns=["games", "mpg"])
+        out["gp"] = out["player_id"].map(cur["games"])
+        out["mpg"] = out["player_id"].map(cur["mpg"]).round(1)
+        for c in ("pts", "reb", "ast"):
+            out[c] = pd.NA
+    out = out.sort_values(["two_way", "mpg", "cap_hit"], ascending=[True, False, False],
+                          na_position="last").reset_index(drop=True)
+    return out
+
+
+def roster_table(r: pd.DataFrame) -> pd.DataFrame:
+    """The roster in display columns."""
+    if not len(r):
+        return r
+    t = pd.DataFrame({
+        "Player": r["player_name"], "Pos": r["pos"],
+        "Age": pd.to_numeric(r["age"], errors="coerce").astype("Int64"),
+        "GP": pd.to_numeric(r["gp"], errors="coerce").astype("Int64"),
+        "MPG": pd.to_numeric(r["mpg"], errors="coerce").round(1),
+        "PTS": pd.to_numeric(r["pts"], errors="coerce"),
+        "REB": pd.to_numeric(r["reb"], errors="coerce"),
+        "AST": pd.to_numeric(r["ast"], errors="coerce"),
+        "Salary": [money(x) if pd.notna(x) else ("two-way" if tw else "")
+                   for x, tw in zip(r["cap_hit"], r["two_way"])],
+        "Signed through": r["through"], "Trade status": r["keep"], "Injury": r["injury"]})
+    return t.dropna(axis=1, how="all")
+
+
+_OWED = __import__("re").compile(r"Owed to (\w{3})")
+_SWAP = __import__("re").compile(r"swap with (\w{3})")
+
+
+def _abbr(team: str) -> str:
+    from src.ui import TEAM_COLORS
+    return TEAM_COLORS.get(team, ("",))[0]
+
+
+def pick_cells(values: pd.DataFrame, team: str) -> dict[tuple[int, int], list[dict]]:
+    """{(year, round): [pick, ...]} for one team. Each pick is a dict:
+    kind (own / owed / acquired), label, p (chance it conveys), slot, value, note,
+    locked (first the Stepien rule stops them trading). Swap rights on the team's own pick
+    show as 'own, swap with X'; the partner's mirror row (counted on the own pick) and picks
+    with under a 5% chance are left out."""
+    abbr = _abbr(team)
+    v = values[values["holder"] == abbr]
+    cells: dict[tuple[int, int], list[dict]] = {}
+    for _, r in v.sort_values(["year", "round", "original"]).iterrows():
+        note = str(r["note"]) if pd.notna(r["note"]) else ""
+        own = r["original"] == abbr
+        if r["status"] == "forfeit":
+            item = {"kind": "owed", "label": "Forfeited"}
+        elif own and r["status"] == "owed":
+            m = _OWED.search(note)
+            item = {"kind": "owed", "label": f"Owed to {m.group(1)}" if m else "Owed away"}
+        elif r["p_pick"] < 0.05:
+            continue
+        else:
+            m = _SWAP.search(note) if r["status"] == "swap" else None
+            label = ("Own" if own else str(r["original"])) + (
+                f", swap with {m.group(1)}" if m else
+                " (swap)" if r["status"] == "swap" and not own else "")
+            item = {"kind": "own" if own else "acquired", "label": label}
+        item.update({"p": float(r["p_pick"]) if pd.notna(r["p_pick"]) else 0.0,
+                     "slot": r["exp_slot"], "value": r["value"], "note": note,
+                     "conditional": r["status"] == "conditional",
+                     "locked": bool(r["round"] == 1 and r["p_pick"] > 0 and not r["tradable"]
+                                    and item["kind"] != "owed")})
+        cells.setdefault((int(r["year"]), int(r["round"])), []).append(item)
+    return cells
+
+
+def pick_summary(values: pd.DataFrame, team: str) -> dict:
+    """Counts for the picks tab heading: likely firsts/seconds (50%+), tradable firsts, value."""
+    v = values[(values["holder"] == _abbr(team)) & (values["p_pick"] > 0)]
+    first = v["round"] == 1
+    return {"firsts": int((first & (v["p_pick"] >= 0.5)).sum()),
+            "seconds": int((~first & (v["p_pick"] >= 0.5)).sum()),
+            "tradable_firsts": int((first & v["tradable"] & (v["p_pick"] >= 0.5)).sum()),
+            "value": float(v["value"].sum())}
+
+
+def pick_values(season="2026-27", folder: Path = PROCESSED_DIR) -> pd.DataFrame:
+    p = folder / f"pick_values_{season}.csv"
+    return pd.read_csv(p) if p.exists() else pd.DataFrame()

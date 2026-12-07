@@ -147,6 +147,15 @@ folder (`data/raw/2026-27/current/<date>/`, never overwritten, with a manifest) 
 `data/processed/players_2026-27_to_date.csv` and `data/processed/standings_2026-27.csv`
 (with each team's Spotrac slug). Re-run `python -m src.spotrac_ingestion --build` afterwards:
 the players file gives NBA.com IDs to rookies and players who missed last season.
+The standings file also keeps home/road, last 10, streak, games back and points for/against
+for the app's reference strip (empty if a download didn't have them).
+
+```bash
+python -m src.season_stats --season 2026-27   # offline: per-game lines, this season and last
+```
+Turns the saved NBA.com totals (this season's `player_totals`, last season's `totals`) into
+`data/processed/season_stats.csv`: per-game points, rebounds, assists, shooting and so on.
+The app's roster table uses it; without it the roster shows minutes only.
 
 Name matching between Spotrac and NBA.com treats curly and straight apostrophes alike and
 initials with or without dots ("C.J." = "CJ"). Nicknames go in `data/manual/name_aliases.csv`.

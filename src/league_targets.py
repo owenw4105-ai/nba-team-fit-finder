@@ -10,6 +10,9 @@ Outputs (one row per buyer and player, ``buyer`` = the team doing the acquiring)
 * ``data/processed/league_targets_<season>.csv``
 * ``data/processed/league_upside_<season>.csv``
 
+Packages are shaped like last deadline's deals and name the buyer's own picks
+(``src.comparables``, step g1).
+
 Two differences from the single-team OKC files (``targets_okc`` etc.):
 
 * players are also off the table when **their own team** keeps them (its keep tiers:
@@ -30,6 +33,7 @@ from pathlib import Path
 import pandas as pd
 
 from src import availability as av
+from src import comparables as cp
 from src import targets as tg
 from src import upside as up
 from src.cap_config import cap_year
@@ -55,8 +59,16 @@ def load_inputs(season: str, last: str) -> dict:
          "player_index": opt(f"player_index_{season}.csv"),
          "deadline_moves": opt(f"deadline_moves_{last}.csv"),
          "skills": opt(f"skills_{season}.csv"),
-         "injuries": opt(f"injuries_{season}.csv")}
+         "injuries": opt(f"injuries_{season}.csv"),
+         "pick_values": opt(f"pick_values_{season}.csv")}
+    d["deal_sides"] = comp_pool(last)
     return d
+
+
+def comp_pool(last: str) -> pd.DataFrame:
+    """Last deadline's deals from the side that paid (empty if the file is missing)."""
+    trades = PROCESSED_DIR.parent / "manual" / f"deadline_trades_{last}.csv"
+    return cp.deal_sides(pd.read_csv(trades)) if trades.exists() else pd.DataFrame()
 
 
 def team_tables(d: dict, season: str) -> pd.DataFrame:
@@ -102,12 +114,14 @@ def mark_injured(a: pd.DataFrame, hurt: pd.DataFrame) -> pd.DataFrame:
 def build_team(slug: str, d: dict, tables: pd.DataFrame, season: str,
                as_of: date) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     cy = cap_year(season)
-    budget = team_budget(slug, d["team_cap"], d["tiers"], d["exceptions"], cy, as_of)
+    budget = team_budget(slug, d["team_cap"], d["tiers"], d["exceptions"], cy, as_of,
+                         years=av.contract_years(d["salaries"], season, slug))
     hurt = injured(tables)
     a = av.build(slug, season, d["salaries"], d["team_cap"], d["current"], d["last"],
                  d["standings"], budget, as_of, player_index=d["player_index"],
                  deadline_moves=d["deadline_moves"], owner_tiers=d["tiers"])
     a = mark_injured(a, hurt)
+    a = cp.add_packages(a, d.get("pick_values"), slug, d.get("deal_sides"))
     needs = d["needs"][d["needs"]["team_slug"] == slug]
     t = tables[tables["team_slug"] == slug]
     targets = tg.rank(a, d["roles"], needs, t, d["last"], d["skills"])

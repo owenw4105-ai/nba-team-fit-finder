@@ -46,6 +46,11 @@ REQUIRED = {
     "standings": ["TeamID", "TeamCity", "TeamName", "Conference", "WINS", "LOSSES",
                   "WinPCT", "PlayoffRank"],
 }
+# Extra standings columns kept for the app's reference strip (h1). Not required: a download
+# without them still builds, with the columns left empty.
+STANDINGS_EXTRAS = {"home": "HOME", "road": "ROAD", "l10": "L10", "streak": "strCurrentStreak",
+                    "games_back": "ConferenceGamesBack", "ppg": "PointsPG",
+                    "opp_ppg": "OppPointsPG"}
 
 
 # --- fetch (network) ------------------------------------------------------------------------
@@ -156,6 +161,10 @@ def transform_standings(raw: pd.DataFrame, season: str, as_of: str) -> pd.DataFr
         "conference": raw["Conference"], "wins": raw["WINS"], "losses": raw["LOSSES"],
         "win_pct": raw["WinPCT"], "conference_rank": raw["PlayoffRank"],
     })
+    for col, src in STANDINGS_EXTRAS.items():   # optional: older downloads may lack them
+        df[col] = raw[src] if src in raw else pd.NA
+    df["diff"] = (pd.to_numeric(df["ppg"], errors="coerce")
+                  - pd.to_numeric(df["opp_ppg"], errors="coerce")).round(1)
     df["team_slug"] = [spotrac_slug(c, n) for c, n in zip(df["team_city"], df["team_name"])]
     if len(df) != 30 or df["team_id"].duplicated().any():
         raise ValueError(f"Expected 30 distinct teams in standings, got {len(df)}")

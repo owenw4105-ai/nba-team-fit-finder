@@ -49,7 +49,8 @@ def test_budget_matches_okc_numbers():
 def test_page_runs_and_detail_works():
     at = AppTest.from_file(PAGE, default_timeout=120).run()
     assert not at.exception, at.exception
-    assert [t.label for t in at.tabs] == ["Help now", "Upside bets", "Player detail"]
+    assert [t.label for t in at.tabs] == ["Help now", "Upside bets", "Player detail",
+                                          "Roster", "Draft picks", "Standings"]
     assert len(at.metric) == 3          # cap details (the header numbers are HTML)
     player = lambda: next(sb for sb in at.selectbox if sb.label == "Player")  # noqa: E731
     for name in player().options[:3]:
@@ -140,14 +141,22 @@ LEAGUE = tf.league_ready()
 
 @pytest.mark.skipif(not LEAGUE, reason="run python -m src.league_targets first")
 def test_team_picker_switches_teams():
+    """The team comes from the URL (?team=slug), set by the logo picker; a bad slug
+    falls back to OKC."""
     at = AppTest.from_file(PAGE, default_timeout=120).run()
     assert not at.exception, at.exception
-    team = next(sb for sb in at.selectbox if sb.label == "Team")
-    assert team.value == "oklahoma-city-thunder" and len(team.options) == 30
-    for slug in ("utah-jazz", "denver-nuggets", "brooklyn-nets"):
-        next(sb for sb in at.selectbox if sb.label == "Team").set_value(slug).run()
+    if not len(tf.standings()):          # no standings file: the old dropdown is used
+        assert next(sb for sb in at.selectbox if sb.label == "Team").value == \
+            "oklahoma-city-thunder"
+        return
+    assert not any(sb.label == "Team" for sb in at.selectbox)
+    for slug in ("utah-jazz", "denver-nuggets", "brooklyn-nets", "not-a-team"):
+        at = AppTest.from_file(PAGE, default_timeout=120)
+        at.query_params["team"] = slug
+        at.run()
         assert not at.exception, at.exception
-        assert tf.load_team(slug).targets is not None
+        name = "Oklahoma City Thunder" if slug == "not-a-team" else tf.team_name(slug)
+        assert any(name in h.proto.body for h in at.get("html")), slug
 
 
 @pytest.mark.skipif(not LEAGUE, reason="run python -m src.league_targets first")
@@ -171,3 +180,97 @@ def test_exceptions_view_flags_old_exceptions():
     assert list(v["amount"]) == [17_722_222, 2_449_522]
     assert v.loc[0, "notes"] == "" and "1st apron" in v.loc[1, "notes"]
     assert tf.exceptions_view(None, "t").empty
+
+
+# --- team page (h1) -----------------------------------------------------------------------
+
+def test_pick_team_from_url():
+    valid = ["oklahoma-city-thunder", "utah-jazz"]
+    assert tf.pick_team("utah-jazz", valid) == "utah-jazz"
+    assert tf.pick_team(["utah-jazz"], valid) == "utah-jazz"
+    assert tf.pick_team("not-a-team", valid) == "oklahoma-city-thunder"
+    assert tf.pick_team(None, ["utah-jazz"]) == "utah-jazz"
+
+
+def _standings():
+    return pd.DataFrame({"team_slug": ["oklahoma-city-thunder"], "conference": ["West"],
+                         "conference_rank": [2], "l10": ["7-3"], "streak": ["W 3"],
+                         "ppg": [118.04], "opp_ppg": [109.0], "diff": [9.0]})
+
+
+def test_team_strip():
+    assert tf.team_strip(_standings(), "oklahoma-city-thunder") == [
+        ("2nd", "in the West"), ("7-3", "last 10"), ("W3", "streak"), ("118.0", "points"),
+        ("109.0", "allowed"), ("+9.0", "margin")]
+    bare = _standings().assign(l10=pd.NA, streak=pd.NA, ppg=pd.NA, opp_ppg=pd.NA, diff=pd.NA)
+    assert tf.team_strip(bare, "oklahoma-city-thunder") == [("2nd", "in the West")]
+    assert tf.team_strip(pd.DataFrame(), "oklahoma-city-thunder") == []
+
+
+def test_ordinal_and_short_date():
+    assert [tf.ordinal(n) for n in (1, 2, 3, 4, 11, 12, 13, 21)] == \
+        ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st"]
+    assert tf.short_date("2027-03-02") == "Mar 2" and tf.short_date("soon") == "soon"
+
+
+def _values():
+    row = lambda y, r, o, s, p, t=True, note="": dict(  # noqa: E731
+        holder="OKC", year=y, round=r, original=o, status=s, p_pick=p, exp_slot=15.0,
+        value=30.0 * p, tradable=t, note=note)
+    return pd.DataFrame([
+        row(2027, 1, "OKC", "owed", 0.0, False, "Owed to LAC | ..."),
+        row(2027, 1, "DEN", "conditional", 0.6, True, "Conditional | If 6-30"),
+        row(2027, 2, "SAC", "conditional", 0.01),
+        row(2028, 1, "OKC", "swap", 1.0, True, "Swap rights | Or swap with DAL"),
+        row(2028, 1, "DAL", "swap", 0.0, False, "Or swap with OKC"),
+        row(2029, 1, "OKC", "owned", 1.0, False),
+        row(2029, 2, "ORL", "swap", 1.0, True, "Least favorable of ORL and NOP"),
+        {**row(2027, 1, "UTA", "owned", 1.0), "holder": "UTA"},
+    ])
+
+
+def test_pick_cells():
+    c = tf.pick_cells(_values(), "oklahoma-city-thunder")
+    assert [p["label"] for p in c[(2027, 1)]] == ["DEN", "Owed to LAC"]
+    den = c[(2027, 1)][0]
+    assert den["kind"] == "acquired" and den["conditional"] and den["p"] == 0.6
+    assert (2027, 2) not in c                           # 1% pick left out
+    assert [p["label"] for p in c[(2028, 1)]] == ["Own, swap with DAL"]   # mirror row hidden
+    assert c[(2029, 1)][0]["locked"]                     # sure first, not tradable: Stepien
+    assert c[(2029, 2)][0]["label"] == "ORL (swap)"
+
+
+def test_pick_summary():
+    s = tf.pick_summary(_values(), "oklahoma-city-thunder")
+    assert (s["firsts"], s["seconds"], s["tradable_firsts"]) == (3, 1, 2)
+
+
+def test_roster_view(tmp_path):
+    rows = [("oklahoma-city-thunder", "active", "A Star", 1, "PG", 25, "2026-27", 40e6, "salary"),
+            ("oklahoma-city-thunder", "active", "A Star", 1, "PG", 25, "2027-28", 42e6,
+             "player_option"),
+            ("oklahoma-city-thunder", "active", "B Bench", 2, "C", 30, "2026-27", 3e6, "salary"),
+            ("oklahoma-city-thunder", "active", "C Twoway", 3, "SF", 22, "2026-27", None,
+             "two_way"),
+            ("oklahoma-city-thunder", "cap_hold", "D Gone", 4, "G", 31, "2026-27", 5e6, "ufa"),
+            ("utah-jazz", "active", "E Elsewhere", 5, "G", 24, "2026-27", 9e6, "salary")]
+    pd.DataFrame(rows, columns=["team_slug", "section", "player_name", "nba_player_id",
+                                "position", "age", "season", "cap_hit", "status"]) \
+        .to_csv(tmp_path / "salaries_2026-27.csv", index=False)
+    pd.DataFrame({"team_slug": ["oklahoma-city-thunder"], "player_name": ["A Star"],
+                  "tier": ["untouchable"]}).to_csv(tmp_path / "keep_tiers_2026-27.csv",
+                                                   index=False)
+    pd.DataFrame({"team_slug": ["oklahoma-city-thunder"], "player_name": ["B Bench"],
+                  "status": ["out_long"], "est_return": ["2027-03-02"]}) \
+        .to_csv(tmp_path / "injuries_2026-27.csv", index=False)
+    stats = pd.DataFrame({"season": ["2026-27"] * 3, "player_id": [1, 2, 3],
+                          "gp": [20, 10, 5], "mpg": [34.0, 12.0, 20.0], "pts": [30.1, 4.0, 8.0],
+                          "reb": [5.0, 6.0, 2.0], "ast": [6.0, 1.0, 1.0]})
+    r = tf.roster_view("oklahoma-city-thunder", folder=tmp_path, stats=stats)
+    assert r["player_name"].tolist() == ["A Star", "B Bench", "C Twoway"]   # two-way last
+    a = r.iloc[0]
+    assert (a["through"], a["keep"], a["pts"]) == ("2027-28 (player option)", "Untouchable", 30.1)
+    assert r.iloc[1]["injury"] == "Out, back ~Mar 2"
+    assert r.iloc[2]["through"] == "two-way"
+    t = tf.roster_table(r)
+    assert t.loc[2, "Salary"] == "two-way" and t.loc[0, "Salary"] == "$40.0M"

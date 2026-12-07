@@ -95,3 +95,18 @@ def test_rebuild_from_raw_folder(tmp_path, monkeypatch):
     cs.main(["--season", "2026-27", "--from-raw"])
     out = pd.read_csv(tmp_path / "processed" / "standings_2026-27.csv")
     assert len(out) == 30
+
+
+def test_standings_keep_extras_when_present():
+    raw = raw_standings().assign(HOME="5-2", ROAD="3-4", L10="7-3", strCurrentStreak="W 3",
+                                 ConferenceGamesBack=1.5, PointsPG=115.2, OppPointsPG=110.0)
+    df = cs.transform_standings(raw, "2026-27", "2026-12-06")
+    r = df.iloc[0]
+    assert (r["l10"], r["streak"], r["games_back"]) == ("7-3", "W 3", 1.5)
+    assert r["diff"] == pytest.approx(5.2)
+
+
+def test_standings_without_extras_still_build():
+    df = cs.transform_standings(raw_standings(), "2026-27", "2026-12-06")
+    assert {"l10", "streak", "ppg", "diff"} <= set(df.columns)
+    assert df["l10"].isna().all() and df["diff"].isna().all()

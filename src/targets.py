@@ -60,6 +60,8 @@ CHECKLIST_ROLE = {          # checklist need -> roles that satisfy it
     "perimeter_defenders": {"Point-of-attack defender (guards top options)",
                             "Perimeter contester (3PT contests)"},
 }
+PACKAGE_COLUMNS = ["sweetener", "send_picks", "picks_note", "deal_shape", "n_precedents",
+                   "precedents", "plausibility"]     # from src.comparables (step g1)
 TIER_COST = {TIER_MINIMUM: 1.0, TIER_SECONDS: 0.85, TIER_SEVERAL: 0.65, TIER_FIRST: 0.35,
              TIER_ASSET: 0.0}
 
@@ -252,6 +254,7 @@ def rank(availability, roles, needs, team_table, league_last,
             "need_fit", "lasting_need_fit", "fills", "quality_pct", "skill_pct", "skill_text",
             "pie_pct", "pie_last", "mpg_now", "mpg_last", "need_score", "price_score",
             "tax_score", "move_score", "cost_score", "score", "tier_reasons", "roster_note"]
+    cols += [c for c in PACKAGE_COLUMNS if c in a]
     return a.sort_values("score", ascending=False)[cols].reset_index(drop=True)
 
 

@@ -1,31 +1,31 @@
-team_id,team_city,team_name,conference,wins,losses,win_pct,conference_rank,team_slug,season,as_of
-1610612755,Philadelphia,76ers,East,18,6,0.75,1,philadelphia-76ers,2026-27,2026-12-06
-1610612748,Miami,Heat,East,14,7,0.667,2,miami-heat,2026-27,2026-12-06
-1610612738,Boston,Celtics,East,15,8,0.652,3,boston-celtics,2026-27,2026-12-06
-1610612737,Atlanta,Hawks,East,14,8,0.636,4,atlanta-hawks,2026-27,2026-12-06
-1610612765,Detroit,Pistons,East,14,8,0.636,5,detroit-pistons,2026-27,2026-12-06
-1610612752,New York,Knicks,East,12,10,0.545,6,new-york-knicks,2026-27,2026-12-06
-1610612753,Orlando,Magic,East,10,10,0.5,7,orlando-magic,2026-27,2026-12-06
-1610612739,Cleveland,Cavaliers,East,10,12,0.455,8,cleveland-cavaliers,2026-27,2026-12-06
-1610612761,Toronto,Raptors,East,8,13,0.381,9,toronto-raptors,2026-27,2026-12-06
-1610612741,Chicago,Bulls,East,8,13,0.381,10,chicago-bulls,2026-27,2026-12-06
-1610612754,Indiana,Pacers,East,8,14,0.364,11,indiana-pacers,2026-27,2026-12-06
-1610612764,Washington,Wizards,East,7,15,0.318,12,washington-wizards,2026-27,2026-12-06
-1610612751,Brooklyn,Nets,East,6,15,0.286,13,brooklyn-nets,2026-27,2026-12-06
-1610612766,Charlotte,Hornets,East,5,15,0.25,14,charlotte-hornets,2026-27,2026-12-06
-1610612749,Milwaukee,Bucks,East,5,18,0.217,15,milwaukee-bucks,2026-27,2026-12-06
-1610612759,San Antonio,Spurs,West,19,5,0.792,1,san-antonio-spurs,2026-27,2026-12-06
-1610612745,Houston,Rockets,West,17,5,0.773,2,houston-rockets,2026-27,2026-12-06
-1610612747,Los Angeles,Lakers,West,17,5,0.773,3,los-angeles-lakers,2026-27,2026-12-06
-1610612750,Minnesota,Timberwolves,West,17,6,0.739,4,minnesota-timberwolves,2026-27,2026-12-06
-1610612763,Memphis,Grizzlies,West,16,8,0.667,5,memphis-grizzlies,2026-27,2026-12-06
-1610612757,Portland,Trail Blazers,West,15,8,0.652,6,portland-trail-blazers,2026-27,2026-12-06
-1610612743,Denver,Nuggets,West,11,9,0.55,7,denver-nuggets,2026-27,2026-12-06
-1610612742,Dallas,Mavericks,West,12,10,0.545,8,dallas-mavericks,2026-27,2026-12-06
-1610612744,Golden State,Warriors,West,11,10,0.524,9,golden-state-warriors,2026-27,2026-12-06
-1610612760,Oklahoma City,Thunder,West,11,11,0.5,10,oklahoma-city-thunder,2026-27,2026-12-06
-1610612756,Phoenix,Suns,West,10,11,0.476,11,phoenix-suns,2026-27,2026-12-06
-1610612740,New Orleans,Pelicans,West,7,16,0.304,12,new-orleans-pelicans,2026-27,2026-12-06
-1610612746,LA,Clippers,West,5,16,0.238,13,la-clippers,2026-27,2026-12-06
-1610612762,Utah,Jazz,West,5,18,0.217,14,utah-jazz,2026-27,2026-12-06
-1610612758,Sacramento,Kings,West,2,19,0.095,15,sacramento-kings,2026-27,2026-12-06
+team_id,team_city,team_name,conference,wins,losses,win_pct,conference_rank,home,road,l10,streak,games_back,ppg,opp_ppg,diff,team_slug,season,as_of
+1610612755,Philadelphia,76ers,East,18,6,0.75,1,10-3,8-3,7-3,L 1,0.0,112.9,111.3,1.6,philadelphia-76ers,2026-27,2026-12-06
+1610612748,Miami,Heat,East,14,7,0.667,2,8-3,6-4,9-1,W 4,2.5,118.9,117.5,1.4,miami-heat,2026-27,2026-12-06
+1610612738,Boston,Celtics,East,15,8,0.652,3,7-2,8-6,4-6,W 3,2.5,111.3,103.0,8.3,boston-celtics,2026-27,2026-12-06
+1610612737,Atlanta,Hawks,East,14,8,0.636,4,6-4,8-4,7-3,W 1,3.0,115.0,111.6,3.4,atlanta-hawks,2026-27,2026-12-06
+1610612765,Detroit,Pistons,East,14,8,0.636,5,6-5,8-3,6-4,L 1,3.0,111.1,106.1,5.0,detroit-pistons,2026-27,2026-12-06
+1610612752,New York,Knicks,East,12,10,0.545,6,7-5,5-5,6-4,L 4,5.0,109.4,106.1,3.3,new-york-knicks,2026-27,2026-12-06
+1610612753,Orlando,Magic,East,10,10,0.5,7,1-6,9-4,7-3,W 3,6.0,107.7,109.9,-2.2,orlando-magic,2026-27,2026-12-06
+1610612739,Cleveland,Cavaliers,East,10,12,0.455,8,7-5,3-7,4-6,W 1,7.0,116.9,117.0,-0.1,cleveland-cavaliers,2026-27,2026-12-06
+1610612761,Toronto,Raptors,East,8,13,0.381,9,4-7,4-6,3-7,L 2,8.5,112.4,111.5,0.9,toronto-raptors,2026-27,2026-12-06
+1610612741,Chicago,Bulls,East,8,13,0.381,10,4-7,4-6,6-4,L 1,8.5,115.7,121.2,-5.5,chicago-bulls,2026-27,2026-12-06
+1610612754,Indiana,Pacers,East,8,14,0.364,11,3-6,5-7,4-6,W 2,9.0,112.2,114.9,-2.7,indiana-pacers,2026-27,2026-12-06
+1610612764,Washington,Wizards,East,7,15,0.318,12,3-7,4-8,3-7,L 4,10.0,109.9,116.5,-6.6,washington-wizards,2026-27,2026-12-06
+1610612751,Brooklyn,Nets,East,6,15,0.286,13,1-7,5-8,3-7,W 1,10.5,110.5,118.1,-7.6,brooklyn-nets,2026-27,2026-12-06
+1610612766,Charlotte,Hornets,East,5,15,0.25,14,4-7,1-8,2-8,L 1,11.0,102.3,110.4,-8.1,charlotte-hornets,2026-27,2026-12-06
+1610612749,Milwaukee,Bucks,East,5,18,0.217,15,4-9,1-9,4-6,W 3,12.5,110.2,119.0,-8.8,milwaukee-bucks,2026-27,2026-12-06
+1610612759,San Antonio,Spurs,West,19,5,0.792,1,10-3,9-2,7-3,W 2,0.0,117.8,107.4,10.4,san-antonio-spurs,2026-27,2026-12-06
+1610612745,Houston,Rockets,West,17,5,0.773,2,12-1,5-4,8-2,W 5,1.0,118.3,109.1,9.2,houston-rockets,2026-27,2026-12-06
+1610612747,Los Angeles,Lakers,West,17,5,0.773,3,8-2,9-3,7-3,W 1,1.0,117.4,111.6,5.8,los-angeles-lakers,2026-27,2026-12-06
+1610612750,Minnesota,Timberwolves,West,17,6,0.739,4,9-4,8-2,8-2,W 3,1.5,116.1,106.4,9.7,minnesota-timberwolves,2026-27,2026-12-06
+1610612763,Memphis,Grizzlies,West,16,8,0.667,5,5-5,11-3,6-4,W 1,3.0,115.8,108.5,7.3,memphis-grizzlies,2026-27,2026-12-06
+1610612757,Portland,Trail Blazers,West,15,8,0.652,6,7-4,8-4,6-4,L 1,3.5,114.8,109.3,5.5,portland-trail-blazers,2026-27,2026-12-06
+1610612743,Denver,Nuggets,West,11,9,0.55,7,4-4,6-5,5-5,L 3,6.0,114.2,115.2,-1.0,denver-nuggets,2026-27,2026-12-06
+1610612742,Dallas,Mavericks,West,12,10,0.545,8,7-5,5-5,5-5,L 3,6.0,112.0,112.7,-0.7,dallas-mavericks,2026-27,2026-12-06
+1610612744,Golden State,Warriors,West,11,10,0.524,9,9-2,2-8,3-7,L 1,6.5,110.9,111.8,-0.9,golden-state-warriors,2026-27,2026-12-06
+1610612760,Oklahoma City,Thunder,West,11,11,0.5,10,6-3,5-8,3-7,L 1,7.0,112.6,110.7,1.9,oklahoma-city-thunder,2026-27,2026-12-06
+1610612756,Phoenix,Suns,West,10,11,0.476,11,6-6,4-5,5-5,W 1,7.5,112.3,113.6,-1.3,phoenix-suns,2026-27,2026-12-06
+1610612740,New Orleans,Pelicans,West,7,16,0.304,12,4-9,3-7,3-7,L 1,11.5,114.2,120.8,-6.6,new-orleans-pelicans,2026-27,2026-12-06
+1610612746,LA,Clippers,West,5,16,0.238,13,4-6,1-10,2-8,L 1,12.5,109.6,115.4,-5.8,la-clippers,2026-27,2026-12-06
+1610612762,Utah,Jazz,West,5,18,0.217,14,2-10,3-8,4-6,L 1,13.5,108.3,115.0,-6.7,utah-jazz,2026-27,2026-12-06
+1610612758,Sacramento,Kings,West,2,19,0.095,15,1-12,1-7,1-9,L 5,15.5,106.2,119.2,-13.0,sacramento-kings,2026-27,2026-12-06

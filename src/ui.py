@@ -81,6 +81,10 @@ SHORT = {
 NO_ROLE = {"Not enough data", "No standout activity", "Role player (no clear role)", ""}
 PRICE = {"1": "Minimum", "2": "1–2 seconds", "3": "Several seconds", "4": "Protected 1st",
          "5": "Real asset"}
+# step g2: what the buyer adds on top of salary matching (src.comparables)
+SWEETENER = {"none": "No pick", "cash": "Cash", "1 second": "+ a 2nd",
+             "2+ seconds": "+ two 2nds", "first": "+ a 1st"}
+PLAUSIBILITY_CLASS = {"Conventional": "conv", "Aggressive": "aggr", "Stretch": "stretch"}
 
 _LABELS = sorted((k for k in SHORT if k[0].isupper()), key=len, reverse=True)
 
@@ -161,6 +165,8 @@ def css(team_slug: str, fonts: str = FONTS) -> str:
 .ff .band .sub {{ margin-top:6px; opacity:.92; font-size:16px; }}
 .ff .badge {{ display:inline-block; padding:1px 9px; border-radius:999px; font-weight:600;
   font-size:13px; background:rgba(255,255,255,.18); margin-left:8px; }}
+.ff .band .sub .more {{ margin-left:14px; font-size:14px; opacity:.9; white-space:nowrap; }}
+.ff .band .sub .more b {{ font-weight:600; }}
 .ff .stats {{ display:flex; gap:26px; text-align:right; }}
 .ff .stats .num {{ font-size:34px; font-weight:600; line-height:1; }}
 .ff .stats .lab {{ font-size:13px; opacity:.85; }}
@@ -199,13 +205,21 @@ def css(team_slug: str, fonts: str = FONTS) -> str:
 .ff .tag.fit {{ background:var(--team); border-color:var(--team); color:#fff; }}
 .ff .row {{ font-size:13.5px; margin-top:4px; }}
 .ff .row b {{ font-weight:600; }}
-.ff .price {{ float:right; font-family:'Barlow Condensed',sans-serif; font-weight:600;
+.ff .corner {{ float:right; text-align:right; margin-left:10px; line-height:1.1; }}
+.ff .price {{ display:block; font-family:'Barlow Condensed',sans-serif; font-weight:600;
   font-size:17px; color:var(--ink); }}
+.ff .plaus {{ display:block; font-size:12px; font-weight:600; margin-top:2px; }}
+.ff .plaus.conv {{ color:#1D6B3A; }} .ff .plaus.aggr {{ color:#8A5A00; }}
+.ff .plaus.stretch {{ color:#B42318; }}
+.ff .why {{ color:var(--muted); }}
 .ff .q {{ display:flex; align-items:center; gap:8px; margin-top:6px; font-size:13px; }}
 .ff .q .bar {{ flex:0 0 70px; height:6px; background:var(--wash); border-radius:3px; }}
 .ff .q .bar span {{ display:block; height:100%; border-radius:3px; background:var(--ink); }}
 .ff .warn {{ color:#B42318; font-size:13px; margin-top:4px; }}
 .ff .keep {{ color:#8A5A00; }}
+.ff .deal {{ color:var(--muted); }}
+.ff .deal b.conv {{ color:#1D6B3A; }} .ff .deal b.aggr {{ color:#8A5A00; }}
+.ff .deal b.stretch {{ color:#B42318; }}
 @media (max-width:760px) {{ .ff .band {{ grid-template-columns:1fr; }}
   .ff .stats {{ text-align:left; }} .ff .needs {{ grid-template-columns:1fr; }}
   .ff .cards {{ grid-template-columns:1fr; }} }}
@@ -214,15 +228,20 @@ def css(team_slug: str, fonts: str = FONTS) -> str:
 
 # --- pieces ---------------------------------------------------------------------------------
 
-def team_band(slug: str, name: str, record: str, posture: str, team_id, stats: list) -> str:
-    """stats: [(value text, label), ...] shown on the right."""
+def team_band(slug: str, name: str, record: str, posture: str, team_id, stats: list,
+              extra: list | None = None) -> str:
+    """stats: [(value text, label), ...] shown on the right. extra: [(value, label), ...]
+    added after the record in small type (conference rank, last 10, streak...)."""
     label = {"buyer": "Contender", "seller": "Seller", "middle": "Middle"}.get(posture, posture)
     logo = (f'<div class="logo" style="background-image:url({LOGO.format(tid=int(team_id))})">'
             '</div>' if team_id else "<div></div>")
     st = "".join(f'<div><div class="num">{esc(v)}</div><div class="lab">{esc(lab)}</div></div>'
                  for v, lab in stats)
     return (f'<div class="band">{logo}<div><h1>{esc(name)}</h1>'
-            f'<div class="sub">{esc(record)}<span class="badge">{esc(label)}</span></div></div>'
+            f'<div class="sub">{esc(record)}<span class="badge">{esc(label)}</span>'
+            + "".join(f'<span class="more"><b>{esc(v)}</b> {esc(lab)}</span>'
+                      for v, lab in (extra or []))
+            + '</div></div>'
             f'<div class="stats">{st}</div></div>')
 
 
@@ -255,19 +274,67 @@ def needs_block(needs: pd.DataFrame, top: int = 6) -> str:
             f'{col(full, "When everyone is healthy")}</div>')
 
 
+def _text(x) -> str:
+    return x if isinstance(x, str) and x.strip() and x != "nan" else ""
+
+
 def how_line(r) -> str:
+    """'Send K. Williams + N. Topic + 2032 OKC 2nd, from Dec 15'"""
+    picks = _text(r.get("send_picks"))
     if r.get("route") == "picks only (trade exception)":
-        s = "Absorb into a trade exception"
-    elif r.get("route") == "two-way slot":
-        s = "Two-way slot"
-    else:
-        send = str(r.get("send_out") or "")
-        m = re.search(r"\(from (\w+ \d+)\)$", send)
-        names = re.sub(r"\s*\(from .*\)$", "", send).split(" + ") if send else []
-        s = "Send " + " + ".join(short_name(n) for n in names if n)
-        if m:
-            s += f", from {m.group(1)}"
+        return "Absorb into a trade exception" + (f", send {picks}" if picks else "")
+    if r.get("route") == "two-way slot":
+        return "Two-way slot"
+    send = _text(r.get("send_out"))
+    m = re.search(r"\(from (\w+ \d+)\)$", send)
+    names = re.sub(r"\s*\(from .*\)$", "", send).split(" + ") if send else []
+    s = "Send " + " + ".join([short_name(n) for n in names if n] + ([picks] if picks else []))
+    if m:
+        s += f", from {m.group(1)}"
     return s
+
+
+def price_label(r) -> str:
+    """The sweetener when the package step ran (step g2), else the old price tier."""
+    kind = _text(r.get("sweetener"))
+    return SWEETENER.get(kind, "") if kind else PRICE.get(str(r.get("price_tier", ""))[:1], "")
+
+
+def corner(r) -> str:
+    """Top-right of a card: the price, and the plausibility label under it."""
+    label = _text(r.get("plausibility"))
+    cls = PLAUSIBILITY_CLASS.get(label, "conv")
+    return (f'<div class="corner"><span class="price">{esc(price_label(r))}</span>'
+            + (f'<span class="plaus {cls}">{esc(label)}</span>' if label else "") + "</div>")
+
+
+def short_note(r) -> str:
+    """A pick problem worth a warning on the card ('' for the routine ones)."""
+    note = _text(r.get("picks_note"))
+    if not note or note.startswith("a first, likely"):
+        return ""
+    return note[:1].upper() + note[1:]
+
+
+def deal_row(r) -> str:
+    """'Conventional · 6 of 23 deals last deadline had this shape, e.g. ...'"""
+    label = _text(r.get("plausibility"))
+    if not label:
+        return ""
+    prec = _text(r.get("precedents"))
+    m = re.match(r"(\d+) of last deadline's (\d+) deals had a similar shape \(e\.g\., ([^;)]+)",
+                 prec)
+    if m:
+        prec = f"{m.group(1)} of {m.group(2)} deals last deadline looked like this, e.g. {m.group(3)}"
+    elif prec:
+        prec = prec[:1].upper() + prec[1:]
+    note = _text(r.get("picks_note"))
+    note = "" if note.startswith("a first, likely") else note
+    cls = PLAUSIBILITY_CLASS.get(label, "conv")
+    return (f'<div class="row deal"><b class="{cls}">{esc(label)}</b>'
+            + (f" · {esc(prec)}" if prec else "")
+            + (f'<div class="warn">{esc(note[:1].upper() + note[1:])}</div>' if note else "")
+            + "</div>")
 
 
 def fills_row(r) -> str:
@@ -280,58 +347,275 @@ def fills_row(r) -> str:
     return f'<div class="row"><b>Fills:</b> {esc(text)}</div>'
 
 
-def target_card(r, rank: int, team_ids: dict, need_labels: set[str]) -> str:
-    slug = r["team_slug"]
-    _, prim, _ = colors(slug)
+def _shot(r) -> str:
     pid = r.get("nba_player_id")
     head = (f'<div class="head" style="background-image:url({HEADSHOT.format(pid=int(pid))})">'
             '</div>' if pid is not None and not pd.isna(pid) else "")
+    return f'<div class="shot"><span class="ini">{esc(initials(r["player_name"]))}</span>{head}</div>'
+
+
+def _injury(r) -> str:
+    txt = _text(r.get("injury"))
+    if not txt:
+        return ""
+    m = re.search(r"~(\d{4}-\d{2}-\d{2})", txt)
+    if m:
+        d = pd.Timestamp(m.group(1))
+        txt = txt.replace(m.group(0), f"about {d:%b} {d.day}")
+    return txt[:1].upper() + txt[1:]
+
+
+def _meta(r, team_ids: dict) -> str:
+    slug = r["team_slug"]
     tid = team_ids.get(slug)
     tlogo = (f'<div class="tlogo" style="background-image:url({LOGO.format(tid=int(tid))})">'
              '</div>' if tid else "")
+    meta = "".join(f"<span>{x}</span>" for x in [
+        f"{esc(colors(slug)[0])} {esc(r['team_record'])}",
+        f"age {r['age']:.0f}" if pd.notna(r.get("age")) else "",
+        f"{money(r['cap_hit'])}"] if x)
+    return f'<div class="meta">{tlogo}{meta}</div>'
+
+
+def _bar(value, text: str, title: str = "") -> str:
+    width = 0 if value is None or pd.isna(value) else value * 100
+    tip = f' title="{esc(title)}"' if title else ""
+    return (f'<div class="q"{tip}><div class="bar"><span style="width:{width:.0f}%"></span>'
+            f'</div><span>{esc(text)}</span></div>')
+
+
+def _card(r, rank: int, team_ids: dict, tags: str, bar: str) -> str:
+    prim = colors(r["team_slug"])[1]
+    keep = _text(r.get("uses_keep"))
+    warn = [w for w in (_injury(r), short_note(r)) if w]
+    return f"""<div class="card" style="--seller:{prim};--seller-tint:{tint(prim, .14)}">
+{_shot(r)}
+<div class="body">{corner(r)}
+<div class="name"><span class="rk">{rank}</span>{esc(r["player_name"])}</div>
+{_meta(r, team_ids)}
+<div class="tags">{tags}</div>
+<div class="row"><b>How:</b> {esc(how_line(r))}{
+        f' <span class="keep">(costs {esc(short_name(keep))}, a keeper)</span>' if keep else ""}</div>
+{bar}
+{"".join(f'<div class="warn">{esc(w)}</div>' for w in warn)}
+</div></div>"""
+
+
+def target_card(r, rank: int, team_ids: dict, need_labels: set[str]) -> str:
+    """Name, team, roles (need-filling ones highlighted), how to get him, quality. The deal's
+    precedents and the skill details live on the player page (and the bar's tooltip)."""
     roles = split_roles(r.get("role")) + ([short(r["def_primary"])]
                                           if r.get("def_primary") not in NO_ROLE
                                           and isinstance(r.get("def_primary"), str) else [])
     tags = "".join(f'<span class="tag{" fit" if t in need_labels else ""}">{esc(t)}</span>'
                    for t in dict.fromkeys(roles))
     q = r.get("quality_pct")
-    qtxt = "Quality unknown (no NBA sample yet)" if pd.isna(q) else f"Quality {q:.0%}"
-    skill = r.get("skill_text") if isinstance(r.get("skill_text"), str) else ""
+    skill = _text(r.get("skill_text"))
     skill = re.sub(r"\b(" + "|".join(map(re.escape, sorted(SHORT, key=len, reverse=True)))
-                   + r")\b",
-                   lambda m: SHORT[m.group(1)], skill) if skill else ""
-    price = PRICE.get(str(r.get("price_tier", ""))[:1], "")
-    keep = r.get("uses_keep")
-    warn = []
-    if isinstance(r.get("injury"), str) and r["injury"]:
-        txt = r["injury"]
-        m = re.search(r"~(\d{4}-\d{2}-\d{2})", txt)
-        if m:
-            d = pd.Timestamp(m.group(1))
-            txt = txt.replace(m.group(0), f"about {d:%b} {d.day}")
-        warn.append(txt[:1].upper() + txt[1:])
-    from_team = colors(slug)[0]
-    meta = "".join(f"<span>{x}</span>" for x in [
-        f"{esc(from_team)} {esc(r['team_record'])}",
-        f"age {r['age']:.0f}" if pd.notna(r.get("age")) else "",
-        f"{money(r['cap_hit'])} this season"] if x)
-    return f"""<div class="card" style="--seller:{prim};--seller-tint:{tint(prim, .14)}">
-<div class="shot"><span class="ini">{esc(initials(r["player_name"]))}</span>{head}</div>
-<div class="body"><span class="price">{esc(price)}</span>
-<div class="name"><span class="rk">{rank}</span>{esc(r["player_name"])}</div>
-<div class="meta">{tlogo}{meta}</div>
-<div class="tags">{tags}</div>
-<div class="row"><b>How:</b> {esc(how_line(r))}{
-        f' <span class="keep">(costs {esc(short_name(keep))}, a keeper)</span>'
-        if isinstance(keep, str) and keep else ""}</div>
-{fills_row(r)}
-<div class="q"><div class="bar"><span style="width:{0 if pd.isna(q) else q * 100:.0f}%">
-</span></div><span>{qtxt}{f" ({esc(skill)})" if skill else ""}</span></div>
-{"".join(f'<div class="warn">{esc(w)}</div>' for w in warn)}
-</div></div>"""
+                   + r")\b", lambda m: SHORT[m.group(1)], skill) if skill else ""
+    text = "Quality unknown (no NBA sample yet)" if pd.isna(q) else f"Quality {q:.0%}"
+    return _card(r, rank, team_ids, tags, _bar(q, text, skill))
+
+
+def upside_reasons(why: str) -> list[str]:
+    """The reasons worth a line on the card: minutes and last season's PIE (draft pick, age
+    and contract are tags; the team's record is in the header)."""
+    if not isinstance(why, str):
+        return []
+    return [w for w in why.split("; ")
+            if w and not w.startswith(("age ", "#", "team is", "undrafted"))
+            and "cheap year" not in w]
+
+
+def upside_card(r, rank: int, team_ids: dict) -> str:
+    """A young player out of the rotation on a seller: pick, cheap years, why he's a bet."""
+    tags = []
+    if pd.notna(r.get("draft_number")):
+        tags.append(f"#{int(r['draft_number'])} pick"
+                    + (f" ({int(r['draft_year'])})" if pd.notna(r.get("draft_year")) else ""))
+    yrs = r.get("future_years_with_salary")
+    if pd.notna(yrs):
+        tags.append(f"{int(yrs)} cheap yr{'s' if int(yrs) != 1 else ''} left")
+    tag_html = "".join(f'<span class="tag">{esc(t)}</span>' for t in tags)
+    reasons = upside_reasons(r.get("why"))
+    why = (f'<div class="row why">{esc(reasons[0][:1].upper() + reasons[0][1:])}'
+           + (f"; {esc(reasons[1])}" if len(reasons) > 1 else "") + "</div>") if reasons else ""
+    score = r.get("upside_score")
+    return _card(r, rank, team_ids, tag_html,
+                 why + _bar(score, f"Upside {score:.0%}" if pd.notna(score) else "Upside ?"))
 
 
 def cards(targets: pd.DataFrame, team_ids: dict, need_labels: set[str], n: int = 8) -> str:
     return '<div class="cards">' + "".join(
         target_card(r, i + 1, team_ids, need_labels)
         for i, (_, r) in enumerate(targets.head(n).iterrows())) + "</div>"
+
+
+def upside_cards(upside: pd.DataFrame, team_ids: dict, n: int = 6) -> str:
+    return '<div class="cards">' + "".join(
+        upside_card(r, i + 1, team_ids)
+        for i, (_, r) in enumerate(upside.head(n).iterrows())) + "</div>"
+
+
+# --- team page (h1) -------------------------------------------------------------------------
+
+POSTURE_LABEL = {"buyer": "Contender", "middle": "Middle", "seller": "Seller"}
+
+TEAM_CSS = """<style>
+.ff .picker { display:grid; grid-template-columns:44px 1fr; gap:4px 10px; align-items:center;
+  margin:0 0 14px; }
+.ff .picker .conf { font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:15px;
+  opacity:.6; }
+.ff .picker .row { display:flex; flex-wrap:wrap; gap:4px; margin:0; }
+.ff .picker a { display:flex; flex-direction:column; align-items:center; gap:1px;
+  width:46px; padding:4px 0 2px; border-radius:6px; border:2px solid transparent;
+  color:inherit; text-decoration:none; opacity:.55; filter:grayscale(.7);
+  transition:opacity .12s, filter .12s; }
+.ff .picker i { width:28px; height:28px; background:center/contain no-repeat; }
+.ff .picker span { font:600 12px/1 'Barlow Condensed',sans-serif; letter-spacing:.02em; }
+.ff .picker a:hover, .ff .picker a:focus-visible { opacity:1; filter:none;
+  background:rgba(128,128,128,.1); outline:none; }
+.ff .picker a.on { opacity:1; filter:none; border-color:var(--team);
+  background:rgba(128,128,128,.08); }
+.ff table.tbl { border-collapse:collapse; width:100%; font-size:14px; }
+.ff table.tbl th { text-align:left; font-weight:600; font-size:12.5px; opacity:.65;
+  padding:4px 8px; border-bottom:1px solid rgba(128,128,128,.35); }
+.ff table.tbl td { padding:4px 8px; border-bottom:1px solid rgba(128,128,128,.18);
+  vertical-align:middle; }
+.ff table.tbl td.n, .ff table.tbl th.n { text-align:right; font-variant-numeric:tabular-nums; }
+.ff table.tbl tr.on td { background:rgba(128,128,128,.13); font-weight:600; }
+.ff table.tbl a { color:inherit; text-decoration:none; display:flex; align-items:center;
+  gap:8px; }
+.ff table.tbl a:hover { text-decoration:underline; }
+.ff .mini { width:20px; height:20px; background:center/contain no-repeat; flex:0 0 20px; }
+.ff .post { font-size:12px; font-weight:600; padding:0 7px; border-radius:999px; }
+.ff .post.buyer { background:#DCEFE3; color:#1D6B3A; }
+.ff .post.middle { background:#ECEEF1; color:#4A5260; }
+.ff .post.seller { background:#FBE3E1; color:#B42318; }
+.ff .standings { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.ff .standings h3 { font-family:'Barlow Condensed',sans-serif; font-size:20px; margin:0 0 4px; }
+.ff .picks td { padding:7px 8px; }
+.ff .picks td.yr { font-family:'Barlow Condensed',sans-serif; font-size:19px; font-weight:600;
+  width:60px; }
+.ff .chip { display:inline-flex; align-items:center; gap:5px; margin:2px 4px 2px 0;
+  padding:2px 9px 2px 5px; border-radius:4px; font-size:13px; border:1.5px solid var(--c);
+  background:#fff; color:#1B1F27; }
+.ff .chip .mini { width:16px; height:16px; flex-basis:16px; }
+.ff .chip.own { background:var(--c); color:#fff; padding-left:9px; }
+.ff .chip.cond { border-style:dashed; }
+.ff .chip.owed { border-color:rgba(128,128,128,.45); background:transparent; color:inherit;
+  opacity:.6; text-decoration:line-through; padding-left:9px; }
+.ff .chip small { opacity:.75; font-size:11.5px; }
+.ff .chip .lock { font-size:11px; font-weight:700; letter-spacing:.02em; }
+.ff .legend { font-size:12.5px; opacity:.75; margin-top:8px; }
+@media (max-width:760px) { .ff .standings { grid-template-columns:1fr; } }
+</style>"""
+
+
+def _logo(team_id) -> str:
+    return LOGO.format(tid=int(team_id)) if team_id and not pd.isna(team_id) else ""
+
+
+def team_picker(standings: pd.DataFrame, current: str) -> str:
+    """Two rows of logos (East, West, in standings order). Each links to ?team=<slug>,
+    so picking a team is one click and the URL can be shared."""
+    if not len(standings):
+        return ""
+    out = ['<nav class="picker" aria-label="Pick a team">']
+    for conf, g in standings.groupby("conference", sort=True):
+        out.append(f'<div class="conf">{esc(conf)}</div><div class="row">')
+        for _, r in g.sort_values("conference_rank").iterrows():
+            name = f"{r['team_city']} {r['team_name']}"
+            tip = f"{name}, {r['record']} ({POSTURE_LABEL.get(r['posture'], r['posture'])})"
+            on = ' class="on" aria-current="page"' if r["team_slug"] == current else ""
+            out.append(f'<a href="?team={esc(r["team_slug"])}" target="_self"{on} '
+                       f'title="{esc(tip)}" aria-label="{esc(name)}">'
+                       f'<i style="background-image:url({_logo(r["team_id"])})"></i><span>{esc(r["abbr"])}</span></a>')
+        out.append("</div>")
+    return "".join(out) + "</nav>"
+
+
+def _cell(x) -> str:
+    return "" if x is None or (not isinstance(x, str) and pd.isna(x)) else esc(x)
+
+
+def standings_tables(standings: pd.DataFrame, current: str) -> str:
+    """East and West side by side. Each team links to its page."""
+    if not len(standings):
+        return ""
+    has = {c: standings[c].notna().any() for c in ("games_back", "l10", "streak", "diff")}
+    head = ('<tr><th class="n">#</th><th>Team</th><th class="n">W-L</th>'
+            + ('<th class="n">GB</th>' if has["games_back"] else "")
+            + ('<th class="n">L10</th>' if has["l10"] else "")
+            + ('<th class="n">Strk</th>' if has["streak"] else "")
+            + ('<th class="n">Margin</th>' if has["diff"] else "")
+            + "<th>Posture</th></tr>")
+    blocks = []
+    for conf, g in standings.groupby("conference", sort=True):
+        rows = []
+        for _, r in g.sort_values("conference_rank").iterrows():
+            on = ' class="on"' if r["team_slug"] == current else ""
+            gb = r["games_back"]
+            gb = "–" if has["games_back"] and pd.to_numeric(gb, errors="coerce") == 0 else gb
+            diff = pd.to_numeric(r["diff"], errors="coerce")
+            rows.append(
+                f'<tr{on}><td class="n">{int(r["conference_rank"])}</td>'
+                f'<td><a href="?team={esc(r["team_slug"])}" target="_self">'
+                f'<span class="mini" style="background-image:url({_logo(r["team_id"])})">'
+                f'</span>{esc(r["team_city"])} {esc(r["team_name"])}</a></td>'
+                f'<td class="n">{esc(r["record"])}</td>'
+                + (f'<td class="n">{_cell(gb)}</td>' if has["games_back"] else "")
+                + (f'<td class="n">{_cell(r["l10"])}</td>' if has["l10"] else "")
+                + (f'<td class="n">{_cell(r["streak"])}</td>' if has["streak"] else "")
+                + (f'<td class="n">{"" if pd.isna(diff) else f"{diff:+.1f}"}</td>'
+                   if has["diff"] else "")
+                + f'<td><span class="post {esc(r["posture"])}">'
+                f'{esc(POSTURE_LABEL.get(r["posture"], r["posture"]))}</span></td></tr>')
+        blocks.append(f'<div><h3>{esc(conf)}</h3><table class="tbl">{head}'
+                      + "".join(rows) + "</table></div>")
+    return '<div class="standings">' + "".join(blocks) + "</div>"
+
+
+def _chip(p: dict, team_abbr: str, team_ids_by_abbr: dict) -> str:
+    """One pick as a chip: own picks filled in the team colour, other teams' picks outlined
+    in theirs, conditional picks dashed, picks owed away struck through."""
+    if p["kind"] == "owed":
+        return f'<span class="chip owed">{esc(p["label"])}</span>'
+    src = team_abbr if p["kind"] == "own" else p["label"][:3]
+    color = next((c[1] for c in TEAM_COLORS.values() if c[0] == src), "#5B6472")
+    logo = ("" if p["kind"] == "own" else
+            f'<span class="mini" style="background-image:url('
+            f'{_logo(team_ids_by_abbr.get(src))})"></span>')
+    bits = []
+    if pd.notna(p.get("slot")):
+        bits.append(f"~#{round(float(p['slot']))}")
+    if p["p"] < 0.95:
+        bits.append(f"{p['p']:.0%} likely")
+    extra = f' <small>{esc(", ".join(bits))}</small>' if bits else ""
+    lock = ' <span class="lock" title="Stepien rule: can\'t be traded right now">LOCKED</span>' \
+        if p.get("locked") else ""
+    tip = p.get("note", "") + (f" | value {p['value']:.1f} pts" if pd.notna(p.get("value"))
+                               else "")
+    cls = "chip " + ("own" if p["kind"] == "own" else "acq") + (" cond" if p["conditional"]
+                                                               else "")
+    return (f'<span class="{cls}" style="--c:{color}" title="{esc(tip)}">{logo}'
+            f'{esc(p["label"])}{extra}{lock}</span>')
+
+
+def pick_grid(cells: dict, team_slug: str, team_ids: dict, first_year: int,
+              last_year: int) -> str:
+    """Years down the side, 1st and 2nd round across. Hover a chip for the pick's terms."""
+    abbr = TEAM_COLORS.get(team_slug, ("",))[0]
+    by_abbr = {TEAM_COLORS[s][0]: tid for s, tid in team_ids.items() if s in TEAM_COLORS}
+    rows = []
+    for y in range(first_year, last_year + 1):
+        tds = "".join("<td>" + ("".join(_chip(p, abbr, by_abbr) for p in cells.get((y, rnd), []))
+                                or '<span class="chip owed">none</span>') + "</td>"
+                      for rnd in (1, 2))
+        rows.append(f'<tr><td class="yr">{y}</td>{tds}</tr>')
+    legend = ('<div class="legend">Filled: their own pick. Outlined: a pick from another team. '
+              'Dashed: protected or conditional. Struck through: owed to another team. '
+              '~# is the expected draft slot from 5,000 simulated drafts. LOCKED: a first the '
+              'Stepien rule stops them trading now. Hover a pick for its full terms.</div>')
+    return ('<table class="tbl picks"><tr><th></th><th>1st round</th><th>2nd round</th></tr>'
+            + "".join(rows) + "</table>" + legend)

@@ -15,11 +15,17 @@ from src import ui
 st.set_page_config(page_title="Fit Finder", page_icon="🏀", layout="wide")
 OKC = "oklahoma-city-thunder"
 
+standings = tf.standings()
 if tf.league_ready():
     choices = tf.team_choices()
-    labels = dict(zip(choices["team_slug"], choices["label"]))
-    team = st.selectbox("Team", list(labels), index=list(labels).index(OKC),
-                        format_func=labels.get)
+    if len(standings):      # logo picker; the team lives in the URL (?team=slug)
+        team = tf.pick_team(st.query_params.get("team"), choices["team_slug"])
+        st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">'
+                + ui.team_picker(standings, team) + "</div>")
+    else:
+        labels = dict(zip(choices["team_slug"], choices["label"]))
+        team = st.selectbox("Team", list(labels), index=list(labels).index(OKC),
+                            format_func=labels.get)
     b = tf.load_team(team)
 else:
     team = OKC
@@ -41,11 +47,12 @@ need_labels = {ui.short(n) for n in b.needs["need"]}
 st.html(ui.css(team) + '<div class="ff">' + ui.team_band(
     team, tf.team_name(team), meta["record"], meta["posture"], team_ids.get(team),
     [(ui.money(max(0, bud["room_second_apron"])), "room under 2nd apron"),
-     (ui.money(bud["tax_bill"]), "tax bill"), (bud["roster"].split(" ")[0], "roster")])
+     (ui.money(bud["tax_bill"]), "tax bill"), (bud["roster"].split(" ")[0], "roster")],
+    tf.team_strip(standings, team))
     + "</div>")
 st.caption(f"Data as of {b.as_of}. Salaries from Spotrac, stats from NBA.com, injuries from "
            "ESPN. Rules, not a black box: every number has its reason next to it.")
-with st.expander("Cap details, trade exceptions, who they'd trade, picks"):
+with st.expander("Cap details and trade exceptions"):
     c = st.columns(3)
     c[0].metric("Over 1st apron", tf.money(bud["over_first_apron"]),
                 help="Above the first apron: incoming salary can be at most 100% of outgoing.")
@@ -54,19 +61,8 @@ with st.expander("Cap details, trade exceptions, who they'd trade, picks"):
     if len(b.exceptions):
         st.dataframe(b.exceptions[["label", "amount", "expires", "notes"]],
                      hide_index=True, width="stretch")
-    for label, names in tf.keep_tiers_text(b.outgoing).items():
-        st.markdown(f"**{label}:** {names}")
-    st.caption("Packages use available players first; a deal that needs a prefer-to-keep "
-               "player is marked and ranks lower. Untouchables are never used. Tiers are "
-               "automatic (top-3 minutes, near-max deals, recent high picks) except OKC's, "
-               "which come from data/manual/okc_keep_tiers.csv.")
-    picks = tf.tradable_picks(b.picks)
-    if picks:
-        st.markdown(f"**Tradable picks (next 7 drafts):** {picks['firsts']} firsts "
-                    f"(+{picks['conditional firsts']} conditional), {picks['seconds']} seconds "
-                    f"(+{picks['conditional seconds']} conditional)")
     else:
-        st.caption("Draft picks: not known for this team yet (only OKC's are loaded).")
+        st.caption("No trade exceptions.")
 
 # ---------------------------------------------------------------- needs
 st.html('<div class="ff"><h2>What they need</h2>' + ui.needs_block(b.needs) + "</div>")
@@ -136,8 +132,14 @@ with tab_up:
     st.caption("Young players not getting minutes on bad teams: on a seller (.400 or worse), "
                "out of the rotation. Ranked 30% youth, 30% draft pedigree, 20% cheap years, "
                "20% talent signs. This season's rookies and recent top-10 picks are left out.")
-    st.dataframe(tf.upside_view(b.upside), hide_index=True, width="stretch",
-                 height=520)
+    if len(b.upside):
+        st.html(ui.css(team) + '<div class="ff">' + ui.upside_cards(b.upside, team_ids, 6)
+                + "</div>")
+        with st.expander(f"All {len(b.upside)} players"):
+            st.dataframe(tf.upside_view(b.upside), hide_index=True, width="stretch",
+                         height=520)
+    else:
+        st.info("No young players out of the rotation on sellers right now.")
 
 with tab_detail:
     names = list(dict.fromkeys(list(b.targets["player_name"]) + list(b.upside["player_name"])))
@@ -152,10 +154,55 @@ with tab_detail:
         st.markdown(f"### {d['name']}")
         st.markdown(f"**Team:** {d['team']}  \n**Contract:** {d['contract']}  \n"
                     f"**Tradable now:** {d['tradable']}")
-        st.markdown(f"**Price:** {d['price']}")
+        st.markdown(f"**Price:** {d['price']}"
+                    + (f"  \n**Deal:** {d['deal']}" if d.get("deal") else "")
+                    + (f"  \n**Availability:** {d['status']}" if d.get("status") else ""))
         st.markdown(f"**How {tf.team_name(team)} gets him:** {d['route']}  \n**Luxury tax:** {d['tax']}"
                     + (f"  \n**Roster:** {d['roster']}" if d["roster"] else "")
                     + (f"  \n**Packages:** {d['packages']}" if d.get("packages") else ""))
         st.markdown(f"**Minutes:** {d['minutes']}"
                     + (f" ({d['minutes_last']})" if d["minutes_last"] else ""))
         st.markdown(f"**Offense:** {d['offense']}  \n**Defense (activity):** {d['defense']}")
+
+# ---------------------------------------------------------------- the team (reference)
+st.html('<div class="ff"><h2>The team</h2></div>')
+tab_roster, tab_picks, tab_table = st.tabs(["Roster", "Draft picks", "Standings"])
+
+with tab_roster:
+    roster = tf.roster_view(team)
+    if len(roster):
+        st.dataframe(tf.roster_table(roster), hide_index=True, width="stretch",
+                     height=min(36 * (len(roster) + 1) + 4, 700),
+                     column_config={"MPG": st.column_config.NumberColumn(format="%.1f"),
+                                    "PTS": st.column_config.NumberColumn(format="%.1f"),
+                                    "REB": st.column_config.NumberColumn(format="%.1f"),
+                                    "AST": st.column_config.NumberColumn(format="%.1f")})
+        st.caption("Per game, this season (NBA.com). Salary and contract from Spotrac, "
+                   "injuries from ESPN. Trade status: who packages may use. Automatic tiers "
+                   "(top minutes, near-max deals, recent high picks) except OKC's, which come "
+                   "from data/manual/okc_keep_tiers.csv. Untouchables are never used; "
+                   "prefer-to-keep players make a deal rank lower.")
+    else:
+        st.info("No contracts found for this team.")
+
+with tab_picks:
+    values = tf.pick_values()
+    if len(values):
+        ps = tf.pick_summary(values, team)
+        st.markdown(f"**{ps['firsts']} firsts and {ps['seconds']} seconds likely to convey "
+                    f"(2027–2033)**, {ps['tradable_firsts']} of those firsts tradable now. "
+                    f"Total pick value {ps['value']:.0f} points (the #1 pick = 100).")
+        st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">'
+                + ui.pick_grid(tf.pick_cells(values, team), team, team_ids, 2027, 2033)
+                + "</div>")
+    else:
+        st.info("Pick values aren't built yet: run `python -m src.pick_values`.")
+
+with tab_table:
+    if len(standings):
+        st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">'
+                + ui.standings_tables(standings, team) + "</div>")
+        st.caption("Posture: contender .600 or better, seller .400 or worse. "
+                   "Click a team to open its page.")
+    else:
+        st.info("No standings file yet: run `python -m src.current_season`.")

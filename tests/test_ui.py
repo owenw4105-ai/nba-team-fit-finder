@@ -54,3 +54,83 @@ def test_needs_block_dedupes_checklist_and_caps_rows():
         "from_players": ["Chet", "", "Chet"], "reason": ["", "top 9 has 0 of 1", ""]})
     h = ui.needs_block(n, top=6)
     assert h.count("Rim protector") == 1 and "Stretch big" in h and "until back" in h
+
+
+def test_package_pieces_on_cards():
+    r = {"route": "salary matching", "send_out": "Nikola Topic (from Jan 8)",
+         "send_picks": "2032 OKC 2nd", "sweetener": "1 second", "plausibility": "Conventional",
+         "precedents": "6 of last deadline's 23 deals had a similar shape (e.g., Mason Plumlee "
+                       "to OKC for Ousmane Dieng + 1 second; James Harden to CLE for X)",
+         "picks_note": ""}
+    assert ui.how_line(r) == "Send N. Topic + 2032 OKC 2nd, from Jan 8"
+    assert ui.price_label(r) == "+ a 2nd"
+    row = ui.deal_row(r)
+    assert "Conventional" in row and "6 of 23 deals last deadline" in row
+    assert "Mason Plumlee to OKC for Ousmane Dieng + 1 second" in row and "Harden" not in row
+    tpe = {"route": "picks only (trade exception)", "send_picks": "2033 UTA 2nd"}
+    assert ui.how_line(tpe) == "Absorb into a trade exception, send 2033 UTA 2nd"
+    assert ui.price_label({"price_tier": "2 one or two second-round picks"}) == "1–2 seconds"
+    short = ui.deal_row({"plausibility": "Stretch", "picks_note": "no tradable seconds; cash"})
+    assert 'class="stretch"' in short and "No tradable seconds" in short
+
+
+def test_upside_card_and_lighter_target_card():
+    u = pd.Series({"player_name": "Noa Essengue", "nba_player_id": 1, "team_slug": "chicago-bulls",
+                   "team_record": "8-13", "age": 20, "cap_hit": 5.7e6, "draft_number": 12,
+                   "draft_year": 2025, "future_years_with_salary": 2, "upside_score": 0.7,
+                   "why": "age 20; #12 pick (2025); 2 cheap year(s) after this one; PIE -9.5 "
+                          "last season (0% of young players); out of the rotation (13 mpg); "
+                          "team is 8-13",
+                   "route": "salary matching", "send_out": "Nikola Topic", "sweetener": "none",
+                   "plausibility": "Conventional"})
+    c = ui.upside_card(u, 1, {})
+    assert "#12 pick (2025)" in c and "2 cheap yrs left" in c and "Upside 70%" in c
+    assert "Out of the rotation" not in c and "team is" not in c and "No pick" in c
+    assert ui.upside_reasons(u["why"]) == ["PIE -9.5 last season (0% of young players)",
+                                           "out of the rotation (13 mpg)"]
+    t = u.copy()
+    t["fills"], t["quality_pct"], t["skill_text"] = "Spot-up spacer", 0.6, "Spot-up spacer 90%"
+    card = ui.target_card(t, 1, {}, set())
+    assert "Fills" not in card and "deals last deadline" not in card
+    assert 'title="Spot-up shooter 90%"' in card and "Conventional" in card
+
+
+# --- team page (h1) -----------------------------------------------------------------------
+
+def _st():
+    return pd.DataFrame({
+        "team_slug": ["oklahoma-city-thunder", "utah-jazz", "boston-celtics"],
+        "team_id": [1610612760, 1610612762, 1610612738], "team_city": ["Oklahoma City", "Utah",
+                                                                      "Boston"],
+        "team_name": ["Thunder", "Jazz", "Celtics"], "conference": ["West", "West", "East"],
+        "conference_rank": [1, 2, 1], "record": ["20-4", "5-18", "15-8"],
+        "posture": ["buyer", "seller", "buyer"], "abbr": ["OKC", "UTA", "BOS"],
+        "games_back": [0.0, 14.5, 0.0], "l10": [pd.NA] * 3, "streak": [pd.NA] * 3,
+        "diff": [9.1, -8.0, 3.0]})
+
+
+def test_team_picker_links_and_marks_current():
+    h = ui.team_picker(_st(), "utah-jazz")
+    assert h.count("<a ") == 3 and 'href="?team=utah-jazz" target="_self" class="on"' in h
+    assert h.index(">East<") < h.index(">West<") and "<span>UTA</span>" in h
+    assert ui.team_picker(pd.DataFrame(), "utah-jazz") == ""
+
+
+def test_standings_tables_hide_missing_columns():
+    h = ui.standings_tables(_st(), "oklahoma-city-thunder")
+    assert ">L10<" not in h and ">Strk<" not in h and ">GB<" in h and ">Margin<" in h
+    assert '<tr class="on">' in h and "+9.1" in h and "Seller" in h
+    assert h.index("Oklahoma City") < h.index("Utah")      # conference rank order
+
+
+def test_pick_grid():
+    cells = {(2027, 1): [{"kind": "own", "label": "Own", "p": 1.0, "slot": 11.2, "value": 40.0,
+                          "note": "", "conditional": False, "locked": True}],
+             (2027, 2): [{"kind": "owed", "label": "Owed to MIA", "p": 0.0}],
+             (2028, 1): [{"kind": "acquired", "label": "DEN", "p": 0.6, "slot": 18.0,
+                          "value": 10.0, "note": "If 6-30", "conditional": True,
+                          "locked": False}]}
+    h = ui.pick_grid(cells, "oklahoma-city-thunder", {"denver-nuggets": 1610612743}, 2027, 2028)
+    assert "~#11" in h and "LOCKED" in h and "chip owed" in h and "Owed to MIA" in h
+    assert "chip acq cond" in h and "60% likely" in h and "1610612743" in h
+    assert h.count(">none<") == 1                       # 2028 2nd: nothing

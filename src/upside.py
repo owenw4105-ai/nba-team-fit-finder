@@ -143,6 +143,9 @@ def rank(availability: pd.DataFrame, draft: pd.DataFrame, league_last: pd.DataFr
             "mpg_now", "mpg_last", "pie_last", "youth", "pedigree", "control", "talent",
             "upside_score", "price_tier", "route", "send_out", "tax_change",
             "why"]
+    # step g2: headshot id and the package pieces for cards, when the earlier steps made them
+    cols += [c for c in ("nba_player_id", "uses_keep", "sweetener", "send_picks", "picks_note",
+                         "deal_shape", "precedents", "plausibility", "injury") if c in a]
     out = a.sort_values("upside_score", ascending=False)[cols].reset_index(drop=True)
     out.attrs["left_out"] = a.attrs.get("left_out", {})
     return out

@@ -106,6 +106,8 @@ class Budget:
     tiers: dict = field(default_factory=dict)
     no_aggregate: dict = field(default_factory=dict)
     minutes: dict = field(default_factory=dict)   # mpg this season: cost of losing him
+    # step g1: seasons left after this one, so a shorter deal goes out first as salary filler
+    years: dict = field(default_factory=dict)
 
 
 def _restriction_date(text) -> date | None:
@@ -176,6 +178,13 @@ def load_budget(team_slug: str, salaries: pd.DataFrame, team_cap: pd.DataFrame,
             minutes[name] = float(mpg.get(pid, 0.0)) if pd.notna(pid) else 0.0
     return Budget(team_slug, cap, tuple(tpes), tuple(out), line, two_way_open, tiers, no_agg,
                   {k: (0.0 if pd.isna(v) else v) for k, v in minutes.items()})
+
+
+def contract_years(salaries: pd.DataFrame, season: str, team_slug: str) -> dict[str, int]:
+    """{player: seasons with salary after this one} for one team."""
+    act = salaries[(salaries["section"] == "active") & (salaries["team_slug"] == team_slug)
+                   & (salaries["season"] > season) & salaries["cap_hit"].notna()]
+    return act.groupby("player_name").size().astype(int).to_dict()
 
 
 def player_table(salaries: pd.DataFrame, current: pd.DataFrame, last: pd.DataFrame,
@@ -324,7 +333,8 @@ def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
     Packages (step c8) come from the team's own non-untouchable players. Preference:
     fewest prefer-to-keep players, then the fewest of *their* minutes (an injured prospect
     before a rotation vet: sending Caruso to fill Caruso's role makes no sense), then fewest
-    players, then smallest tax bill. A package that only becomes legal later (trade
+    players, then (step g1) the fewest minutes sent in 5-mpg steps and the fewest contract
+    years sent, then smallest tax bill. A package that only becomes legal later (trade
     restriction, or the 2-month no-aggregation rule for a recently acquired player) counts
     if it's possible before the trade deadline; if the best package has to wait, the best
     one possible *now* is shown next to it.
@@ -364,7 +374,11 @@ def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
                               "exception or a legal package before the deadline"}
 
     def key(o):
-        return (len(o[0]), round(sum(b.minutes.get(n, 0.0) for n in o[0]), 1), o[1], o[2])
+        # step g1: among packages equal on protected players and size, send the smaller
+        # role (fewer minutes, in 5-mpg steps) and the shorter contracts first
+        return (len(o[0]), round(sum(b.minutes.get(n, 0.0) for n in o[0]), 1), o[1],
+                round(sum(b.minutes.get(n, 0.0) for n in o[4]) / 5),
+                sum(b.years.get(n, 0) for n in o[4]), o[2])
     options.sort(key=key)
     best = options[0]
     now = [o for o in options if o[7] <= as_of]

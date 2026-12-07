@@ -51,6 +51,7 @@ KEEP_RULES = {
     "recent_drafts": 4,         # top-10 pick in the last N drafts: prefer to keep
     "high_pick": 10,
     "rookie_mpg": 15.0,         # this year's first-rounder playing this much: prefer to keep
+    "starter_minutes_rank": 5,  # top-N minutes on a team that isn't selling: prefer to keep
 }
 MANUAL_PREFIX = {"oklahoma-city-thunder": "okc"}   # teams with a hand-set keep-tiers file
 
@@ -66,6 +67,10 @@ def auto_tier(r: pd.Series, cy: CapYear, draft_year_now: int,
         return KEEP_UNTOUCHABLE, f"core contract (${r['cap_hit'] / 1e6:.1f}M)"
     if pd.notna(r.get("minutes_rank")) and r["minutes_rank"] <= rules["core_minutes_rank"]:
         return KEEP_UNTOUCHABLE, f"top-{int(r['minutes_rank'])} in minutes this season"
+    if (pd.notna(r.get("minutes_rank")) and r["minutes_rank"] <= rules["starter_minutes_rank"]
+            and r.get("posture") in ("buyer", "middle")):
+        return KEEP_PREFER, (f"top-{int(r['minutes_rank'])} in minutes on a team that "
+                             "isn't selling")
     dy, dn = r.get("draft_year"), r.get("draft_number")
     if pd.notna(dy) and pd.notna(dn) and dy > draft_year_now - rules["recent_drafts"] \
             and dn <= rules["high_pick"]:
@@ -96,8 +101,12 @@ def roster_table(salaries: pd.DataFrame, current: pd.DataFrame,
 
 
 def keep_tiers(roster: pd.DataFrame, cy: CapYear, season: str,
-               manual_dir: Path = MANUAL_DIR) -> pd.DataFrame:
+               manual_dir: Path = MANUAL_DIR, postures: dict | None = None) -> pd.DataFrame:
+    """Keep tier per player. ``postures`` (team slug -> buyer/middle/seller) turns on the
+    starter rule: a non-seller's top-5 minutes players are 'prefer to keep'."""
     draft_year_now = int(season[:4])
+    if postures:
+        roster = roster.assign(posture=roster["team_slug"].map(postures))
     out = roster[["team_slug", "player_name", "nba_player_id", "cap_hit", "mpg_now",
                   "minutes_rank", "trade_restriction"]].copy()
     tiers = roster.apply(lambda r: auto_tier(r, cy, draft_year_now), axis=1)
@@ -142,8 +151,10 @@ def team_exceptions(exceptions: pd.DataFrame | None, slug: str,
 
 
 def team_budget(slug: str, team_cap: pd.DataFrame, tiers: pd.DataFrame,
-                exceptions: pd.DataFrame | None, cy: CapYear, as_of: date) -> Budget:
-    """The same Budget OKC uses, for any team."""
+                exceptions: pd.DataFrame | None, cy: CapYear, as_of: date,
+                years: dict | None = None) -> Budget:
+    """The same Budget OKC uses, for any team. ``years`` (player -> seasons left after
+    this one) lets the package builder send shorter contracts first."""
     t = team_cap.set_index("team_slug").loc[slug]
     cap = TeamCap(slug, int(t["cap_allocations"]), int(t["tax_salaries"]),
                   int(t["apron_salaries"]), int(t["standard_players"]))
@@ -159,7 +170,8 @@ def team_budget(slug: str, team_cap: pd.DataFrame, tiers: pd.DataFrame,
                   max(0, 3 - int(t["two_way_players"])),
                   dict(zip(mine["player_name"], mine["tier"])), no_agg,
                   {n: (0.0 if pd.isna(m) else float(m))
-                   for n, m in zip(mine["player_name"], mine["mpg_now"])})
+                   for n, m in zip(mine["player_name"], mine["mpg_now"])},
+                  years or {})
 
 
 def budgets_table(team_cap: pd.DataFrame, standings: pd.DataFrame, tiers: pd.DataFrame,
@@ -214,7 +226,8 @@ def main(argv: list[str] | None = None) -> None:
     as_of = date.fromisoformat(str(current["as_of"].iloc[0]))
     roster = roster_table(salaries, current, opt(f"player_index_{args.season}.csv"),
                           args.season)
-    tiers = keep_tiers(roster, cy, args.season)
+    postures = dict(zip(standings["team_slug"], standings["win_pct"].map(team_posture)))
+    tiers = keep_tiers(roster, cy, args.season, postures=postures)
     budgets = budgets_table(team_cap, standings, tiers, exceptions, cy, as_of)
     tiers.to_csv(PROCESSED_DIR / f"keep_tiers_{args.season}.csv", index=False)
     budgets.to_csv(PROCESSED_DIR / f"budgets_{args.season}.csv", index=False)
