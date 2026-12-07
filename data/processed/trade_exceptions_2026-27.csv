@@ -1,0 +1,63 @@
+team_slug,team,type,created_from,created,expires,original,available,note,source_page
+atlanta-hawks,ATL,Traded Player,Vit Krejci trade with POR,2026-02-01,2027-02-01,2349578,2349578,,2026-12-06.html
+atlanta-hawks,ATL,Traded Player,Ryan Nembhard trade with CHA,2026-09-22,2027-09-22,2150917,2150917,,2026-12-06.html
+atlanta-hawks,ATL,Traded Player,Luke Kennard trade with LAL,2026-02-05,2027-02-05,11000000,1971962,,2026-12-06.html
+atlanta-hawks,ATL,Traded Player,Trae Young trade with WAS,2026-01-08,2027-01-08,1357994,1357993,,2026-12-06.html
+boston-celtics,BOS,Traded Player,Anfernee Simons trade with CHI,2026-02-05,2027-02-05,27678571,27678571,,2026-12-06.html
+boston-celtics,BOS,Traded Player,Jaylen Brown trade with PHI,2026-07-06,2027-07-06,2952348,2952348,,2026-12-06.html
+boston-celtics,BOS,Traded Player,Xavier Tillman Sr trade with CHA,2026-02-05,2027-02-05,2546675,2546675,,2026-12-06.html
+boston-celtics,BOS,Traded Player,Josh Minott trade with BKN,2026-02-05,2027-02-05,2378870,2378870,,2026-12-06.html
+boston-celtics,BOS,Traded Player,Chris Boucher trade with UTA,2026-02-05,2027-02-05,2296274,2296274,,2026-12-06.html
+charlotte-hornets,CHA,Traded Player,LaMelo Ball trade with MIN,2026-07-10,2027-07-10,40770520,40770520,,2026-12-06.html
+charlotte-hornets,CHA,Traded Player,Collin Sexton trade with CHI,2026-02-04,2027-02-04,8200962,8200962,,2026-12-06.html
+charlotte-hornets,CHA,Traded Player,Dorian Finney-Smith trade with ATL,2026-09-22,2027-09-22,4538438,4538438,,2026-12-06.html
+charlotte-hornets,CHA,Traded Player,Mason Plumlee trade with OKC,2026-02-04,2027-02-04,2296274,2296274,,2026-12-06.html
+charlotte-hornets,CHA,Traded Player,Tyus Jones trade with DAL,2026-02-05,2027-02-05,7000000,110680,,2026-12-06.html
+cleveland-cavaliers,CLE,Traded Player,Max Strus trade with LAC,2026-08-20,2027-08-20,16660836,16660836,,2026-12-06.html
+cleveland-cavaliers,CLE,Traded Player,Lonzo Ball trade with UTA,2026-02-05,2027-02-05,10000000,10000000,,2026-12-06.html
+cleveland-cavaliers,CLE,Traded Player,De'Andrew Hunter trade with SAC,2026-02-01,2027-02-01,6897984,1439674,,2026-12-06.html
+cleveland-cavaliers,CLE,Traded Player,Darius Garland trade with LAC,2026-02-04,2027-02-04,263397,263397,,2026-12-06.html
+dallas-mavericks,DAL,Traded Player,Anthony Davis trade with WAS,2026-02-05,2027-02-05,20830154,7004114,,2026-12-06.html
+dallas-mavericks,DAL,Traded Player,Jaden Hardy trade with WAS,2026-02-05,2027-02-05,6000000,2909520,,2026-12-06.html
+dallas-mavericks,DAL,Traded Player,Ryan Nembard trade with ATL,2026-07-19,2027-07-19,2150917,2150917,,2026-12-06.html
+dallas-mavericks,DAL,Traded Player,Dante Exum trade with WAS,2026-02-05,2027-02-05,2296274,0,,2026-12-06.html
+denver-nuggets,DEN,Traded Player,Payton Watson trade with CLE,2026-08-20,2027-08-20,10232558,10232558,unusable if over 2nd apron,2026-12-06.html
+denver-nuggets,DEN,Traded Player,Hunter Tyson trade with BKN,2026-02-05,2027-02-05,2221677,2221677,,2026-12-06.html
+detroit-pistons,DET,Traded Player,Isaiah Stewart trade with MEM,2026-07-08,2027-07-08,15000000,15000000,,2026-12-06.html
+detroit-pistons,DET,Traded Player,Marcus Sasser trade with DAL,2026-07-08,2027-07-08,5198983,5198983,,2026-12-06.html
+golden-state-warriors,GSW,Traded Player,Trayce Jackson-Davis trade with TOR,2026-02-05,2027-02-05,2221677,2221677,,2026-12-06.html
+houston-rockets,HOU,Traded Player,Dorian Finney-Smith trade with ATL,2026-07-06,2027-07-06,13335000,13335000,,2026-12-06.html
+indiana-pacers,IND,Traded Player,Kam Jones trade with CHI,2026-06-24,2027-06-24,1075459,1075459,,2026-12-06.html
+la-clippers,LAC,Traded Player,Kawhi Leonard trade with TOR,2026-09-14,2027-09-14,3168489,3168489,,2026-12-06.html
+la-clippers,LAC,Traded Player,Kobe Brown trade with IND,2026-02-05,2027-02-05,2654880,2654880,,2026-12-06.html
+la-clippers,LAC,Traded Player,Chris Paul trade with TOR,2026-02-05,2027-02-05,2296274,2296274,,2026-12-06.html
+la-clippers,LAC,Traded Player,Ivica Zubac trade with IND,2026-02-05,2027-02-05,1314427,1314427,,2026-12-06.html
+la-clippers,LAC,Traded Player,John Collins trade with DET,2026-07-08,2027-07-08,17000000,339164,,2026-12-06.html
+memphis-grizzlies,MEM,Traded Player,Jaren Jackson Jr trade with UTA,2026-02-03,2027-02-03,28872920,28872920,,2026-12-06.html
+memphis-grizzlies,MEM,Traded Player,Ja Morant trade with POR,2026-06-29,2027-06-29,4314089,2163172,,2026-12-06.html
+milwaukee-bucks,MIL,Traded Player,Giannis Antetokounmpo trade with MIA,2026-07-06,2027-07-06,25456566,25456566,,2026-12-06.html
+milwaukee-bucks,MIL,Traded Player,Bobby Portis trade with MIA,2026-07-06,2027-07-06,85763,85763,,2026-12-06.html
+minnesota-timberwolves,MIN,Traded Player,Mike Conley trade with CHI,2026-02-03,2027-02-03,10774038,10774038,,2026-12-06.html
+minnesota-timberwolves,MIN,Traded Player,Rob Dillingham trade with CHI,2026-02-05,2027-02-05,6576120,6576120,,2026-12-06.html
+new-orleans-pelicans,NOP,Traded Player,Jordan Hawkins trade with MEM,2026-09-08,2027-09-08,7021895,7021895,,2026-12-06.html
+new-orleans-pelicans,NOP,Traded Player,Jose Alvarado trade with NYK,2026-02-05,2027-02-05,4500000,4500000,,2026-12-06.html
+new-york-knicks,NYK,Traded Player,Dalen Terry trade with NOP,2026-02-05,2027-02-05,899118,899118,,2026-12-06.html
+new-york-knicks,NYK,Traded Player,Guerschon Yabusele trade with CHI,2026-02-05,2027-02-05,100882,100882,,2026-12-06.html
+oklahoma-city-thunder,OKC,Traded Player,Lu Dort trade with ATL,2026-07-19,2027-07-19,17722222,17722222,,2026-12-06.html
+oklahoma-city-thunder,OKC,Traded Player,Isaiah Joe trade with DET,2026-07-06,2027-07-06,11323006,11323006,,2026-12-06.html
+oklahoma-city-thunder,OKC,Traded Player,Aaron Wiggins trade with ATL,2026-07-06,2027-07-06,9028038,5764638,,2026-12-06.html
+oklahoma-city-thunder,OKC,Traded Player,Ousmane Dieng trade with CHA,2026-02-04,2027-02-04,2449522,2449522,,2026-12-06.html
+orlando-magic,ORL,Traded Player,Tyus Jones trade with DAL,2026-02-04,2027-02-04,7000000,7000000,,2026-12-06.html
+philadelphia-76ers,PHI,Traded Player,Jared McCain trade with OKC,2026-02-04,2027-02-04,4221360,4221360,,2026-12-06.html
+philadelphia-76ers,PHI,Traded Player,Eric Gordon trade with MEM,2026-02-05,2027-02-05,2296274,2296274,,2026-12-06.html
+philadelphia-76ers,PHI,Disabled Player,Ariel Hukporti,2026-03-10,2027-03-10,1700000,1700000,,2026-12-06.html
+phoenix-suns,PHX,Traded Player,Nick Richards trade with CHI,2026-02-05,2027-02-05,5000000,5000000,,2026-12-06.html
+phoenix-suns,PHX,Traded Player,Jalen Green trade with NOP,2026-12-03,2027-12-03,3466095,3466095,,2026-12-06.html
+phoenix-suns,PHX,Traded Player,Nigel Hayes-Davis trade with MIL,2026-02-05,2027-02-05,2048494,2048494,,2026-12-06.html
+sacramento-kings,SAC,Traded Player,Dario Saric trade with CHI,2026-02-01,2027-02-01,5426400,5426400,,2026-12-06.html
+sacramento-kings,SAC,Traded Player,Devin Carter trade with ATL,2026-06-30,2027-06-30,4923720,4923720,,2026-12-06.html
+toronto-raptors,TOR,Traded Player,Ochai Agbaji trade with BKN,2026-02-05,2027-02-05,6383525,6383525,,2026-12-06.html
+utah-jazz,UTA,Traded Player,Walker Kessler trade with LAL,2026-07-08,2027-07-08,15054411,15054411,,2026-12-06.html
+utah-jazz,UTA,Traded Player,Jock Landale trade with MEM,2026-02-05,2027-02-05,2296274,2296274,,2026-12-06.html
+washington-wizards,WAS,Traded Player,Jaden Hardy trade with LAL,2026-07-07,2027-07-07,6000000,6000000,,2026-12-06.html
+washington-wizards,WAS,Traded Player,D'Angelo Russell trade with MEM,2026-07-08,2027-07-08,5969250,5969250,,2026-12-06.html
