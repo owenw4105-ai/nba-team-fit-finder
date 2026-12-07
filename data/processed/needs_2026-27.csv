@@ -1,0 +1,136 @@
+horizon,need,side,kind,minutes,from_players,short_term_only,reason,priority,team_slug,injury_source
+now,engine,,checklist,,,False,top 9 has 0 of 1 a primary creator or high-usage hub,15.0,atlanta-hawks,ESPN
+now,creators,,checklist,,"Jalen Johnson, C.J. McCollum",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Jalen Johnson, C.J. McCollum)",15.0,atlanta-hawks,ESPN
+now,bigs,,checklist,,Onyeka Okongwu,False,top 9 has 1 of 2 bigs (Onyeka Okongwu),15.0,atlanta-hawks,ESPN
+now,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,atlanta-hawks,ESPN
+now,Mobile big (contests out to the arc),defense,vacated minutes,11.4,Asa Newell,False,11 mpg out (Asa Newell),11.4,atlanta-hawks,ESPN
+now,Stretch big,offense,vacated minutes,11.4,Asa Newell,False,11 mpg out (Asa Newell),11.4,atlanta-hawks,ESPN
+full_health,engine,,checklist,,,False,top 9 has 0 of 1 a primary creator or high-usage hub,15.0,atlanta-hawks,ESPN
+full_health,creators,,checklist,,"Jalen Johnson, C.J. McCollum",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Jalen Johnson, C.J. McCollum)",15.0,atlanta-hawks,ESPN
+full_health,bigs,,checklist,,Onyeka Okongwu,False,top 9 has 1 of 2 bigs (Onyeka Okongwu),15.0,atlanta-hawks,ESPN
+full_health,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,atlanta-hawks,ESPN
+now,Secondary creator,offense,vacated minutes,22.3,Nolan Traore,True,22 mpg out (Nolan Traore),22.3,brooklyn-nets,ESPN
+now,Slasher / cutter,offense,vacated minutes,22.3,Nolan Traore,True,22 mpg out (Nolan Traore),22.3,brooklyn-nets,ESPN
+now,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,brooklyn-nets,ESPN
+now,perimeter_defenders,,checklist,,Ben Saraf,False,top 9 has 1 of 2 perimeter defenders (disruptors or contesters) (Ben Saraf),15.0,brooklyn-nets,ESPN
+full_health,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,brooklyn-nets,ESPN
+full_health,perimeter_defenders,,checklist,,,False,top 9 has 0 of 2 perimeter defenders (disruptors or contesters),15.0,brooklyn-nets,ESPN
+now,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,charlotte-hornets,ESPN
+now,perimeter_defenders,,checklist,,Sion James,False,top 9 has 1 of 2 perimeter defenders (disruptors or contesters) (Sion James),15.0,charlotte-hornets,ESPN
+full_health,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,charlotte-hornets,ESPN
+full_health,perimeter_defenders,,checklist,,Sion James,False,top 9 has 1 of 2 perimeter defenders (disruptors or contesters) (Sion James),15.0,charlotte-hornets,ESPN
+now,engine,,checklist,,,False,top 9 has 0 of 1 a primary creator or high-usage hub,15.0,chicago-bulls,ESPN
+now,creators,,checklist,,"Matas Buzelis, Josh Giddey",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Matas Buzelis, Josh Giddey)",15.0,chicago-bulls,ESPN
+full_health,engine,,checklist,,,False,top 9 has 0 of 1 a primary creator or high-usage hub,15.0,chicago-bulls,ESPN
+full_health,creators,,checklist,,"Matas Buzelis, Josh Giddey",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Matas Buzelis, Josh Giddey)",15.0,chicago-bulls,ESPN
+now,engine,,checklist,,,False,top 9 has 0 of 1 a primary creator or high-usage hub,15.0,dallas-mavericks,ESPN
+now,creators,,checklist,,Cooper Flagg,False,top 9 has 1 of 3 players who can run pick-and-roll or create (primary or secondary role) (Cooper Flagg),15.0,dallas-mavericks,ESPN
+full_health,engine,,checklist,,,False,top 9 has 0 of 1 a primary creator or high-usage hub,15.0,dallas-mavericks,ESPN
+full_health,creators,,checklist,,Cooper Flagg,False,top 9 has 1 of 3 players who can run pick-and-roll or create (primary or secondary role) (Cooper Flagg),15.0,dallas-mavericks,ESPN
+now,bigs,,checklist,,Nikola Jokic,False,top 9 has 1 of 2 bigs (Nikola Jokic),15.0,denver-nuggets,ESPN
+now,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,denver-nuggets,ESPN
+full_health,bigs,,checklist,,Nikola Jokic,False,top 9 has 1 of 2 bigs (Nikola Jokic),15.0,denver-nuggets,ESPN
+full_health,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,denver-nuggets,ESPN
+now,Movement shooter,offense,vacated minutes,23.5,Taurean Prince,True,24 mpg out (Taurean Prince),23.5,detroit-pistons,ESPN
+now,Spot-up spacer,offense,vacated minutes,23.5,Taurean Prince,True,24 mpg out (Taurean Prince),23.5,detroit-pistons,ESPN
+now,creators,,checklist,,"Cade Cunningham, Daniss Jenkins",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Cade Cunningham, Daniss Jenkins)",15.0,detroit-pistons,ESPN
+now,perimeter_defenders,,checklist,,Ausar Thompson,False,top 9 has 1 of 2 perimeter defenders (disruptors or contesters) (Ausar Thompson),15.0,detroit-pistons,ESPN
+full_health,creators,,checklist,,"Cade Cunningham, Daniss Jenkins",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Cade Cunningham, Daniss Jenkins)",15.0,detroit-pistons,ESPN
+full_health,perimeter_defenders,,checklist,,Ausar Thompson,False,top 9 has 1 of 2 perimeter defenders (disruptors or contesters) (Ausar Thompson),15.0,detroit-pistons,ESPN
+now,Point-of-attack defender (guards top options),defense,vacated minutes,56.8,"Jimmy Butler, Moses Moody",True,"57 mpg out (Jimmy Butler, Moses Moody)",56.8,golden-state-warriors,ESPN
+now,Movement shooter,offense,vacated minutes,49.7,"Kristaps Porzingis, Moses Moody",True,"50 mpg out (Kristaps Porzingis, Moses Moody)",49.7,golden-state-warriors,ESPN
+now,Secondary creator,offense,vacated minutes,31.1,Jimmy Butler,True,31 mpg out (Jimmy Butler),31.1,golden-state-warriors,ESPN
+now,Slasher / cutter,offense,vacated minutes,31.1,Jimmy Butler,True,31 mpg out (Jimmy Butler),31.1,golden-state-warriors,ESPN
+now,Spot-up spacer,offense,vacated minutes,25.7,Moses Moody,True,26 mpg out (Moses Moody),25.7,golden-state-warriors,ESPN
+now,Mobile big (contests out to the arc),defense,vacated minutes,24.0,Kristaps Porzingis,True,24 mpg out (Kristaps Porzingis),24.0,golden-state-warriors,ESPN
+now,Post hub,offense,vacated minutes,24.0,Kristaps Porzingis,True,24 mpg out (Kristaps Porzingis),24.0,golden-state-warriors,ESPN
+now,bigs,,checklist,,Charles Bassey,False,top 9 has 1 of 2 bigs (Charles Bassey),15.0,golden-state-warriors,ESPN
+now,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,golden-state-warriors,ESPN
+full_health,bigs,,checklist,,Kristaps Porzingis,False,top 9 has 1 of 2 bigs (Kristaps Porzingis),15.0,golden-state-warriors,ESPN
+now,engine,,checklist,,,False,top 9 has 0 of 1 a primary creator or high-usage hub,15.0,houston-rockets,ESPN
+now,creators,,checklist,,"Kevin Durant, Reed Sheppard",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Kevin Durant, Reed Sheppard)",15.0,houston-rockets,ESPN
+now,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,houston-rockets,ESPN
+full_health,engine,,checklist,,,False,top 9 has 0 of 1 a primary creator or high-usage hub,15.0,houston-rockets,ESPN
+full_health,creators,,checklist,,"Kevin Durant, Reed Sheppard",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Kevin Durant, Reed Sheppard)",15.0,houston-rockets,ESPN
+full_health,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,houston-rockets,ESPN
+now,Spot-up spacer,offense,vacated minutes,21.4,Ben Sheppard,True,21 mpg out (Ben Sheppard),21.4,indiana-pacers,ESPN
+now,Connector,offense,vacated minutes,21.0,Quenton Jackson,False,21 mpg out (Quenton Jackson),21.0,indiana-pacers,ESPN
+now,Slasher / cutter,offense,vacated minutes,21.0,Quenton Jackson,False,21 mpg out (Quenton Jackson),21.0,indiana-pacers,ESPN
+now,creators,,checklist,,"Andrew Nembhard, Pascal Siakam",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Andrew Nembhard, Pascal Siakam)",15.0,indiana-pacers,ESPN
+now,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,indiana-pacers,ESPN
+full_health,creators,,checklist,,"Andrew Nembhard, Pascal Siakam",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Andrew Nembhard, Pascal Siakam)",15.0,indiana-pacers,ESPN
+full_health,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,indiana-pacers,ESPN
+now,Connector,offense,vacated minutes,22.1,Jordan Miller,False,22 mpg out (Jordan Miller),22.1,la-clippers,ESPN
+now,Slasher / cutter,offense,vacated minutes,22.1,Jordan Miller,False,22 mpg out (Jordan Miller),22.1,la-clippers,ESPN
+now,creators,,checklist,,"Brandon Ingram, Darius Garland",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Brandon Ingram, Darius Garland)",15.0,la-clippers,ESPN
+now,bigs,,checklist,,Brook Lopez,False,top 9 has 1 of 2 bigs (Brook Lopez),15.0,la-clippers,ESPN
+full_health,creators,,checklist,,"Brandon Ingram, Darius Garland",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Brandon Ingram, Darius Garland)",15.0,la-clippers,ESPN
+full_health,bigs,,checklist,,Brook Lopez,False,top 9 has 1 of 2 bigs (Brook Lopez),15.0,la-clippers,ESPN
+now,Mobile big (contests out to the arc),defense,vacated minutes,15.0,G.G. Jackson,True,15 mpg out (G.G. Jackson),15.0,memphis-grizzlies,ESPN
+now,Stretch big,offense,vacated minutes,15.0,G.G. Jackson,True,15 mpg out (G.G. Jackson),15.0,memphis-grizzlies,ESPN
+now,creators,,checklist,,Giannis Antetokounmpo,False,top 9 has 1 of 3 players who can run pick-and-roll or create (primary or secondary role) (Giannis Antetokounmpo),15.0,miami-heat,ESPN
+now,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,miami-heat,ESPN
+full_health,creators,,checklist,,Giannis Antetokounmpo,False,top 9 has 1 of 3 players who can run pick-and-roll or create (primary or secondary role) (Giannis Antetokounmpo),15.0,miami-heat,ESPN
+full_health,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,miami-heat,ESPN
+now,Rim protector (blocks + 2PT contests),defense,vacated minutes,26.2,Myles Turner,True,26 mpg out (Myles Turner),26.2,milwaukee-bucks,ESPN
+now,Stretch big,offense,vacated minutes,26.2,Myles Turner,True,26 mpg out (Myles Turner),26.2,milwaukee-bucks,ESPN
+now,engine,,checklist,,,False,top 9 has 0 of 1 a primary creator or high-usage hub,15.0,milwaukee-bucks,ESPN
+now,creators,,checklist,,"Tyler Herro, Ryan Rollins",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Tyler Herro, Ryan Rollins)",15.0,milwaukee-bucks,ESPN
+now,bigs,,checklist,,Kel'el Ware,False,top 9 has 1 of 2 bigs (Kel'el Ware),15.0,milwaukee-bucks,ESPN
+full_health,engine,,checklist,,,False,top 9 has 0 of 1 a primary creator or high-usage hub,15.0,milwaukee-bucks,ESPN
+full_health,creators,,checklist,,"Tyler Herro, Ryan Rollins",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Tyler Herro, Ryan Rollins)",15.0,milwaukee-bucks,ESPN
+now,Primary creator,offense,vacated minutes,34.0,Anthony Edwards,True,34 mpg out (Anthony Edwards),34.0,minnesota-timberwolves,ESPN
+now,Movement shooter,offense,vacated minutes,30.4,Donte DiVincenzo,True,30 mpg out (Donte DiVincenzo),30.4,minnesota-timberwolves,ESPN
+now,Spot-up spacer,offense,vacated minutes,30.4,Donte DiVincenzo,True,30 mpg out (Donte DiVincenzo),30.4,minnesota-timberwolves,ESPN
+now,creators,,checklist,,"LaMelo Ball, Nah'Shon Hyland",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (LaMelo Ball, Nah'Shon Hyland)",15.0,minnesota-timberwolves,ESPN
+now,shooters,,checklist,,"Jaden McDaniels, Trey Lyles",False,"top 9 has 2 of 3 spot-up, movement or stretch-big shooters (Jaden McDaniels, Trey Lyles)",15.0,minnesota-timberwolves,ESPN
+now,perimeter_defenders,,checklist,,LaMelo Ball,False,top 9 has 1 of 2 perimeter defenders (disruptors or contesters) (LaMelo Ball),15.0,minnesota-timberwolves,ESPN
+full_health,creators,,checklist,,"Anthony Edwards, LaMelo Ball",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Anthony Edwards, LaMelo Ball)",15.0,minnesota-timberwolves,ESPN
+now,creators,,checklist,,Jalen Brunson,False,top 9 has 1 of 3 players who can run pick-and-roll or create (primary or secondary role) (Jalen Brunson),15.0,new-york-knicks,ESPN
+now,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,new-york-knicks,ESPN
+full_health,creators,,checklist,,Jalen Brunson,False,top 9 has 1 of 3 players who can run pick-and-roll or create (primary or secondary role) (Jalen Brunson),15.0,new-york-knicks,ESPN
+full_health,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,new-york-knicks,ESPN
+now,Point-of-attack defender (guards top options),defense,vacated minutes,54.9,"Cason Wallace, Jalen Williams",False,"55 mpg out (Cason Wallace, Jalen Williams)",54.9,oklahoma-city-thunder,ESPN
+now,Rim protector (blocks + 2PT contests),defense,vacated minutes,28.9,Chet Holmgren,True,29 mpg out (Chet Holmgren),28.9,oklahoma-city-thunder,ESPN
+now,Stretch big,offense,vacated minutes,28.9,Chet Holmgren,True,29 mpg out (Chet Holmgren),28.9,oklahoma-city-thunder,ESPN
+now,Primary creator,offense,vacated minutes,28.4,Jalen Williams,False,28 mpg out (Jalen Williams),28.4,oklahoma-city-thunder,ESPN
+now,Spot-up spacer,offense,vacated minutes,26.6,Cason Wallace,False,27 mpg out (Cason Wallace),26.6,oklahoma-city-thunder,ESPN
+now,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,oklahoma-city-thunder,ESPN
+now,engine,,checklist,,,False,top 9 has 0 of 1 a primary creator or high-usage hub,15.0,orlando-magic,ESPN
+now,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,orlando-magic,ESPN
+full_health,engine,,checklist,,,False,top 9 has 0 of 1 a primary creator or high-usage hub,15.0,orlando-magic,ESPN
+full_health,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,orlando-magic,ESPN
+now,shooters,,checklist,,"Dean Wade, Kentavious Caldwell-Pope",False,"top 9 has 2 of 3 spot-up, movement or stretch-big shooters (Dean Wade, Kentavious Caldwell-Pope)",15.0,philadelphia-76ers,ESPN
+now,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,philadelphia-76ers,ESPN
+now,Mobile big (contests out to the arc),defense,vacated minutes,9.2,Ariel Hukporti,False,9 mpg out (Ariel Hukporti),9.2,philadelphia-76ers,ESPN
+full_health,shooters,,checklist,,"Dean Wade, Kentavious Caldwell-Pope",False,"top 9 has 2 of 3 spot-up, movement or stretch-big shooters (Dean Wade, Kentavious Caldwell-Pope)",15.0,philadelphia-76ers,ESPN
+full_health,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,philadelphia-76ers,ESPN
+now,Mobile big (contests out to the arc),defense,vacated minutes,23.6,Mark Williams,True,24 mpg out (Mark Williams),23.6,phoenix-suns,ESPN
+now,Roll / lob big,offense,vacated minutes,23.6,Mark Williams,True,24 mpg out (Mark Williams),23.6,phoenix-suns,ESPN
+now,Primary creator,offense,vacated minutes,29.4,Shaedon Sharpe,False,29 mpg out (Shaedon Sharpe),29.4,portland-trail-blazers,ESPN
+now,Movement shooter,offense,vacated minutes,21.4,Vit Krejci,True,21 mpg out (Vit Krejci),21.4,portland-trail-blazers,ESPN
+now,Spot-up spacer,offense,vacated minutes,21.4,Vit Krejci,True,21 mpg out (Vit Krejci),21.4,portland-trail-blazers,ESPN
+now,shooters,,checklist,,"Toumani Camara, Sidy Cissoko",False,"top 9 has 2 of 3 spot-up, movement or stretch-big shooters (Toumani Camara, Sidy Cissoko)",15.0,portland-trail-blazers,ESPN
+now,perimeter_defenders,,checklist,,Toumani Camara,False,top 9 has 1 of 2 perimeter defenders (disruptors or contesters) (Toumani Camara),15.0,portland-trail-blazers,ESPN
+full_health,shooters,,checklist,,"Toumani Camara, Sidy Cissoko",False,"top 9 has 2 of 3 spot-up, movement or stretch-big shooters (Toumani Camara, Sidy Cissoko)",15.0,portland-trail-blazers,ESPN
+full_health,bigs,,checklist,,Donovan Clingan,False,top 9 has 1 of 2 bigs (Donovan Clingan),15.0,portland-trail-blazers,ESPN
+full_health,perimeter_defenders,,checklist,,Toumani Camara,False,top 9 has 1 of 2 perimeter defenders (disruptors or contesters) (Toumani Camara),15.0,portland-trail-blazers,ESPN
+now,engine,,checklist,,,False,top 9 has 0 of 1 a primary creator or high-usage hub,15.0,sacramento-kings,ESPN
+now,creators,,checklist,,Zach LaVine,False,top 9 has 1 of 3 players who can run pick-and-roll or create (primary or secondary role) (Zach LaVine),15.0,sacramento-kings,ESPN
+now,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,sacramento-kings,ESPN
+full_health,engine,,checklist,,,False,top 9 has 0 of 1 a primary creator or high-usage hub,15.0,sacramento-kings,ESPN
+full_health,creators,,checklist,,Zach LaVine,False,top 9 has 1 of 3 players who can run pick-and-roll or create (primary or secondary role) (Zach LaVine),15.0,sacramento-kings,ESPN
+full_health,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,sacramento-kings,ESPN
+now,creators,,checklist,,"Immanuel Quickley, Kawhi Leonard",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Immanuel Quickley, Kawhi Leonard)",15.0,toronto-raptors,ESPN
+now,shooters,,checklist,,"Ja'Kobe Walter, Jamison Battle",False,"top 9 has 2 of 3 spot-up, movement or stretch-big shooters (Ja'Kobe Walter, Jamison Battle)",15.0,toronto-raptors,ESPN
+now,bigs,,checklist,,Jakob Poeltl,False,top 9 has 1 of 2 bigs (Jakob Poeltl),15.0,toronto-raptors,ESPN
+now,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,toronto-raptors,ESPN
+full_health,creators,,checklist,,"Immanuel Quickley, Kawhi Leonard",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Immanuel Quickley, Kawhi Leonard)",15.0,toronto-raptors,ESPN
+full_health,shooters,,checklist,,"Ja'Kobe Walter, Jamison Battle",False,"top 9 has 2 of 3 spot-up, movement or stretch-big shooters (Ja'Kobe Walter, Jamison Battle)",15.0,toronto-raptors,ESPN
+full_health,bigs,,checklist,,Jakob Poeltl,False,top 9 has 1 of 2 bigs (Jakob Poeltl),15.0,toronto-raptors,ESPN
+full_health,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0,toronto-raptors,ESPN
+now,Movement shooter,offense,vacated minutes,30.9,Lauri Markkanen,True,31 mpg out (Lauri Markkanen),30.9,utah-jazz,ESPN
+now,creators,,checklist,,"Keyonte George, Cameron Thomas",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Keyonte George, Cameron Thomas)",15.0,utah-jazz,ESPN
+full_health,creators,,checklist,,"Keyonte George, Cameron Thomas",False,"top 9 has 2 of 3 players who can run pick-and-roll or create (primary or secondary role) (Keyonte George, Cameron Thomas)",15.0,utah-jazz,ESPN
+full_health,perimeter_defenders,,checklist,,Keyonte George,False,top 9 has 1 of 2 perimeter defenders (disruptors or contesters) (Keyonte George),15.0,utah-jazz,ESPN
+now,Spot-up spacer,offense,vacated minutes,20.6,Jamir Watkins,False,21 mpg out (Jamir Watkins),20.6,washington-wizards,ESPN
