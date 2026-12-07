@@ -244,7 +244,7 @@ def rank(availability, roles, needs, team_table, league_last,
     a = score_targets(a)
     a["role"] = a["off_primary"].where(a["off_secondary"].isin(NOT_A_ROLE | {""}),
                                        a["off_primary"] + " / " + a["off_secondary"])
-    cols = ["player_name", "team_slug", "team_record", "age", "position", "role",
+    cols = ["player_name", "nba_player_id", "team_slug", "team_record", "age", "position", "role",
             "def_primary", "cap_hit", "price_tier", "move_likelihood", "route", "send_out",
             "uses_keep", "available_from", "n_packages", "other_packages", "now_option",
             "injury",

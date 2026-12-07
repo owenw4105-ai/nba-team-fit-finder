@@ -10,6 +10,7 @@ stays in src/ for reference.
 import streamlit as st
 
 from src import trade_finder as tf
+from src import ui
 
 st.set_page_config(page_title="Fit Finder", page_icon="🏀", layout="wide")
 OKC = "oklahoma-city-thunder"
@@ -19,13 +20,12 @@ if tf.league_ready():
     labels = dict(zip(choices["team_slug"], choices["label"]))
     team = st.selectbox("Team", list(labels), index=list(labels).index(OKC),
                         format_func=labels.get)
-    st.title(f"🏀 Fit Finder: {tf.team_name(team)} · 2026-27")
     b = tf.load_team(team)
 else:
     team = OKC
-    st.title("🏀 Fit Finder: Oklahoma City Thunder · 2026-27")
     missing = tf.missing_files()
     if missing:
+        st.title("Fit Finder")
         st.warning("Some outputs haven't been built yet: " + ", ".join(missing)
                    + ". Run the steps in the README (availability, roles, needs, targets, "
                    "upside).")
@@ -33,20 +33,24 @@ else:
     st.caption("Only OKC is built. Run `python -m src.league_targets` for all 30 teams.")
     b = tf.load()
 bud = tf.budget(b)
-st.caption(f"Data as of {b.as_of} · salaries: Spotrac (saved pages) · stats: NBA.com · "
-           "rules, not a model: every number below has its reason next to it")
+meta = tf.team_meta(team)
+team_ids = tf.team_ids()
+need_labels = {ui.short(n) for n in b.needs["need"]}
 
-# ---------------------------------------------------------------- 1. budget
-st.subheader("1 · Budget")
-c = st.columns(4)
-c[0].metric("Room under 2nd apron", tf.money(max(0, bud["room_second_apron"])),
-            help="Every team treats the second apron as a hard line; a team already above "
-                 "it can't add salary.")
-c[1].metric("Over 1st apron", tf.money(bud["over_first_apron"]),
-            help="Above the first apron: incoming salary can be at most 100% of outgoing.")
-c[2].metric("Projected tax bill", tf.money(bud["tax_bill"]))
-c[3].metric("Tax per extra $1M", tf.money(bud["tax_per_extra_million"]))
-with st.expander(f"Roster {bud['roster']} · trade exceptions · keep tiers · picks"):
+# ---------------------------------------------------------------- header
+st.html(ui.css(team) + '<div class="ff">' + ui.team_band(
+    team, tf.team_name(team), meta["record"], meta["posture"], team_ids.get(team),
+    [(ui.money(max(0, bud["room_second_apron"])), "room under 2nd apron"),
+     (ui.money(bud["tax_bill"]), "tax bill"), (bud["roster"].split(" ")[0], "roster")])
+    + "</div>")
+st.caption(f"Data as of {b.as_of}. Salaries from Spotrac, stats from NBA.com, injuries from "
+           "ESPN. Rules, not a black box: every number has its reason next to it.")
+with st.expander("Cap details, trade exceptions, who they'd trade, picks"):
+    c = st.columns(3)
+    c[0].metric("Over 1st apron", tf.money(bud["over_first_apron"]),
+                help="Above the first apron: incoming salary can be at most 100% of outgoing.")
+    c[1].metric("Tax per extra $1M", tf.money(bud["tax_per_extra_million"]))
+    c[2].metric("Roster", bud["roster"])
     if len(b.exceptions):
         st.dataframe(b.exceptions[["label", "amount", "expires", "notes"]],
                      hide_index=True, width="stretch")
@@ -57,35 +61,29 @@ with st.expander(f"Roster {bud['roster']} · trade exceptions · keep tiers · p
                "automatic (top-3 minutes, near-max deals, recent high picks) except OKC's, "
                "which come from data/manual/okc_keep_tiers.csv.")
     picks = tf.tradable_picks(b.picks)
-    if not picks:
-        st.caption("Draft picks: not known for this team yet (only OKC's are loaded).")
     if picks:
         st.markdown(f"**Tradable picks (next 7 drafts):** {picks['firsts']} firsts "
                     f"(+{picks['conditional firsts']} conditional), {picks['seconds']} seconds "
                     f"(+{picks['conditional seconds']} conditional)")
-    st.caption("A trade exception only helps up to the second-apron room above: absorbing "
-               "more pushes the team over the line.")
-
-# ---------------------------------------------------------------- 2. needs
-st.subheader("2 · Needs")
-n1, n2 = st.columns(2)
-with n1:
-    st.markdown("**Now (through the Feb 11 deadline)**")
-    now = tf.needs_view(b.needs, "now")
-    if len(now):
-        st.dataframe(now, hide_index=True, width="stretch")
     else:
-        st.success("No current needs.")
-with n2:
-    st.markdown("**Full health (playoffs)**")
-    full = tf.needs_view(b.needs, "full_health")
-    if len(full):
-        st.dataframe(full, hide_index=True, width="stretch")
-    else:
-        st.success("No gaps once everyone is back.")
+        st.caption("Draft picks: not known for this team yet (only OKC's are loaded).")
 
-# ---------------------------------------------------------------- 3. targets
-st.subheader("3 · Targets")
+# ---------------------------------------------------------------- needs
+st.html('<div class="ff"><h2>What they need</h2>' + ui.needs_block(b.needs) + "</div>")
+with st.expander("All needs, with the reasoning"):
+    n1, n2 = st.columns(2)
+    for col, horizon, title in ((n1, "now", "Now (through the Feb 11 deadline)"),
+                                (n2, "full_health", "Full health (playoffs)")):
+        with col:
+            st.markdown(f"**{title}**")
+            v = tf.needs_view(b.needs, horizon)
+            if len(v):
+                st.dataframe(v, hide_index=True, width="stretch")
+            else:
+                st.success("No gaps.")
+
+# ---------------------------------------------------------------- targets
+st.html('<div class="ff"><h2>Targets</h2></div>')
 tab_now, tab_up, tab_detail = st.tabs(["Help now", "Upside bets", "Player detail"])
 
 with tab_now:
@@ -130,7 +128,9 @@ with tab_now:
     t = t[t["price_tier"].isin(pick_tiers) & t["route"].isin(pick_routes)
           & (t["cap_hit"] <= max_sal * 1e6)]
     st.caption(f"{len(t)} realistic players. {rank_note}")
-    st.dataframe(tf.targets_view(t), hide_index=True, width="stretch", height=520)
+    st.html('<div class="ff">' + ui.cards(t, team_ids, need_labels, 8) + "</div>")
+    with st.expander(f"All {len(t)} players"):
+        st.dataframe(tf.targets_view(t), hide_index=True, width="stretch", height=520)
 
 with tab_up:
     st.caption("Young players not getting minutes on bad teams: on a seller (.400 or worse), "
@@ -144,6 +144,11 @@ with tab_detail:
     name = st.selectbox("Player", names, key=f"player_{team}")
     d = tf.player_detail(b, name)
     if d:
+        row = b.targets[b.targets["player_name"] == name]
+        if len(row):
+            st.html('<div class="ff" style="max-width:640px">'
+                    + ui.target_card(row.iloc[0], int(row.index[0]) + 1, team_ids, need_labels)
+                    + "</div>")
         st.markdown(f"### {d['name']}")
         st.markdown(f"**Team:** {d['team']}  \n**Contract:** {d['contract']}  \n"
                     f"**Tradable now:** {d['tradable']}")

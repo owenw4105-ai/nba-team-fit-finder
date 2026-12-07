@@ -92,6 +92,33 @@ def exceptions_view(exc: pd.DataFrame | None, team: str, season="2026-27") -> pd
                          "notes": note.str.strip("; ")})[cols].reset_index(drop=True)
 
 
+def team_ids(season="2026-27", folder: Path = PROCESSED_DIR) -> dict:
+    """team_slug -> NBA.com team id (for logos)."""
+    p = folder / f"standings_{season}.csv"
+    if not p.exists():
+        return {}
+    st = pd.read_csv(p)
+    return dict(zip(st["team_slug"], st["team_id"]))
+
+
+def team_meta(team: str, season="2026-27", folder: Path = PROCESSED_DIR) -> dict:
+    """Record and posture for the header (from the budgets file, else the standings)."""
+    for name in (f"budgets_{season}.csv",):
+        p = folder / name
+        if p.exists():
+            b = pd.read_csv(p).set_index("team_slug")
+            if team in b.index:
+                return {"record": b.at[team, "record"], "posture": b.at[team, "posture"]}
+    p = folder / f"standings_{season}.csv"
+    if p.exists():
+        st = pd.read_csv(p).set_index("team_slug")
+        if team in st.index:
+            from src.availability import team_posture
+            return {"record": f"{st.at[team, 'wins']}-{st.at[team, 'losses']}",
+                    "posture": team_posture(st.at[team, "win_pct"])}
+    return {"record": "", "posture": ""}
+
+
 def load_team(team: str, season="2026-27", folder: Path = PROCESSED_DIR,
               manual: Path = MANUAL_DIR) -> Bundle:
     rd = lambda n: pd.read_csv(folder / n.format(s=season))  # noqa: E731
