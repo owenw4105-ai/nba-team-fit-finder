@@ -759,3 +759,47 @@ def find_player(pool: pd.DataFrame, player_id) -> int | None:
         return None
     ids = pd.to_numeric(pool["nba_player_id"], errors="coerce").tolist() if len(pool) else []
     return ids.index(pid) if pid in ids else None
+
+
+# --- team panel (h3b) -------------------------------------------------------------------
+
+ROTATION_SIZE = 9
+
+
+def roster_groups(roster: pd.DataFrame, n: int = ROTATION_SIZE) -> dict[str, pd.DataFrame]:
+    """Split the roster like a depth chart: rotation (top n healthy standard players by
+    minutes), bench (other healthy standard players), out (injured, not day-to-day) and
+    two-way. Keeps the roster's order (most minutes first)."""
+    if not len(roster):
+        return {k: roster for k in ("rotation", "bench", "out", "two_way")}
+    out = roster["injury"].fillna("").str.startswith("Out")
+    tw = roster["two_way"].astype(bool)
+    healthy = roster[~out & ~tw]
+    return {"rotation": healthy.head(n), "bench": healthy.iloc[n:],
+            "out": roster[out & ~tw], "two_way": roster[tw]}
+
+
+def short_through(text) -> str:
+    """'2030-31 (player option)' -> "thru '31 PO"; 'two-way' stays; '' -> ''."""
+    if not isinstance(text, str) or not text:
+        return ""
+    if text == "two-way":
+        return text
+    m = __import__("re").match(r"(\d{4})-(\d{2})(?: \(([a-z-]+))?", text)
+    if not m:
+        return text
+    opt = {"player": "PO", "team": "TO", "mutual": "MO", "non-guaranteed": "NG"}.get(
+        m.group(3) or "", "")
+    return f"thru '{m.group(2)}" + (f" {opt}" if opt else "")
+
+
+def standings_window(st: pd.DataFrame, team: str, around: int = 2) -> pd.DataFrame:
+    """The team's conference, `around` places either side of it (always 2*around+1 rows
+    when the conference is big enough)."""
+    if not len(st) or team not in set(st["team_slug"]):
+        return pd.DataFrame()
+    conf = st.loc[st["team_slug"] == team, "conference"].iloc[0]
+    c = st[st["conference"] == conf].sort_values("conference_rank").reset_index(drop=True)
+    i = int(c.index[c["team_slug"] == team][0])
+    lo = max(0, min(i - around, len(c) - (2 * around + 1)))
+    return c.iloc[lo:lo + 2 * around + 1].reset_index(drop=True)

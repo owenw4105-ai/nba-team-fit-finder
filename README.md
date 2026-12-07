@@ -151,8 +151,12 @@ The standings file also keeps home/road, last 10, streak, games back and points 
 for the app's reference strip (empty if a download didn't have them).
 
 ```bash
-python -m src.season_stats --season 2026-27   # offline: per-game lines, this season and last
+python -m src.season_stats --season 2026-27
+python -m src.season_stats --season 2026-27 --fetch-last
 ```
+The first is offline. The second first downloads last season's full totals (1 request to
+NBA.com, saved under `data/raw/2025-26/season_totals/<date>/`); without them, last season's
+line comes from the trade-deadline snapshot and is labelled "2025-26 (thru Feb 4)".
 Turns the saved NBA.com totals (this season's `player_totals`, last season's `totals`) into
 `data/processed/season_stats.csv`: per-game points, rebounds, assists, shooting and so on.
 The app's roster table uses it; without it the roster shows minutes only.

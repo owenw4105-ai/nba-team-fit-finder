@@ -49,8 +49,9 @@ def test_budget_matches_okc_numbers():
 def test_page_runs_without_a_player_open():
     at = AppTest.from_file(PAGE, default_timeout=120).run()
     assert not at.exception, at.exception
-    assert [t.label for t in at.tabs] == ["Help now", "Upside bets",
-                                          "Roster", "Draft picks", "Standings"]
+    assert [t.label for t in at.tabs] == ["Help now", "Upside bets"]
+    html = " ".join(h.proto.body for h in at.get("html"))
+    assert 'class="tile"' in html and "list=roster" in html and 'class="strip"' in html
     assert len(at.metric) == 3          # cap details (the header numbers are HTML)
     cards = " ".join(h.proto.body for h in at.get("html"))
     assert 'class="cardlink" href="?team=oklahoma-city-thunder&amp;list=targets&amp;player=' \
@@ -400,3 +401,49 @@ def test_player_link_and_find():
     pool = pd.DataFrame({"nba_player_id": [5.0, None, 7.0]})
     assert tf.find_player(pool, "7") == 2 and tf.find_player(pool, "9") is None
     assert tf.find_player(pool, None) is None
+
+
+@pytest.mark.skipif(not LEAGUE, reason="run python -m src.league_targets first")
+def test_roster_popup_has_no_trade_tab():
+    r = tf.roster_view("oklahoma-city-thunder")
+    pid = str(int(r["player_id"].dropna().iloc[0]))
+    at = AppTest.from_file(PAGE, default_timeout=120)
+    at.query_params.update({"team": "oklahoma-city-thunder", "list": "roster", "player": pid})
+    at.run()
+    assert not at.exception, at.exception
+    labels = [t.label for t in at.tabs]
+    assert labels[-2:] == ["Percentiles", "Season stats"] and "If this trade happens" not in labels
+
+
+def _roster_frame():
+    return pd.DataFrame({
+        "player_name": [f"P{i}" for i in range(14)],
+        "mpg": [30 - i for i in range(14)],
+        "injury": ["", "Out, back ~Mar 2", "Day-to-day"] + [""] * 11,
+        "two_way": [False] * 12 + [True, True]})
+
+
+def test_roster_groups():
+    g = tf.roster_groups(_roster_frame())
+    assert g["rotation"]["player_name"].tolist() == ["P0", "P2", "P3", "P4", "P5", "P6", "P7",
+                                                     "P8", "P9"]     # day-to-day still plays
+    assert g["bench"]["player_name"].tolist() == ["P10", "P11"]
+    assert g["out"]["player_name"].tolist() == ["P1"]
+    assert g["two_way"]["player_name"].tolist() == ["P12", "P13"]
+
+
+def test_short_through():
+    assert tf.short_through("2030-31 (player option)") == "thru '31 PO"
+    assert tf.short_through("2028-29 (team option)") == "thru '29 TO"
+    assert tf.short_through("2027-28") == "thru '28"
+    assert tf.short_through("two-way") == "two-way" and tf.short_through(None) == ""
+
+
+def test_standings_window_stays_inside_the_conference():
+    st_ = pd.DataFrame({"team_slug": [f"t{i}" for i in range(15)] + ["east"],
+                        "conference": ["West"] * 15 + ["East"],
+                        "conference_rank": list(range(1, 16)) + [1]})
+    assert tf.standings_window(st_, "t7")["team_slug"].tolist() == ["t5", "t6", "t7", "t8", "t9"]
+    assert tf.standings_window(st_, "t0")["team_slug"].tolist() == ["t0", "t1", "t2", "t3", "t4"]
+    assert tf.standings_window(st_, "t14")["conference_rank"].tolist() == [11, 12, 13, 14, 15]
+    assert not len(tf.standings_window(st_, "nope"))

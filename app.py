@@ -170,7 +170,10 @@ qp.from_dict({"team": team, **url_state, **_keep})
 
 
 # ---------------------------------------------------------------- player pop-up (h3)
-POOLS = {"targets": ("Targets", t), "upside": ("Upside bets", b.upside)}
+roster = tf.roster_view(team)
+roster_pool = roster.assign(nba_player_id=roster["player_id"]) if len(roster) else roster
+POOLS = {"targets": ("Targets", t), "upside": ("Upside bets", b.upside),
+         "roster": ("Roster", roster_pool)}
 
 
 def _set_player(kind, pid):
@@ -191,6 +194,40 @@ def _close():
             del st.query_params[k]
 
 
+def roster_body(kind, pool, ids, pos, row, nav):
+    """A player on the team's own roster: no deal, so percentiles and season stats."""
+    nav[0].button("← Prev", on_click=_move, args=(kind, ids, -1), width="stretch")
+    nav[1].markdown(f"<div style='text-align:center;padding-top:6px;opacity:.7'>"
+                    f"{pos + 1} of {len(pool)} · {tf.team_name(team)} roster</div>",
+                    unsafe_allow_html=True)
+    nav[2].button("Next →", on_click=_move, args=(kind, ids, 1), width="stretch")
+    st.html(ui.css(team) + ui.TEAM_CSS + ui.PANEL_CSS + '<div class="ff"><div class="tiles">'
+            + ui.roster_tile(row, "#", tf.short_through(row.get("through"))) + "</div></div>")
+    extra = [x for x in (f"Signed through {row['through']}" if row.get("through") else "",
+                         f"Trade status: {row['keep']}" if row.get("keep") else "") if x]
+    if extra:
+        st.caption(" · ".join(extra))
+    p_pct, p_stats = st.tabs(["Percentiles", "Season stats"])
+    with p_pct:
+        rows = tf.percentile_rows(row.get("nba_player_id"), tf.skills(), tf.minutes_now())
+        st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">' + ui.percentile_bars(rows)
+                + "</div>")
+    with p_stats:
+        show_season_stats(row.get("nba_player_id"))
+
+
+def show_season_stats(ppid):
+    stats = tf.season_stats()
+    lines = tf.season_lines(stats, ppid)
+    if not len(stats):
+        st.info("No season stats yet: run `python -m src.season_stats`.")
+    elif len(lines):
+        st.dataframe(lines, hide_index=True, width="stretch")
+        st.caption("Per game, from NBA.com. Shooting percentages are from the totals.")
+    else:
+        st.info("No NBA games this season or last.")
+
+
 def player_body(kind: str):
     label, pool = POOLS[kind]
     ids = [str(int(x)) for x in pd.to_numeric(pool["nba_player_id"], errors="coerce").dropna()]
@@ -201,6 +238,8 @@ def player_body(kind: str):
         return
     row = pool.iloc[pos]
     nav = st.columns([1, 3, 1])
+    if kind == "roster":
+        return roster_body(kind, pool, ids, pos, row, nav)
     nav[0].button("← Prev", on_click=_move, args=(kind, ids, -1), width="stretch")
     nav[1].markdown(f"<div style='text-align:center;padding-top:6px;opacity:.7'>"
                     f"{pos + 1} of {len(pool)} · {label.lower()}</div>",
@@ -241,17 +280,9 @@ def player_body(kind: str):
                        "Play-type numbers are shrunk toward average on small samples. "
                        "Hover a bar for the exact value.")
     with p_stats:
-        stats = tf.season_stats()
-        lines = tf.season_lines(stats, ppid)
-        if not len(stats):
-            st.info("No season stats yet: run `python -m src.season_stats`.")
-        elif len(lines):
-            st.dataframe(lines, hide_index=True, width="stretch")
-            st.caption("Per game, from NBA.com. Shooting percentages are from the totals.")
-        else:
-            st.info("No NBA games this season or last.")
+        show_season_stats(ppid)
     with p_trade:
-        prev = tf.trade_preview(b, row, tf.roster_view(team))
+        prev = tf.trade_preview(b, row, roster)
         if prev["missing_out"]:
             st.warning("Not on the current roster, so not removed: "
                        + ", ".join(prev["missing_out"]))
@@ -280,44 +311,37 @@ if _pid and _kind in POOLS:
             _kind)
 
 # ---------------------------------------------------------------- the team (reference)
-st.html('<div class="ff"><h2>The team</h2></div>')
-tab_roster, tab_picks, tab_table = st.tabs(["Roster", "Draft picks", "Standings"])
-
-with tab_roster:
-    roster = tf.roster_view(team)
-    if len(roster):
-        st.dataframe(tf.roster_table(roster), hide_index=True, width="stretch",
-                     height=min(36 * (len(roster) + 1) + 4, 700),
-                     column_config={"MPG": st.column_config.NumberColumn(format="%.1f"),
-                                    "PTS": st.column_config.NumberColumn(format="%.1f"),
-                                    "REB": st.column_config.NumberColumn(format="%.1f"),
-                                    "AST": st.column_config.NumberColumn(format="%.1f")})
-        st.caption("Per game, this season (NBA.com). Salary and contract from Spotrac, "
-                   "injuries from ESPN. Trade status: who packages may use. Automatic tiers "
-                   "(top minutes, near-max deals, recent high picks) except OKC's, which come "
-                   "from data/manual/okc_keep_tiers.csv. Untouchables are never used; "
-                   "prefer-to-keep players make a deal rank lower.")
-    else:
-        st.info("No contracts found for this team.")
-
-with tab_picks:
+st.html(ui.css(team) + ui.TEAM_CSS + ui.PANEL_CSS + '<div class="ff"><h2>The team</h2>'
+        + ui.standings_strip(tf.standings_window(standings, team), team) + "</div>")
+if len(roster):
     values = tf.pick_values()
     if len(values):
         ps = tf.pick_summary(values, team)
-        st.markdown(f"**{ps['firsts']} firsts and {ps['seconds']} seconds likely to convey "
-                    f"(2027–2033)**, {ps['tradable_firsts']} of those firsts tradable now. "
-                    f"Total pick value {ps['value']:.0f} points (the #1 pick = 100).")
-        st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">'
-                + ui.pick_grid(tf.pick_cells(values, team), team, team_ids, 2027, 2033)
-                + "</div>")
+        picks_note = (f"{ps['firsts']} firsts, {ps['seconds']} seconds likely; "
+                      f"{ps['tradable_firsts']} firsts tradable now")
+        picks_html = ui.pick_grid(tf.pick_cells(values, team), team, team_ids, 2027, 2033)
     else:
-        st.info("Pick values aren't built yet: run `python -m src.pick_values`.")
-
-with tab_table:
+        picks_note, picks_html = "", "<p>Pick values aren't built yet.</p>"
+    st.html(ui.css(team) + ui.TEAM_CSS + ui.PANEL_CSS + '<div class="ff">' + ui.roster_panel(
+        tf.roster_groups(roster),
+        href=lambda r: tf.player_link(team, r.get("player_id"), "roster", url_state),
+        through=lambda r: tf.short_through(r.get("through")),
+        picks_html=picks_html, picks_note=picks_note) + "</div>")
+else:
+    st.info("No contracts found for this team.")
+with st.expander("Full roster table"):
+    if len(roster):
+        st.dataframe(tf.roster_table(roster), hide_index=True, width="stretch",
+                     column_config={c: st.column_config.NumberColumn(format="%.1f")
+                                    for c in ("MPG", "PTS", "REB", "AST")})
+        st.caption("Per game, this season (NBA.com). Salary and contract from Spotrac, "
+                   "injuries from ESPN. Trade status: who packages may use. Automatic tiers "
+                   "(top minutes, near-max deals, recent high picks) except OKC's, which come "
+                   "from data/manual/okc_keep_tiers.csv.")
+with st.expander("Full standings"):
     if len(standings):
         st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">'
                 + ui.standings_tables(standings, team) + "</div>")
-        st.caption("Posture: contender .600 or better, seller .400 or worse. "
-                   "Click a team to open its page.")
+        st.caption("Posture: contender .600 or better, seller .400 or worse.")
     else:
         st.info("No standings file yet: run `python -m src.current_season`.")

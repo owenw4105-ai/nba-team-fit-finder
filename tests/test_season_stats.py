@@ -40,3 +40,32 @@ def test_required_columns():
 
 def test_last_season():
     assert ss.last_season("2026-27") == "2025-26" and ss.last_season("2000-01") == "1999-00"
+
+
+def _save(path, df):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(path, index=False)
+
+
+def test_last_season_prefers_the_full_season(tmp_path):
+    import json
+    assert ss.last_source("2025-26", tmp_path) is None
+    cut = tmp_path / "2025-26" / "deadline" / "2026-12-06" / "player_totals.csv"
+    _save(cut, totals())
+    (cut.parent / "manifest.json").write_text(json.dumps({"as_of": "2026-02-04"}))
+    assert ss.last_source("2025-26", tmp_path) == (cut, "2025-26 (thru Feb 4)")
+    old = tmp_path / "2025-26" / "totals.csv"
+    _save(old, totals())
+    assert ss.last_source("2025-26", tmp_path) == (old, "2025-26")
+    for d in ("2026-12-06", "2026-12-07"):
+        _save(tmp_path / "2025-26" / "season_totals" / d / "player_totals.csv", totals())
+    src, label = ss.last_source("2025-26", tmp_path)
+    assert src.parent.name == "2026-12-07" and label == "2025-26"
+    df, label = ss.last_totals("2025-26", tmp_path)
+    assert len(df) == 2 and label == "2025-26"
+
+
+def test_deadline_without_manifest_is_still_labelled(tmp_path):
+    cut = tmp_path / "2025-26" / "deadline" / "2026-12-06" / "player_totals.csv"
+    _save(cut, totals())
+    assert ss.last_source("2025-26", tmp_path)[1] == "2025-26 (to the deadline)"

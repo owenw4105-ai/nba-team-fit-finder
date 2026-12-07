@@ -174,3 +174,26 @@ def test_cards_can_be_links():
     h = ui.linked("<div>x</div>", "?team=t&player=1", "A & B")
     assert h.startswith('<a class="cardlink" href="?team=t&amp;player=1" target="_self"')
     assert 'aria-label="Open A &amp; B"' in h
+
+
+def test_roster_tile_and_panel():
+    r = pd.Series({"player_name": "Shai Gilgeous-Alexander", "player_id": 1628983, "pos": "PG",
+                   "mpg": 34.2, "pts": 32.0, "reb": 5.0, "ast": 6.4, "cap_hit": 40.8e6,
+                   "keep": "Untouchable", "injury": "Out, back ~Mar 2"})
+    h = ui.roster_tile(r, "?team=t&player=1", "thru '31 PO")
+    assert 'href="?team=t&amp;player=1"' in h and "PG · 34.2 mpg" in h
+    assert "<b>32.0</b> pts" in h and "$40.8M · thru &#x27;31 PO" in h
+    assert 'class="tier untouchable"' in h and "Out, back ~Mar 2" in h
+    groups = {"rotation": pd.DataFrame([r]), "bench": pd.DataFrame(), "out": pd.DataFrame(),
+              "two_way": pd.DataFrame([r.copy()])}
+    p = ui.roster_panel(groups, href=lambda x: "?p", through=lambda x: "",
+                        picks_html="<table></table>", picks_note="9 firsts")
+    assert ">Rotation <small>" in p and ">Two-way<" in p and ">Bench" not in p
+    assert "9 firsts" in p and "<table></table>" in p
+
+
+def test_standings_strip():
+    w = _st().assign(games_back=[0.0, 1.5, 0.0])
+    h = ui.standings_strip(w, "utah-jazz")
+    assert h.count("<a ") == 3 and 'href="?team=utah-jazz" target="_self" class="on"' in h
+    assert "1.5 GB" in h and "–" in h and ui.standings_strip(pd.DataFrame(), "x") == ""

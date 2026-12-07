@@ -731,3 +731,140 @@ def trade_preview(p: dict, buyer: str, seller_name: str) -> str:
             + _roster_rows(before, "leaving") + "</table></div>"
             f'<div><h3>After the trade</h3><table class="tbl">{th}'
             + _roster_rows(p["after"], "new") + "</table></div></div>")
+
+
+# --- team panel (h3b) ------------------------------------------------------------------------
+
+PANEL_CSS = """<style>
+.ff .panel { display:grid; grid-template-columns:minmax(0,1fr) 470px; gap:28px;
+  align-items:start; }
+.ff .panel h3 { font-family:'Barlow Condensed',sans-serif; font-size:19px; font-weight:600;
+  margin:14px 0 6px; display:flex; align-items:baseline; gap:8px; }
+.ff .panel h3:first-child { margin-top:0; }
+.ff .panel h3 small { font-family:'Source Sans 3',sans-serif; font-size:13px; font-weight:400;
+  opacity:.6; }
+.ff .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(235px,1fr));
+  gap:8px; }
+.ff a.tile { display:grid; grid-template-columns:48px minmax(0,1fr); gap:10px; align-items:center;
+  padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:var(--paper);
+  color:var(--ink); text-decoration:none; transition:box-shadow .12s; }
+.ff a.tile:hover, .ff a.tile:focus-visible { box-shadow:0 0 0 2px var(--team); outline:none; }
+.ff .tile .face { position:relative; width:48px; height:48px; border-radius:50%;
+  background:var(--wash); overflow:hidden; }
+.ff .tile .face span { position:absolute; inset:0; display:flex; align-items:center;
+  justify-content:center; font:700 18px 'Barlow Condensed',sans-serif; color:var(--muted); }
+.ff .tile .face i { position:absolute; inset:0; background:center 4px/120% auto no-repeat; }
+.ff .tile .nm { font:600 17px/1.05 'Barlow Condensed',sans-serif; }
+.ff .tile .ln { font-size:12.5px; color:var(--muted); line-height:1.35; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; }
+.ff .tile .nm { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ff .tile .ln b { color:var(--ink); font-weight:600; }
+.ff .tile .tier { display:inline-block; width:8px; height:8px; border-radius:50%;
+  margin-right:4px; vertical-align:1px; }
+.ff .tier.untouchable { background:var(--team); }
+.ff .tier.prefer_keep { background:#C98A00; }
+.ff .tier.available { background:transparent; box-shadow:inset 0 0 0 1.5px #1D6B3A; }
+.ff .tile .hurt { color:#B42318; font-size:12.5px; }
+.ff .tiles.small a.tile { grid-template-columns:40px minmax(0,1fr); padding:6px 8px; }
+.ff .tiles.small .face { width:40px; height:40px; }
+.ff .twoway { font-size:13.5px; }
+.ff .twoway a { color:inherit; }
+.ff .keyline { font-size:12.5px; opacity:.75; margin-top:10px; }
+.ff .strip { display:flex; gap:6px; margin:0 0 16px; flex-wrap:wrap; }
+.ff .strip a { display:flex; align-items:center; gap:7px; padding:5px 10px; border-radius:6px;
+  border:1px solid var(--line); color:inherit; text-decoration:none; font-size:13.5px; }
+.ff .strip a.on { border-color:var(--team); box-shadow:inset 0 0 0 1px var(--team);
+  font-weight:600; }
+.ff .strip .rk { font:600 15px 'Barlow Condensed',sans-serif; opacity:.6; }
+.ff .strip .gb { opacity:.6; font-size:12.5px; }
+.ff .picks-col .picks td { padding:5px 4px; }
+.ff .picks-col .chip { font-size:12.5px; padding:1px 7px 1px 4px; margin:2px 3px 2px 0; }
+.ff .picks-col .chip.own, .ff .picks-col .chip.owed { padding-left:7px; }
+.ff .picks-col .picks td.yr { width:44px; font-size:17px; }
+@media (max-width:1100px) { .ff .panel { grid-template-columns:1fr; } }
+</style>"""
+
+TIER_TEXT = {"Untouchable": ("untouchable", "Untouchable"),
+             "Prefer to keep": ("prefer_keep", "Prefer to keep"),
+             "Available": ("available", "Available")}
+
+
+def _num1(x) -> str:
+    return "" if x is None or pd.isna(x) else f"{float(x):.1f}"
+
+
+def roster_tile(r, href: str, through: str) -> str:
+    """One player: headshot, name, position and minutes, box line, salary, trade status."""
+    pid = r.get("player_id")
+    face = (f'<i style="background-image:url({HEADSHOT.format(pid=int(pid))})"></i>'
+            if pid is not None and not pd.isna(pid) else "")
+    box = " ".join(f"<b>{_num1(r.get(k))}</b> {lab}" for k, lab in
+                   (("pts", "pts"), ("reb", "reb"), ("ast", "ast")) if _num1(r.get(k)))
+    mpg = _num1(r.get("mpg"))
+    top = " · ".join(x for x in (_text(r.get("pos")), f"{mpg} mpg" if mpg else "no games")
+                     if x)
+    sal = money(r["cap_hit"]) if pd.notna(r.get("cap_hit")) else "two-way"
+    tier = TIER_TEXT.get(_text(r.get("keep")))
+    tier_html = (f'<span class="tier {tier[0]}" title="{tier[1]}"></span>' if tier else "")
+    hurt = _text(r.get("injury"))
+    if hurt:
+        hurt = re.sub(r"~(\d{4}-\d{2}-\d{2})",
+                      lambda m: f"{pd.Timestamp(m.group(1)):%b} {pd.Timestamp(m.group(1)).day}",
+                      hurt)
+    return (f'<a class="tile" href="{esc(href)}" target="_self" '
+            f'aria-label="Open {esc(r["player_name"])}">'
+            f'<div class="face"><span>{esc(initials(r["player_name"]))}</span>{face}</div>'
+            f'<div><div class="nm" title="{esc(r["player_name"])}">{esc(r["player_name"])}</div>'
+            f'<div class="ln">{esc(top)}</div>'
+            + (f'<div class="ln">{box}</div>' if box else "")
+            + f'<div class="ln">{tier_html}{esc(sal)}'
+            + (f" · {esc(through)}" if through and through != "two-way" else "") + "</div>"
+            + (f'<div class="hurt">{esc(hurt)}</div>' if hurt else "")
+            + "</div></a>")
+
+
+def roster_panel(groups: dict, href, through, picks_html: str, picks_note: str) -> str:
+    """Depth-chart roster on the left, draft picks on the right."""
+    def tiles(df, small=False):
+        return (f'<div class="tiles{" small" if small else ""}">'
+                + "".join(roster_tile(r, href(r), through(r)) for _, r in df.iterrows())
+                + "</div>")
+    parts = []
+    rot = groups["rotation"]
+    if len(rot):
+        parts.append(f"<h3>Rotation <small>top {len(rot)} healthy, by minutes</small></h3>"
+                     + tiles(rot))
+    if len(groups["bench"]):
+        parts.append(f"<h3>Bench <small>{len(groups['bench'])}</small></h3>"
+                     + tiles(groups["bench"], small=True))
+    if len(groups["out"]):
+        parts.append(f"<h3>Out <small>{len(groups['out'])}</small></h3>"
+                     + tiles(groups["out"], small=True))
+    if len(groups["two_way"]):
+        names = ", ".join(f'<a href="{esc(href(r))}" target="_self">{esc(r["player_name"])}</a>'
+                          for _, r in groups["two_way"].iterrows())
+        parts.append(f'<h3>Two-way</h3><div class="twoway">{names}</div>')
+    parts.append('<div class="keyline"><span class="tier untouchable"></span>Untouchable '
+                 '&nbsp; <span class="tier prefer_keep"></span>Prefer to keep &nbsp; '
+                 '<span class="tier available"></span>Available in trades. '
+                 'Click a player for his percentiles and season stats.</div>')
+    return (f'<div class="panel"><div>{"".join(parts)}</div>'
+            f'<div class="picks-col"><h3>Draft picks <small>{esc(picks_note)}</small></h3>'
+            f"{picks_html}</div></div>")
+
+
+def standings_strip(window: pd.DataFrame, current: str) -> str:
+    """Five teams around this one in its conference; each links to its page."""
+    if not len(window):
+        return ""
+    cells = []
+    for _, r in window.iterrows():
+        gb = pd.to_numeric(r.get("games_back"), errors="coerce")
+        gb_txt = "" if pd.isna(gb) else ("–" if gb == 0 else f"{gb:g} GB")
+        on = ' class="on"' if r["team_slug"] == current else ""
+        cells.append(f'<a href="?team={esc(r["team_slug"])}" target="_self"{on}>'
+                     f'<span class="rk">{int(r["conference_rank"])}</span>'
+                     f'<span class="mini" style="background-image:url({_logo(r["team_id"])})">'
+                     f'</span>{esc(r["abbr"])} {esc(r["record"])}'
+                     + (f' <span class="gb">{gb_txt}</span>' if gb_txt else "") + "</a>")
+    return f'<nav class="strip" aria-label="Standings nearby">{"".join(cells)}</nav>'

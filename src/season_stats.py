@@ -5,7 +5,12 @@ NBA.com's LeagueDashPlayerStats (Base, Totals) downloads that are already saved:
 
 * this season: ``data/raw/<season>/current/<newest date>/player_totals.csv``
   (saved by ``python -m src.current_season``)
-* last season: ``data/raw/<last season>/totals.csv`` (saved by ``python -m src.data_ingestion``)
+* last season, first of these that exists:
+  1. ``data/raw/<last season>/season_totals/<newest date>/player_totals.csv``
+     (full season; saved by ``--fetch-last``, 1 request, approved by Owen 2026-12-06)
+  2. ``data/raw/<last season>/totals.csv`` (full season; older ``src.data_ingestion`` layout)
+  3. ``data/raw/<last season>/deadline/<newest date>/player_totals.csv`` (games through the
+     trade deadline only; its season is labelled "2025-26 (thru Feb 4)")
 
 A player traded during a season has one row, under the team NBA.com lists last.
 
@@ -13,11 +18,14 @@ Output: ``data/processed/season_stats.csv``, one row per player per season.
 
 Usage (venv active):
 
-    python -m src.season_stats --season 2026-27
+    python -m src.season_stats --season 2026-27                # offline
+    python -m src.season_stats --season 2026-27 --fetch-last   # 1 request: last season's totals
 """
 from __future__ import annotations
 
 import argparse
+import json
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -74,9 +82,72 @@ def current_totals(season: str) -> pd.DataFrame:
     return pd.read_csv(latest_raw_folder(season) / "player_totals.csv")
 
 
-def last_totals(season: str) -> pd.DataFrame | None:
-    path = RAW_DIR / season / "totals.csv"
-    return pd.read_csv(path) if path.exists() else None
+LAST_DIR = "season_totals"
+
+
+def _newest(base: Path, name: str = "player_totals.csv") -> Path | None:
+    ok = sorted(p for p in base.glob("*") if (p / name).exists()) if base.exists() else []
+    return ok[-1] / name if ok else None
+
+
+def last_source(season: str, raw_dir: Path = RAW_DIR) -> tuple[Path, str] | None:
+    """(file, season label) for last season's totals, best source first; None if none."""
+    full = _newest(raw_dir / season / LAST_DIR)
+    if full:
+        return full, season
+    if (raw_dir / season / "totals.csv").exists():
+        return raw_dir / season / "totals.csv", season
+    cut = _newest(raw_dir / season / "deadline")
+    if cut:
+        label = season
+        manifest = cut.parent / "manifest.json"
+        if manifest.exists():
+            m = json.loads(manifest.read_text(encoding="utf-8"))
+            through = m.get("through") or m.get("as_of") or m.get("date_to")
+            if through:
+                d = pd.to_datetime(through, errors="coerce")
+                label = f"{season} (thru {d:%b} {d.day})" if pd.notna(d) else season
+        if label == season:
+            label = f"{season} (to the deadline)"
+        return cut, label
+    return None
+
+
+def last_totals(season: str, raw_dir: Path = RAW_DIR) -> tuple[pd.DataFrame, str] | None:
+    src = last_source(season, raw_dir)
+    return (pd.read_csv(src[0]), src[1]) if src else None
+
+
+def fetch_last(season: str, timeout: int = 60, raw_dir: Path = RAW_DIR) -> Path:
+    """One request: LeagueDashPlayerStats (Base, Totals, Regular Season) for a finished
+    season, saved unmodified with a manifest in its own dated folder. Touches nothing else."""
+    from nba_api.stats.endpoints import leaguedashplayerstats
+
+    from src.data_ingestion import _call_with_retries
+    print(f"Fetching player_totals ({season}, Regular Season)...")
+    ep = _call_with_retries(lambda: leaguedashplayerstats.LeagueDashPlayerStats(
+        season=season, season_type_all_star="Regular Season",
+        measure_type_detailed_defense="Base", per_mode_detailed="Totals", timeout=timeout),
+        "player_totals")
+    df = ep.get_data_frames()[0]
+    miss = [c for c in NEEDED if c not in df.columns]
+    if miss:
+        raise ValueError(f"Unexpected NBA.com schema, missing {miss}")
+    stamp = date.today().isoformat()
+    folder, n = raw_dir / season / LAST_DIR / stamp, 1
+    while folder.exists():
+        n += 1
+        folder = raw_dir / season / LAST_DIR / f"{stamp}_{n}"
+    folder.mkdir(parents=True)
+    (folder / "player_totals.response.json").write_text(ep.nba_response.get_response(),
+                                                         encoding="utf-8")
+    df.to_csv(folder / "player_totals.csv", index=False)
+    (folder / "manifest.json").write_text(json.dumps({
+        "retrieved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "retrieved_date": stamp, "season": season, "endpoint": ep.endpoint,
+        "parameters": dict(ep.parameters), "rows": int(len(df))}, indent=2), encoding="utf-8")
+    print(f"  received {len(df)} rows; saved {folder}")
+    return folder
 
 
 def output_path() -> Path:
@@ -88,9 +159,11 @@ def build(season: str) -> pd.DataFrame:
     prev = last_season(season)
     old = last_totals(prev)
     if old is None:
-        print(f"No saved totals for {prev} (data/raw/{prev}/totals.csv); this season only.")
+        print(f"No saved totals for {prev}; this season only "
+              "(run with --fetch-last to download them).")
     else:
-        frames.append(per_game(old, prev))
+        frames.append(per_game(old[0], old[1]))
+        print(f"{prev} from {last_source(prev)[0].relative_to(PROJECT_ROOT)}")
     out = pd.concat(frames, ignore_index=True)
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     out.to_csv(output_path(), index=False)
@@ -103,7 +176,12 @@ def build(season: str) -> pd.DataFrame:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--season", default="2026-27")
-    build(ap.parse_args(argv).season)
+    ap.add_argument("--fetch-last", action="store_true",
+                    help="download last season's totals first (1 request to NBA.com)")
+    args = ap.parse_args(argv)
+    if args.fetch_last:
+        fetch_last(last_season(args.season))
+    build(args.season)
 
 
 if __name__ == "__main__":
