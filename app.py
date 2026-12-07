@@ -52,9 +52,8 @@ st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">' + ui.team_band(
     team, tf.team_name(team), meta["record"], meta["posture"], team_ids.get(team),
     [(ui.money(max(0, bud["room_second_apron"])), "room under 2nd apron"),
      (ui.money(bud["tax_bill"]), "tax bill"), (bud["roster"].split(" ")[0], "roster")],
-    tf.team_strip(standings, team),
-    switch=ui.team_picker(standings, team) if len(standings) and tf.league_ready() else "")
-    + ui.page_nav(team, page, url_state) + "</div>")
+    tf.team_strip(standings, team)) + "</div>")
+nav_slot = st.empty()     # filled at the end, once the filters on this run are known
 
 st.caption(f"Data as of {b.as_of}. Salaries from Spotrac, stats from NBA.com, injuries from "
            "ESPN. Rules, not a black box: every number has its reason next to it.")
@@ -126,17 +125,37 @@ if page == "targets":
         max_sal = f3.slider("Max salary ($M)", 0.0, sal_top,
                             tf.decode_maxsal(qp.get("maxsal"), sal_top, sal_top), 0.5,
                             key=f"maxsal_{team}")
+        all_targets = tf.league_targets()
+        demand = tf.demand_counts(all_targets)
+        ts_on = st.toggle("Team-specific: favor players fewer teams are chasing",
+                          value=qp.get("ts") == "1", key=f"ts_{team}",
+                          help="Moves players who are top-10 targets for many teams down a "
+                               "little, so the list is more this team's own. Only the order "
+                               "changes; nobody is added or removed.") if len(demand) else False
         t = t[t["price_tier"].isin(pick_tiers) & t["route"].isin(pick_routes)
               & (t["cap_hit"] <= max_sal * 1e6)]
+        t = tf.order_targets(t, demand, tf.own_top_ids(b.targets), ts_on)
         url_state = tf.encode_state(pick_tiers, tiers, pick_routes, routes, max_sal, sal_top,
                                     weights_list, w_default)
-        st.caption(f"{len(t)} realistic players. {rank_note} Click a card for the full view.")
+        if ts_on:
+            url_state["ts"] = "1"
+        n2w = int(t["route"].eq("two-way slot").sum())
+        st.caption(f"{len(t)} realistic players"
+                   + (f" ({n2w} would come in on a two-way slot; they're in the full table, "
+                      "not the cards)" if n2w else "")
+                   + f". {rank_note} Click a card for the full view.")
         st.html('<div class="ff">' + ui.cards(
             t, team_ids, need_labels, 8,
             href=lambda r: tf.player_link(team, r.get("nba_player_id"), "targets", url_state))
             + "</div>")
         with st.expander(f"All {len(t)} players"):
             st.dataframe(tf.targets_view(t), hide_index=True, width="stretch", height=520)
+        if len(demand):
+            with st.expander("Most in demand across the league"):
+                st.dataframe(tf.most_in_demand(all_targets), hide_index=True, width="stretch")
+                st.caption("Players in the most teams' top 10 (default ranking). Many teams "
+                           "need the same thing, often a cheap rim protector, and only one "
+                           "team can get each player.")
 
     with tab_up:
         st.caption("Young players not getting minutes on bad teams: on a seller (.400 or worse), "
@@ -155,9 +174,14 @@ if page == "targets":
             st.info("No young players out of the rotation on sellers right now.")
 
 else:
-    t = tf.targets_from_url(b.targets, qp)      # for a targets pop-up opened from a link
+    # for a targets pop-up opened from a link while the Team page shows
+    t = tf.targets_from_url(b.targets, qp, tf.demand_counts(tf.league_targets()))
 
 # Keep the URL in step with the page, so a reload (or a shared link) comes back the same.
+nav_slot.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">' + ui.page_nav(
+    team, page, url_state,
+    switch=ui.team_picker(standings, team) if len(standings) and tf.league_ready() else "")
+    + "</div>")
 _keep = {k: qp[k] for k in ("player", "list") if k in qp}
 qp.from_dict({"team": team, **({"page": page} if page != "targets" else {}), **url_state,
               **_keep})

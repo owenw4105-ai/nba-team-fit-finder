@@ -280,3 +280,13 @@ def test_load_budget_reads_keep_tiers(tmp_path):
         "player_name,tier,no_aggregate_until,note\nVet,maybe,,\n", encoding="utf-8")
     with pytest.raises(ValueError, match="maybe"):
         av.load_budget("okc", sal, tc, CY, "okc", manual_dir=tmp_path)
+
+
+def test_this_seasons_rookies_are_unlikely_even_on_sellers():
+    base = {"posture": "seller", "team_minutes_rank": 9, "draft_year": 2026, "draft_number": 45}
+    r = pd.Series(base)
+    assert av.availability_status(r, av.RULES, 2026) == av.ROOKIE
+    assert av.availability_status(pd.Series({**base, "draft_year": 2025}), av.RULES, 2026) \
+        == av.AVAILABLE
+    assert av.availability_status(r, {**av.RULES, "rookies_unlikely": False}, 2026) \
+        == av.AVAILABLE

@@ -220,6 +220,7 @@ def css(team_slug: str, fonts: str = FONTS) -> str:
 .ff a.cardlink:hover .card, .ff a.cardlink:focus-visible .card {{
   box-shadow:0 0 0 2px var(--seller); }}
 .ff a.cardlink:focus-visible {{ outline:none; }}
+.ff .demand {{ font-size:12.5px; color:var(--muted); margin-top:4px; }}
 .ff .warn {{ color:#B42318; font-size:13px; margin-top:4px; }}
 .ff .keep {{ color:#8A5A00; }}
 .ff .deal {{ color:var(--muted); }}
@@ -234,7 +235,7 @@ def css(team_slug: str, fonts: str = FONTS) -> str:
 # --- pieces ---------------------------------------------------------------------------------
 
 def team_band(slug: str, name: str, record: str, posture: str, team_id, stats: list,
-              extra: list | None = None, switch: str = "") -> str:
+              extra: list | None = None) -> str:
     """stats: [(value text, label), ...] shown on the right. extra: [(value, label), ...]
     added after the record in small type (conference rank, last 10, streak...)."""
     label = {"buyer": "Contender", "seller": "Seller", "middle": "Middle"}.get(posture, posture)
@@ -248,12 +249,7 @@ def team_band(slug: str, name: str, record: str, posture: str, team_id, stats: l
                       for v, lab in (extra or []))
             + '</div></div>'
             f'<div class="stats">{st}</div></div>')
-    if not switch:
-        return band
-    # The team picker lives in a <details> under the band: closed by default, opened by
-    # the "Switch team" button in the band's corner. No script needed.
-    return (f'<div class="head">{band}<details class="switch"><summary>Switch team</summary>'
-            f'<div class="drop">{switch}</div></details></div>')
+    return band
 
 
 def needs_block(needs: pd.DataFrame, top: int = 6) -> str:
@@ -359,10 +355,12 @@ def fills_row(r) -> str:
 
 
 def _shot(r) -> str:
+    """Headshot; initials only when there's no photo to show (h4: no initials behind it)."""
     pid = r.get("nba_player_id")
-    head = (f'<div class="head" style="background-image:url({HEADSHOT.format(pid=int(pid))})">'
-            '</div>' if pid is not None and not pd.isna(pid) else "")
-    return f'<div class="shot"><span class="ini">{esc(initials(r["player_name"]))}</span>{head}</div>'
+    if pid is not None and not pd.isna(pid):
+        return (f'<div class="shot"><div class="head" style="background-image:'
+                f'url({HEADSHOT.format(pid=int(pid))})"></div></div>')
+    return f'<div class="shot"><span class="ini">{esc(initials(r["player_name"]))}</span></div>'
 
 
 def _injury(r) -> str:
@@ -407,9 +405,18 @@ def _card(r, rank: int, team_ids: dict, tags: str, bar: str) -> str:
 <div class="tags">{tags}</div>
 <div class="row"><b>How:</b> {esc(how_line(r))}{
         f' <span class="keep">(costs {esc(short_name(keep))}, a keeper)</span>' if keep else ""}</div>
-{bar}
+{bar}{demand_line(r)}
 {"".join(f'<div class="warn">{esc(w)}</div>' for w in warn)}
 </div></div>"""
+
+
+def demand_line(r, at_least: int = 3) -> str:
+    """'Also a top-10 target for 17 other teams' when enough teams are chasing him."""
+    n = r.get("demand_other")
+    if n is None or pd.isna(n) or int(n) < at_least:
+        return ""
+    return (f'<div class="demand" title="How many other teams have him in their top 10 '
+            f'(default ranking)">Also a top-10 target for {int(n)} other teams</div>')
 
 
 def target_card(r, rank: int, team_ids: dict, need_labels: set[str]) -> str:
@@ -485,19 +492,20 @@ POSTURE_LABEL = {"buyer": "Contender", "middle": "Middle", "seller": "Seller"}
 
 TEAM_CSS = """<style>
 .stMainBlockContainer, .block-container { padding-top:3rem !important; }
-.ff .head { position:relative; }
-.ff details.switch > summary { list-style:none; position:absolute; top:12px; right:16px;
-  z-index:2; cursor:pointer; color:#fff; font:600 13px/1 'Source Sans 3',sans-serif;
-  padding:6px 12px; border-radius:999px; background:rgba(255,255,255,.18);
-  border:1px solid rgba(255,255,255,.35); }
+.ff details.switch { margin-left:auto; }
+.ff details.switch > summary { list-style:none; cursor:pointer; padding:8px 4px 8px 16px;
+  font:600 20px/1 'Barlow Condensed',sans-serif; opacity:.6; border-bottom:3px solid transparent;
+  margin-bottom:-1px; }
 .ff details.switch > summary::-webkit-details-marker { display:none; }
-.ff details.switch > summary::after { content:" ▾"; }
+.ff details.switch > summary::after { content:" ▾"; font-size:15px; }
+.ff details.switch[open] > summary { opacity:1; border-bottom-color:var(--team); }
 .ff details.switch[open] > summary::after { content:" ▴"; }
-.ff details.switch > summary:hover, .ff details.switch > summary:focus-visible {
-  background:rgba(255,255,255,.3); outline:none; }
-.ff details.switch .drop { padding:14px 0 4px; }
-.ff .head .band .stats { margin-top:22px; }
-.ff nav.pages { display:flex; gap:4px; margin:14px 0 4px; border-bottom:1px solid var(--line); }
+.ff details.switch > summary:hover, .ff details.switch > summary:focus-visible { opacity:1;
+  outline:none; }
+.ff details.switch .drop { position:absolute; left:0; right:0; top:100%; z-index:5;
+  background:#fff; padding:14px 12px 8px; border:1px solid var(--line); border-top:0;
+  border-radius:0 0 8px 8px; box-shadow:0 8px 20px rgba(0,0,0,.08); }
+.ff nav.pages { position:relative; display:flex; align-items:flex-end; gap:4px; margin:14px 0 4px; border-bottom:1px solid var(--line); }
 .ff nav.pages a { padding:8px 16px; color:inherit; text-decoration:none; opacity:.6;
   font:600 20px/1 'Barlow Condensed',sans-serif; border-bottom:3px solid transparent;
   margin-bottom:-1px; }
@@ -821,7 +829,8 @@ def roster_tile(r, href: str, through: str) -> str:
     """One player: headshot, name, position and minutes, box line, salary, trade status."""
     pid = r.get("player_id")
     face = (f'<i style="background-image:url({HEADSHOT.format(pid=int(pid))})"></i>'
-            if pid is not None and not pd.isna(pid) else "")
+            if pid is not None and not pd.isna(pid)
+            else f'<span>{esc(initials(r["player_name"]))}</span>')
     box = " ".join(f"<b>{_num1(r.get(k))}</b> {lab}" for k, lab in
                    (("pts", "pts"), ("reb", "reb"), ("ast", "ast")) if _num1(r.get(k)))
     mpg = _num1(r.get("mpg"))
@@ -837,7 +846,7 @@ def roster_tile(r, href: str, through: str) -> str:
                       hurt)
     return (f'<a class="tile" href="{esc(href)}" target="_self" '
             f'aria-label="Open {esc(r["player_name"])}">'
-            f'<div class="face"><span>{esc(initials(r["player_name"]))}</span>{face}</div>'
+            f'<div class="face">{face}</div>'
             f'<div><div class="nm" title="{esc(r["player_name"])}">{esc(r["player_name"])}</div>'
             f'<div class="ln">{esc(top)}</div>'
             + (f'<div class="ln">{box}</div>' if box else "")
@@ -894,12 +903,16 @@ def standings_strip(window: pd.DataFrame, current: str) -> str:
     return f'<nav class="strip" aria-label="Standings nearby">{"".join(cells)}</nav>'
 
 
-def page_nav(team: str, page: str, state: dict) -> str:
-    """'Targets | Team' under the banner; links keep the team and the filters."""
+def page_nav(team: str, page: str, state: dict, switch: str = "") -> str:
+    """'Targets | Team' under the banner, and 'Switch team' at the right end of the same row
+    (a <details>: the logo grid drops down below the row; no script needed). Links keep the
+    team and the filters."""
     from urllib.parse import urlencode
     items = []
     for key, label in (("targets", "Targets"), ("team", "Team")):
         q = {"team": team, **({"page": key} if key != "targets" else {}), **state}
         on = ' class="on" aria-current="page"' if key == page else ""
         items.append(f'<a href="?{esc(urlencode(q))}" target="_self"{on}>{label}</a>')
-    return f'<nav class="pages" aria-label="Pages">{"".join(items)}</nav>'
+    sw = (f'<details class="switch"><summary>Switch team</summary>'
+          f'<div class="drop">{switch}</div></details>' if switch else "")
+    return f'<nav class="pages" aria-label="Pages">{"".join(items)}{sw}</nav>'

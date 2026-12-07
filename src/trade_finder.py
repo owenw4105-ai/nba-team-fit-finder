@@ -808,7 +808,7 @@ def standings_window(st: pd.DataFrame, team: str, around: int = 2) -> pd.DataFra
 # --- pages (h3c): ?page=targets (default) | team ----------------------------------------
 
 PAGES = ("targets", "team")
-FILTER_KEYS = ("price", "how", "maxsal", "w")
+FILTER_KEYS = ("price", "how", "maxsal", "w", "ts")
 
 
 def pick_page(value) -> str:
@@ -830,7 +830,7 @@ def default_weights() -> list[int]:
             round(COST_MIX["move"] * 100)]
 
 
-def targets_from_url(targets: pd.DataFrame, qp) -> pd.DataFrame:
+def targets_from_url(targets: pd.DataFrame, qp, demand: pd.Series | None = None) -> pd.DataFrame:
     """The ranked, filtered target list the Targets page would show for these URL settings
     (used when a targets pop-up is opened while another page is showing)."""
     t = targets.copy()
@@ -847,4 +847,83 @@ def targets_from_url(targets: pd.DataFrame, qp) -> pd.DataFrame:
     keep = (t["price_tier"].isin(decode_price(qp.get("price"), tiers))
             & t["route"].isin(decode_how(qp.get("how"), routes))
             & (t["cap_hit"] <= decode_maxsal(qp.get("maxsal"), top, top) * 1e6))
-    return t[keep]
+    if demand is None:
+        return t[keep]
+    return order_targets(t[keep], demand, own_top_ids(targets), qp.get("ts") == "1")
+
+
+# --- demand across the league (h4) ------------------------------------------------------
+
+TOP_N = 10
+TEAM_SPECIFIC_STRENGTH = 0.25   # score points off per 100% of teams chasing him (h4 check)
+
+
+def league_targets(season="2026-27", folder: Path = PROCESSED_DIR) -> pd.DataFrame:
+    p = folder / f"league_targets_{season}.csv"
+    return pd.read_csv(p) if p.exists() else pd.DataFrame()
+
+
+def demand_counts(all_targets: pd.DataFrame, n: int = TOP_N) -> pd.Series:
+    """nba_player_id -> how many teams have him in their top n (default ranking)."""
+    if not len(all_targets):
+        return pd.Series(dtype=int)
+    top = (all_targets.sort_values("score", ascending=False).groupby("buyer").head(n))
+    ids = pd.to_numeric(top["nba_player_id"], errors="coerce").dropna().astype("int64")
+    return ids.value_counts()
+
+
+def add_demand(t: pd.DataFrame, demand: pd.Series, own_top: set | None = None) -> pd.DataFrame:
+    """Adds `demand` (teams with him in their top 10) and `demand_other` (other teams)."""
+    t = t.copy()
+    ids = pd.to_numeric(t["nba_player_id"], errors="coerce")
+    t["demand"] = ids.map(demand).fillna(0).astype(int)
+    own = ids.isin(own_top or set()).astype(int)
+    t["demand_other"] = (t["demand"] - own).clip(lower=0)
+    return t
+
+
+def team_specific(t: pd.DataFrame, n_teams: int = 30,
+                  strength: float = TEAM_SPECIFIC_STRENGTH) -> pd.DataFrame:
+    """Reorder so players fewer teams are chasing move up: score minus strength x the share
+    of teams with him in their top 10. Needs `demand` (add_demand). Who is realistic and
+    each player's own score are unchanged; only the order moves."""
+    if "demand" not in t or not len(t):
+        return t
+    adj = t["score"] - strength * t["demand"] / n_teams
+    return t.assign(_adj=adj).sort_values("_adj", ascending=False).drop(columns="_adj")
+
+
+def most_in_demand(all_targets: pd.DataFrame, n: int = TOP_N, k: int = 12) -> pd.DataFrame:
+    """The k players in the most teams' top n, with team, salary, price and role."""
+    d = demand_counts(all_targets, n)
+    if not len(d):
+        return pd.DataFrame()
+    info = (all_targets.assign(nba_player_id=pd.to_numeric(all_targets["nba_player_id"],
+                                                           errors="coerce"))
+            .drop_duplicates("nba_player_id").set_index("nba_player_id"))
+    top = d.head(k)
+    return pd.DataFrame({
+        "Player": info.loc[top.index, "player_name"].values,
+        "Team": [team_name(x) for x in info.loc[top.index, "team_slug"]],
+        "Top-10 target for": [f"{c} teams" for c in top.values],
+        "Salary": [money(x) for x in info.loc[top.index, "cap_hit"]],
+        "Price": [str(x)[2:] for x in info.loc[top.index, "price_tier"]],
+        "Role": info.loc[top.index, "role"].values,
+    })
+
+
+def order_targets(t: pd.DataFrame, demand: pd.Series, own_top: set,
+                  team_specific_on: bool = False) -> pd.DataFrame:
+    """Final order for the page: demand columns added, the team-specific reorder if on,
+    and players who'd come in on a two-way slot moved after everyone else (they stay in
+    the list and the table, but don't fill the top cards)."""
+    t = add_demand(t, demand, own_top)
+    if team_specific_on:
+        t = team_specific(t)
+    two_way = t["route"].eq("two-way slot")
+    return pd.concat([t[~two_way], t[two_way]])
+
+
+def own_top_ids(targets: pd.DataFrame, n: int = TOP_N) -> set:
+    top = targets.sort_values("score", ascending=False).head(n)
+    return set(pd.to_numeric(top["nba_player_id"], errors="coerce").dropna().astype("int64"))

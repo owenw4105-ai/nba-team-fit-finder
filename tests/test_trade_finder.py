@@ -478,3 +478,47 @@ def test_targets_from_url_matches_the_page_filters():
     assert len(cheap) and (cheap["cap_hit"] <= 5e6).all()
     only2 = tf.targets_from_url(t, {"price": "2"})
     assert set(s[0] for s in only2["price_tier"]) == {"2"}
+
+
+
+def _league():
+    rows = []
+    for b in ("a", "b", "c"):
+        for pid, sc in ((1, .9), (2, .8), (3, .7 if b == "a" else .1)):
+            rows.append({"buyer": b, "nba_player_id": float(pid), "score": sc,
+                         "player_name": f"P{pid}", "team_slug": "utah-jazz", "cap_hit": 2e6,
+                         "price_tier": "1 minimum", "role": "Big", "route": "salary matching"})
+    return pd.DataFrame(rows)
+
+
+def test_demand_counts_and_most_in_demand():
+    d = tf.demand_counts(_league(), n=2)
+    assert d.to_dict() == {1: 3, 2: 3}                     # P3 is only a's #3
+    assert tf.demand_counts(_league(), n=3)[3] == 3
+    m = tf.most_in_demand(_league(), n=2)
+    assert m["Player"].tolist() == ["P1", "P2"] and m.loc[0, "Top-10 target for"] == "3 teams"
+    assert m.loc[0, "Team"] == "Utah Jazz" and m.loc[0, "Price"] == "minimum"
+
+
+def test_team_specific_and_two_way_order():
+    t = pd.DataFrame({"nba_player_id": [1.0, 2.0, 3.0, 4.0], "score": [.80, .78, .60, .95],
+                      "route": ["salary matching"] * 3 + ["two-way slot"]})
+    demand = pd.Series({1: 30, 2: 1})
+    out = tf.order_targets(t, demand, own_top={1})
+    assert out["nba_player_id"].tolist() == [1.0, 2.0, 3.0, 4.0]     # two-way last
+    assert out["demand"].tolist() == [30, 1, 0, 0] and out["demand_other"].tolist() == [29, 1, 0, 0]
+    ts = tf.order_targets(t, demand, own_top={1}, team_specific_on=True)
+    assert ts["nba_player_id"].tolist() == [2.0, 3.0, 1.0, 4.0]      # .80 - .25 (all 30 teams) drops
+    assert ts["score"].tolist() == [.78, .60, .80, .95]               # scores themselves unchanged
+
+
+@pytest.mark.skipif(not LEAGUE, reason="run python -m src.league_targets first")
+def test_team_specific_toggle_from_the_url():
+    at = AppTest.from_file(PAGE, default_timeout=120)
+    at.query_params.update({"team": "oklahoma-city-thunder", "ts": "1"})
+    at.run()
+    assert not at.exception, at.exception
+    tog = next(x for x in at.toggle if x.label.startswith("Team-specific"))
+    assert tog.value and at.query_params["ts"] in ("1", ["1"])
+    tog.set_value(False).run()
+    assert "ts" not in at.query_params

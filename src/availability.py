@@ -55,6 +55,7 @@ REALISTIC_TIERS = (TIER_MINIMUM, TIER_SECONDS, TIER_SEVERAL, TIER_FIRST)
 AVAILABLE = "available"
 UNTOUCHABLE = "untouchable (top-3 minutes on a contender)"
 UNLIKELY = "unlikely (recent top-10 pick)"
+ROOKIE = "unlikely (this season's rookie)"   # h4: teams almost never move a rookie in year one
 # market map (d3): the owning team's own keep tiers (src.league_budgets)
 UNTOUCHABLE_OWNER = "untouchable (a core player for his team)"
 UNLIKELY_OWNER = "unlikely (his team would rather keep him)"
@@ -87,6 +88,7 @@ RULES = {
     "high_pie": 12.0,              # last season PIE at/above this: real asset
     # availability (2025-26 deadline evidence)
     "core_minutes_rank": 3,        # top-N minutes on a contender: untouchable
+    "rookies_unlikely": True,      # this season's draft class: unlikely, whatever the team
     "recent_drafts": 4,            # top-10 picks from this many drafts: unlikely ...
     "high_pick": 10,               # ... unless the team is a seller
     "likelihood_prior": 20,        # small groups pulled toward the overall trade rate
@@ -314,6 +316,9 @@ def availability_status(r: pd.Series, rules: dict, draft_year_now: int) -> str:
     if r.get("posture") == "buyer" and pd.notna(r.get("team_minutes_rank")) \
             and r["team_minutes_rank"] <= rules["core_minutes_rank"]:
         return UNTOUCHABLE
+    if rules.get("rookies_unlikely", True) and pd.notna(r.get("draft_year")) \
+            and int(r["draft_year"]) == draft_year_now:
+        return ROOKIE
     recent = (pd.notna(r.get("draft_year")) and pd.notna(r.get("draft_number"))
               and r["draft_year"] > draft_year_now - rules["recent_drafts"]
               and r["draft_number"] <= rules["high_pick"])

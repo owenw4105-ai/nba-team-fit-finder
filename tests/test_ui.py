@@ -199,13 +199,32 @@ def test_standings_strip():
     assert "1.5 GB" in h and "–" in h and ui.standings_strip(pd.DataFrame(), "x") == ""
 
 
-def test_band_with_switch_and_page_nav():
-    plain = ui.team_band("utah-jazz", "Utah Jazz", "5-18", "seller", 1610612762, [("1", "x")])
-    assert "<details" not in plain
-    h = ui.team_band("utah-jazz", "Utah Jazz", "5-18", "seller", 1610612762, [("1", "x")],
-                     switch="<nav>grid</nav>")
-    assert h.startswith('<div class="head"><div class="band">')
-    assert '<details class="switch"><summary>Switch team</summary><div class="drop"><nav>grid' in h
+def test_page_nav_with_switch():
     n = ui.page_nav("utah-jazz", "team", {"price": "2"})
     assert 'href="?team=utah-jazz&amp;price=2" target="_self">Targets' in n
     assert 'href="?team=utah-jazz&amp;page=team&amp;price=2" target="_self" class="on"' in n
+    assert "<details" not in n
+    n = ui.page_nav("utah-jazz", "targets", {}, switch="<nav>grid</nav>")
+    assert n.endswith('<details class="switch"><summary>Switch team</summary>'
+                      '<div class="drop"><nav>grid</nav></div></details></nav>')
+
+
+def test_no_initials_behind_a_headshot():
+    with_photo = pd.Series({"player_name": "Jay Huff", "nba_player_id": 1630643.0})
+    without = pd.Series({"player_name": "Jay Huff", "nba_player_id": float("nan")})
+    assert 'class="ini"' not in ui._shot(with_photo) and "1630643" in ui._shot(with_photo)
+    assert '<span class="ini">JH</span>' in ui._shot(without)
+    tile = ui.roster_tile(pd.Series({"player_name": "Jay Huff", "player_id": 1630643,
+                                     "cap_hit": 1e6}), "#", "")
+    assert "<span>JH</span>" not in tile
+    tile = ui.roster_tile(pd.Series({"player_name": "Jay Huff", "player_id": None,
+                                     "cap_hit": 1e6}), "#", "")
+    assert "<span>JH</span>" in tile
+
+
+def test_demand_line():
+    assert ui.demand_line(pd.Series({"demand_other": 17})) == (
+        '<div class="demand" title="How many other teams have him in their top 10 (default '
+        'ranking)">Also a top-10 target for 17 other teams</div>')
+    assert ui.demand_line(pd.Series({"demand_other": 2})) == ""
+    assert ui.demand_line(pd.Series({})) == ""
