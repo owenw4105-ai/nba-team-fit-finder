@@ -136,6 +136,25 @@ needed. Deliberately not modelled: Bird rights, cap holds, trade kickers, sign-a
 OKC's draft picks and trade exceptions are hand-entered in `data/manual/okc_draft_picks.csv`
 and `data/manual/okc_trade_exceptions.csv` (empty until the amounts are confirmed).
 
+## Update everything (one command)
+
+```bash
+python -m src.refresh
+python -m src.refresh --download
+python -m src.refresh --dry-run
+```
+The first rebuilds every output from what's already saved, with no network. The second
+first gets fresh NBA.com stats (about 21 requests: season-to-date minutes and standings,
+player index, box/advanced/pull-up/rim defense, play types, tracking), then rebuilds.
+The third lists the steps without running anything.
+
+Pages saved by hand (ESPN injuries, Spotrac trade exceptions and future picks) are picked
+up automatically from `~/Documents/NBA Fit Finder/` when the saved copy is newer than the
+last import. Spotrac salary pages are imported the usual way (`src.spotrac_ingestion
+--import`); the refresh reports how old they are. A step that fails stops the steps after
+it. The summary (steps, imports, stale pages, each team's top targets compared with before)
+is printed and saved to `data/refresh_log/<date>.txt`.
+
 ## This season so far (data only)
 
 ```bash
