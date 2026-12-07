@@ -215,6 +215,11 @@ def css(team_slug: str, fonts: str = FONTS) -> str:
 .ff .q {{ display:flex; align-items:center; gap:8px; margin-top:6px; font-size:13px; }}
 .ff .q .bar {{ flex:0 0 70px; height:6px; background:var(--wash); border-radius:3px; }}
 .ff .q .bar span {{ display:block; height:100%; border-radius:3px; background:var(--ink); }}
+.ff a.cardlink {{ display:block; color:inherit; text-decoration:none; border-radius:4px; }}
+.ff a.cardlink .card {{ transition:box-shadow .12s, transform .12s; height:100%; }}
+.ff a.cardlink:hover .card, .ff a.cardlink:focus-visible .card {{
+  box-shadow:0 0 0 2px var(--seller); }}
+.ff a.cardlink:focus-visible {{ outline:none; }}
 .ff .warn {{ color:#B42318; font-size:13px; margin-top:4px; }}
 .ff .keep {{ color:#8A5A00; }}
 .ff .deal {{ color:var(--muted); }}
@@ -445,15 +450,26 @@ def upside_card(r, rank: int, team_ids: dict) -> str:
                  why + _bar(score, f"Upside {score:.0%}" if pd.notna(score) else "Upside ?"))
 
 
-def cards(targets: pd.DataFrame, team_ids: dict, need_labels: set[str], n: int = 8) -> str:
+def linked(html: str, href: str, name: str) -> str:
+    """Wrap a card in a link (opens the player pop-up). No href -> the card unchanged."""
+    if not href:
+        return html
+    return (f'<a class="cardlink" href="{esc(href)}" target="_self" '
+            f'aria-label="Open {esc(name)}">{html}</a>')
+
+
+def cards(targets: pd.DataFrame, team_ids: dict, need_labels: set[str], n: int = 8,
+          href=None) -> str:
+    """href: row -> link for the card (None: cards aren't clickable)."""
     return '<div class="cards">' + "".join(
-        target_card(r, i + 1, team_ids, need_labels)
+        linked(target_card(r, i + 1, team_ids, need_labels), href(r) if href else "",
+               r["player_name"])
         for i, (_, r) in enumerate(targets.head(n).iterrows())) + "</div>"
 
 
-def upside_cards(upside: pd.DataFrame, team_ids: dict, n: int = 6) -> str:
+def upside_cards(upside: pd.DataFrame, team_ids: dict, n: int = 6, href=None) -> str:
     return '<div class="cards">' + "".join(
-        upside_card(r, i + 1, team_ids)
+        linked(upside_card(r, i + 1, team_ids), href(r) if href else "", r["player_name"])
         for i, (_, r) in enumerate(upside.head(n).iterrows())) + "</div>"
 
 
@@ -462,21 +478,25 @@ def upside_cards(upside: pd.DataFrame, team_ids: dict, n: int = 6) -> str:
 POSTURE_LABEL = {"buyer": "Contender", "middle": "Middle", "seller": "Seller"}
 
 TEAM_CSS = """<style>
-.ff .picker { display:grid; grid-template-columns:44px 1fr; gap:4px 10px; align-items:center;
-  margin:0 0 14px; }
-.ff .picker .conf { font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:15px;
+.stMainBlockContainer, .block-container { padding-top:3rem !important; }
+.ff .picker { display:grid; grid-template-columns:44px 1fr; gap:2px 10px; align-items:center;
+  margin:0 0 12px; }
+.ff .picker .conf { font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:16px;
   opacity:.6; }
-.ff .picker .row { display:flex; flex-wrap:wrap; gap:4px; margin:0; }
-.ff .picker a { display:flex; flex-direction:column; align-items:center; gap:1px;
-  width:46px; padding:4px 0 2px; border-radius:6px; border:2px solid transparent;
-  color:inherit; text-decoration:none; opacity:.55; filter:grayscale(.7);
+.ff .picker .row { display:grid; grid-template-columns:repeat(15,minmax(0,1fr)); gap:2px;
+  margin:0; }
+.ff .picker a { display:flex; flex-direction:column; align-items:center; gap:2px;
+  padding:5px 0 3px; border-radius:6px; border:2px solid transparent;
+  color:inherit; text-decoration:none; opacity:.7; filter:grayscale(.45);
   transition:opacity .12s, filter .12s; }
-.ff .picker i { width:28px; height:28px; background:center/contain no-repeat; }
-.ff .picker span { font:600 12px/1 'Barlow Condensed',sans-serif; letter-spacing:.02em; }
+.ff .picker i { width:44px; height:44px; max-width:90%; background:center/contain no-repeat; }
+.ff .picker span { font:600 13px/1 'Barlow Condensed',sans-serif; letter-spacing:.02em; }
 .ff .picker a:hover, .ff .picker a:focus-visible { opacity:1; filter:none;
   background:rgba(128,128,128,.1); outline:none; }
 .ff .picker a.on { opacity:1; filter:none; border-color:var(--team);
   background:rgba(128,128,128,.08); }
+@media (max-width:900px) { .ff .picker .row { grid-template-columns:repeat(8,minmax(0,1fr)); }
+  .ff .picker i { width:32px; height:32px; } }
 .ff table.tbl { border-collapse:collapse; width:100%; font-size:14px; }
 .ff table.tbl th { text-align:left; font-weight:600; font-size:12.5px; opacity:.65;
   padding:4px 8px; border-bottom:1px solid rgba(128,128,128,.35); }
@@ -507,8 +527,31 @@ TEAM_CSS = """<style>
   opacity:.6; text-decoration:line-through; padding-left:9px; }
 .ff .chip small { opacity:.75; font-size:11.5px; }
 .ff .chip .lock { font-size:11px; font-weight:700; letter-spacing:.02em; }
+.ff .pct { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+.ff .pct h3 { font-family:'Barlow Condensed',sans-serif; font-size:20px; margin:0 0 6px; }
+.ff .pr { display:grid; grid-template-columns:190px 1fr 62px; gap:10px; align-items:center;
+  padding:3px 0; font-size:13.5px; }
+.ff .pr .track { position:relative; height:6px; background:rgba(128,128,128,.22);
+  border-radius:3px; margin:0 12px; }
+.ff .pr .dot { position:absolute; top:50%; transform:translate(-50%,-50%); width:26px;
+  height:26px; border-radius:50%; color:#fff; font:700 12px/26px 'Source Sans 3',sans-serif;
+  text-align:center; border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.08); }
+.ff .pr .fill { position:absolute; left:0; top:0; bottom:0; border-radius:3px; opacity:.45; }
+.ff .pr .v { text-align:right; font-variant-numeric:tabular-nums; opacity:.8; }
+.ff .viewer { display:flex; align-items:baseline; gap:14px; }
+.ff .viewer .of { font-size:14px; opacity:.65; }
+.ff .ba { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.ff .ba h3 { font-family:'Barlow Condensed',sans-serif; font-size:20px; margin:0 0 4px; }
+.ff tr.leaving td { text-decoration:line-through; opacity:.5; }
+.ff tr.new td { font-weight:700; background:rgba(128,128,128,.12); }
+.ff .money { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:4px 0 16px; }
+.ff .money div { border-left:3px solid var(--team); padding:2px 0 2px 10px; }
+.ff .money .lab { font-size:12.5px; opacity:.7; }
+.ff .money .num { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:600; }
+.ff .money .chg { font-size:13px; opacity:.8; }
 .ff .legend { font-size:12.5px; opacity:.75; margin-top:8px; }
-@media (max-width:760px) { .ff .standings { grid-template-columns:1fr; } }
+@media (max-width:760px) { .ff .standings, .ff .pct, .ff .ba { grid-template-columns:1fr; }
+  .ff .money { grid-template-columns:1fr 1fr; } }
 </style>"""
 
 
@@ -619,3 +662,72 @@ def pick_grid(cells: dict, team_slug: str, team_ids: dict, first_year: int,
               'Stepien rule stops them trading now. Hover a pick for its full terms.</div>')
     return ('<table class="tbl picks"><tr><th></th><th>1st round</th><th>2nd round</th></tr>'
             + "".join(rows) + "</table>" + legend)
+
+
+# --- player viewer (h2) ----------------------------------------------------------------------
+
+def pct_color(p: float) -> str:
+    """Savant-style: blue at 0, grey at 50, red at 100."""
+    lo, mid, hi = (0x33, 0x61, 0xA6), (0xB4, 0xB4, 0xB4), (0xD2, 0x2D, 0x49)
+    a, b, t = (lo, mid, p / 50) if p <= 50 else (mid, hi, (p - 50) / 50)
+    return "#" + "".join(f"{round(x + (y - x) * t):02X}" for x, y in zip(a, b))
+
+
+def percentile_bars(rows: list[dict]) -> str:
+    """Offense and Defense side by side: one bar per skill metric, the dot shows the
+    percentile among league players (100 = best; lower-is-better metrics are flipped)."""
+    if not rows:
+        return '<p class="why">No skill data for this player yet.</p>'
+    cols = []
+    for group in ("Offense", "Defense"):
+        g = [r for r in rows if r["group"] == group]
+        if not g:
+            continue
+        bars = "".join(
+            f'<div class="pr" title="{esc(r["label"])}: {esc(r["value"])}, better than '
+            f'{r["pct"]}% of {r["n"]} players"><div>{esc(r["label"])}</div>'
+            f'<div class="track"><span class="fill" style="width:{r["pct"]}%;'
+            f'background:{pct_color(r["pct"])}"></span><span class="dot" style="left:'
+            f'{r["pct"]}%;background:{pct_color(r["pct"])}">{r["pct"]}</span></div>'
+            f'<div class="v">{esc(r["value"])}</div></div>' for r in g)
+        cols.append(f"<div><h3>{group}</h3>{bars}</div>")
+    return '<div class="pct">' + "".join(cols) + "</div>"
+
+
+def _mpg(x) -> str:
+    return "" if pd.isna(x) else f"{float(x):.1f}"
+
+
+def _roster_rows(df: pd.DataFrame, flag: str) -> str:
+    return "".join(
+        f'<tr class="{flag if r.get(flag) else ""}"><td>{esc(r["player_name"])}</td>'
+        f'<td>{esc(r["pos"]) if isinstance(r["pos"], str) else ""}</td>'
+        f'<td class="n">{_mpg(r["mpg"])}</td><td class="n">{money(r["cap_hit"])}</td></tr>'
+        for _, r in df.iterrows())
+
+
+def _money_box(label: str, pair: tuple, better_lower: bool = True) -> str:
+    a, b = pair
+    d = b - a
+    sign = "+" if d > 0 else "−" if d < 0 else ""
+    chg = "no change" if abs(d) < 1 else f"{sign}{money(abs(d))}"
+    return (f'<div><div class="lab">{esc(label)}</div><div class="num">{money(b)}</div>'
+            f'<div class="chg">from {money(a)} ({chg})</div></div>')
+
+
+def trade_preview(p: dict, buyer: str, seller_name: str) -> str:
+    """Money strip, then the roster before (leaving players struck through) and after
+    (the new player in bold)."""
+    head = "".join([
+        _money_box("Apron salary", p["apron"]),
+        _money_box("Luxury tax bill", p["tax_bill"]),
+        _money_box("Room under 2nd apron", p["room_second_apron"]),
+        f'<div><div class="lab">Standard roster</div><div class="num">{p["roster"][1]}/15</div>'
+        f'<div class="chg">from {p["roster"][0]}/15</div></div>'])
+    th = '<tr><th>Player</th><th>Pos</th><th class="n">MPG</th><th class="n">Salary</th></tr>'
+    before = p["before"].rename(columns={"leaving": "leaving"})
+    return (f'<div class="money">{head}</div><div class="ba">'
+            f'<div><h3>{esc(buyer)} now</h3><table class="tbl">{th}'
+            + _roster_rows(before, "leaving") + "</table></div>"
+            f'<div><h3>After the trade</h3><table class="tbl">{th}'
+            + _roster_rows(p["after"], "new") + "</table></div></div>")

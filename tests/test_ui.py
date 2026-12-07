@@ -134,3 +134,43 @@ def test_pick_grid():
     assert "~#11" in h and "LOCKED" in h and "chip owed" in h and "Owed to MIA" in h
     assert "chip acq cond" in h and "60% likely" in h and "1610612743" in h
     assert h.count(">none<") == 1                       # 2028 2nd: nothing
+
+
+# --- player viewer (h2) -------------------------------------------------------------------
+
+def test_pct_color_ends_and_middle():
+    assert ui.pct_color(0) == "#3361A6" and ui.pct_color(100) == "#D22D49"
+    assert ui.pct_color(50) == "#B4B4B4"
+
+
+def test_percentile_bars():
+    rows = [{"group": "Offense", "metric": "ast_pct", "label": "AST%", "value": "30%",
+             "pct": 88, "n": 300},
+            {"group": "Defense", "metric": "blk_per100", "label": "blk/100", "value": "4.2",
+             "pct": 3, "n": 280}]
+    h = ui.percentile_bars(rows)
+    assert ">Offense<" in h and ">Defense<" in h and "left:88%" in h and ">3<" in h
+    assert "better than 88% of 300 players" in h
+    assert "No skill data" in ui.percentile_bars([])
+
+
+def test_trade_preview_html():
+    p = {"apron": (200e6, 201e6), "tax_bill": (5e6, 5e6), "room_second_apron": (10e6, 9e6),
+         "roster": (15, 14),
+         "before": pd.DataFrame({"player_name": ["A", "B"], "pos": ["PG", "C"],
+                                 "mpg": [30.0, 10.0], "cap_hit": [10e6, 5e6],
+                                 "leaving": [False, True]}),
+         "after": pd.DataFrame({"player_name": ["A", "N"], "pos": ["PG", None],
+                                "mpg": [30.0, float("nan")], "cap_hit": [10e6, 6e6],
+                                "new": [False, True]})}
+    h = ui.trade_preview(p, "Oklahoma City Thunder", "Utah Jazz")
+    assert '<tr class="leaving"><td>B</td>' in h and '<tr class="new"><td>N</td>' in h
+    assert "no change" in h and "14/15" in h and "from 15/15" in h
+
+
+def test_cards_can_be_links():
+    t = pd.DataFrame({"player_name": ["A & B"]})
+    assert ui.linked("<div>x</div>", "", "A") == "<div>x</div>"
+    h = ui.linked("<div>x</div>", "?team=t&player=1", "A & B")
+    assert h.startswith('<a class="cardlink" href="?team=t&amp;player=1" target="_self"')
+    assert 'aria-label="Open A &amp; B"' in h

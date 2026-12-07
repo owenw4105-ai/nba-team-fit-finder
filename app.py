@@ -7,6 +7,9 @@ The whole app. Read-only view of the files built by the steps in the README. The
 v1 fit-score page was removed from the app at Owen's request (2026-12-06); its model code
 stays in src/ for reference.
 """
+import inspect
+
+import pandas as pd
 import streamlit as st
 
 from src import trade_finder as tf
@@ -80,89 +83,201 @@ with st.expander("All needs, with the reasoning"):
 
 # ---------------------------------------------------------------- targets
 st.html('<div class="ff"><h2>Targets</h2></div>')
-tab_now, tab_up, tab_detail = st.tabs(["Help now", "Upside bets", "Player detail"])
+tab_now, tab_up = st.tabs(["Help now", "Upside bets"])
+qp = st.query_params
 
 with tab_now:
     from src.targets import COST_MIX, QUALITY_MIX, WEIGHTS
     t = b.targets.copy()
+    weights_list = None
     if tf.can_rescore(t):
+        w_default = [int(WEIGHTS["need"] * 100), int(WEIGHTS["quality"] * 100),
+                     int(WEIGHTS["cost"] * 100), int(QUALITY_MIX["skill"] * 100),
+                     round(COST_MIX["price"] * 100), round(COST_MIX["tax"] * 100),
+                     round(COST_MIX["move"] * 100)]
+        w0 = tf.decode_weights(qp.get("w"), w_default)
         with st.expander("Adjust the ranking (weights)"):
             st.caption("Defaults are hand-set starting points. Each group is rescaled to "
                        "add up to 100%, so only the balance between sliders matters.")
             w1, w2, w3 = st.columns(3)
-            weights = {"need": w1.slider("Need fit", 0, 100, int(WEIGHTS["need"] * 100), 5),
-                       "quality": w2.slider("Quality", 0, 100,
-                                            int(WEIGHTS["quality"] * 100), 5),
-                       "cost": w3.slider("Cost & availability", 0, 100,
-                                         int(WEIGHTS["cost"] * 100), 5)}
+            weights = {"need": w1.slider("Need fit", 0, 100, w0[0], 5, key=f"w_need_{team}"),
+                       "quality": w2.slider("Quality", 0, 100, w0[1], 5,
+                                            key=f"w_quality_{team}"),
+                       "cost": w3.slider("Cost & availability", 0, 100, w0[2], 5,
+                                         key=f"w_cost_{team}")}
             q1, c1, c2, c3 = st.columns(4)
-            skill = q1.slider("Quality: role skill vs PIE (% role skill)", 0, 100,
-                              int(QUALITY_MIX["skill"] * 100), 5)
-            cost = {"price": c1.slider("Cost: price tier", 0, 100,
-                                       round(COST_MIX["price"] * 100), 5),
-                    "tax": c2.slider("Cost: luxury tax", 0, 100,
-                                     round(COST_MIX["tax"] * 100), 5),
-                    "move": c3.slider("Cost: likely to move", 0, 100,
-                                      round(COST_MIX["move"] * 100), 5)}
+            skill = q1.slider("Quality: role skill vs PIE (% role skill)", 0, 100, w0[3], 5,
+                              key=f"w_skill_{team}")
+            cost = {"price": c1.slider("Cost: price tier", 0, 100, w0[4], 5,
+                                       key=f"w_price_{team}"),
+                    "tax": c2.slider("Cost: luxury tax", 0, 100, w0[5], 5,
+                                     key=f"w_tax_{team}"),
+                    "move": c3.slider("Cost: likely to move", 0, 100, w0[6], 5,
+                                      key=f"w_move_{team}")}
         t = tf.rescore(t, weights, {"skill": skill, "pie": 100 - skill}, cost)
+        weights_list = [weights["need"], weights["quality"], weights["cost"], skill,
+                        cost["price"], cost["tax"], cost["move"]]
         shares = {k: v / (sum(weights.values()) or 1) for k, v in weights.items()}
         rank_note = (f"Ranked {shares['need']:.0%} need fit (now + lasting), "
                      f"{shares['quality']:.0%} quality ({skill}% role skill, "
                      f"{100 - skill}% PIE), {shares['cost']:.0%} cost & availability.")
     else:
+        w_default = None
         rank_note = ("Ranked 60% need fit, 30% quality, 10% cost (rebuild targets to "
                      "adjust the weights).")
     f1, f2, f3 = st.columns(3)
     tiers = sorted(t["price_tier"].dropna().unique())
-    pick_tiers = f1.multiselect("Price", tiers, default=tiers, format_func=lambda s: s[2:],
-                                key=f"price_{team}")
     routes = sorted(t["route"].dropna().unique())
-    pick_routes = f2.multiselect("How", routes, default=routes, key=f"how_{team}")
-    max_sal = f3.slider("Max salary ($M)", 0.0, float(round(t["cap_hit"].max() / 1e6 + 0.5)),
-                        float(round(t["cap_hit"].max() / 1e6 + 0.5)), 0.5,
+    sal_top = float(round(t["cap_hit"].max() / 1e6 + 0.5))
+    pick_tiers = f1.multiselect("Price", tiers, default=tf.decode_price(qp.get("price"), tiers),
+                                format_func=lambda s: s[2:], key=f"price_{team}")
+    pick_routes = f2.multiselect("How", routes, default=tf.decode_how(qp.get("how"), routes),
+                                 key=f"how_{team}")
+    max_sal = f3.slider("Max salary ($M)", 0.0, sal_top,
+                        tf.decode_maxsal(qp.get("maxsal"), sal_top, sal_top), 0.5,
                         key=f"maxsal_{team}")
     t = t[t["price_tier"].isin(pick_tiers) & t["route"].isin(pick_routes)
           & (t["cap_hit"] <= max_sal * 1e6)]
-    st.caption(f"{len(t)} realistic players. {rank_note}")
-    st.html('<div class="ff">' + ui.cards(t, team_ids, need_labels, 8) + "</div>")
+    url_state = tf.encode_state(pick_tiers, tiers, pick_routes, routes, max_sal, sal_top,
+                                weights_list, w_default)
+    st.caption(f"{len(t)} realistic players. {rank_note} Click a card for the full view.")
+    st.html('<div class="ff">' + ui.cards(
+        t, team_ids, need_labels, 8,
+        href=lambda r: tf.player_link(team, r.get("nba_player_id"), "targets", url_state))
+        + "</div>")
     with st.expander(f"All {len(t)} players"):
         st.dataframe(tf.targets_view(t), hide_index=True, width="stretch", height=520)
 
 with tab_up:
     st.caption("Young players not getting minutes on bad teams: on a seller (.400 or worse), "
                "out of the rotation. Ranked 30% youth, 30% draft pedigree, 20% cheap years, "
-               "20% talent signs. This season's rookies and recent top-10 picks are left out.")
+               "20% talent signs. This season's rookies and recent top-10 picks are left out. "
+               "Click a card for the full view.")
     if len(b.upside):
-        st.html(ui.css(team) + '<div class="ff">' + ui.upside_cards(b.upside, team_ids, 6)
-                + "</div>")
+        st.html(ui.css(team) + '<div class="ff">' + ui.upside_cards(
+            b.upside, team_ids, 6,
+            href=lambda r: tf.player_link(team, r.get("nba_player_id"), "upside", url_state))
+            + "</div>")
         with st.expander(f"All {len(b.upside)} players"):
             st.dataframe(tf.upside_view(b.upside), hide_index=True, width="stretch",
                          height=520)
     else:
         st.info("No young players out of the rotation on sellers right now.")
 
-with tab_detail:
-    names = list(dict.fromkeys(list(b.targets["player_name"]) + list(b.upside["player_name"])))
-    name = st.selectbox("Player", names, key=f"player_{team}")
-    d = tf.player_detail(b, name)
-    if d:
-        row = b.targets[b.targets["player_name"] == name]
-        if len(row):
-            st.html('<div class="ff" style="max-width:640px">'
-                    + ui.target_card(row.iloc[0], int(row.index[0]) + 1, team_ids, need_labels)
-                    + "</div>")
-        st.markdown(f"### {d['name']}")
-        st.markdown(f"**Team:** {d['team']}  \n**Contract:** {d['contract']}  \n"
-                    f"**Tradable now:** {d['tradable']}")
-        st.markdown(f"**Price:** {d['price']}"
-                    + (f"  \n**Deal:** {d['deal']}" if d.get("deal") else "")
-                    + (f"  \n**Availability:** {d['status']}" if d.get("status") else ""))
-        st.markdown(f"**How {tf.team_name(team)} gets him:** {d['route']}  \n**Luxury tax:** {d['tax']}"
-                    + (f"  \n**Roster:** {d['roster']}" if d["roster"] else "")
-                    + (f"  \n**Packages:** {d['packages']}" if d.get("packages") else ""))
-        st.markdown(f"**Minutes:** {d['minutes']}"
-                    + (f" ({d['minutes_last']})" if d["minutes_last"] else ""))
-        st.markdown(f"**Offense:** {d['offense']}  \n**Defense (activity):** {d['defense']}")
+# Keep the URL in step with the page, so a reload (or a shared link) comes back the same.
+_keep = {k: qp[k] for k in ("player", "list") if k in qp}
+qp.from_dict({"team": team, **url_state, **_keep})
+
+
+# ---------------------------------------------------------------- player pop-up (h3)
+POOLS = {"targets": ("Targets", t), "upside": ("Upside bets", b.upside)}
+
+
+def _set_player(kind, pid):
+    st.session_state["popup_for"] = (team, kind, str(pid))
+    st.query_params["player"] = str(pid)
+    st.query_params["list"] = kind
+
+
+def _move(kind, names_ids, delta):
+    cur = st.session_state["popup_for"][2]
+    _set_player(kind, tf.step(names_ids, cur, delta))
+
+
+def _close():
+    st.session_state["popup_for"] = None
+    for k in ("player", "list"):
+        if k in st.query_params:
+            del st.query_params[k]
+
+
+def player_body(kind: str):
+    label, pool = POOLS[kind]
+    ids = [str(int(x)) for x in pd.to_numeric(pool["nba_player_id"], errors="coerce").dropna()]
+    pid = st.session_state["popup_for"][2]
+    pos = tf.find_player(pool, pid)
+    if pos is None:
+        st.warning("This player isn't in the list any more (check the filters).")
+        return
+    row = pool.iloc[pos]
+    nav = st.columns([1, 3, 1])
+    nav[0].button("← Prev", on_click=_move, args=(kind, ids, -1), width="stretch")
+    nav[1].markdown(f"<div style='text-align:center;padding-top:6px;opacity:.7'>"
+                    f"{pos + 1} of {len(pool)} · {label.lower()}</div>",
+                    unsafe_allow_html=True)
+    nav[2].button("Next →", on_click=_move, args=(kind, ids, 1), width="stretch")
+    card = (ui.target_card(row, pos + 1, team_ids, need_labels) if kind == "targets"
+            else ui.upside_card(row, pos + 1, team_ids))
+    st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">' + card + "</div>")
+    name, ppid = row["player_name"], row.get("nba_player_id")
+    p_over, p_pct, p_stats, p_trade = st.tabs(
+        ["Overview", "Percentiles", "Season stats", "If this trade happens"])
+    with p_over:
+        d = tf.player_detail(b, name)
+        if d:
+            st.markdown(f"**Team:** {d['team']}  \n**Contract:** {d['contract']}  \n"
+                        f"**Tradable now:** {d['tradable']}")
+            st.markdown(f"**Price:** {d['price']}"
+                        + (f"  \n**Deal:** {d['deal']}" if d.get("deal") else "")
+                        + (f"  \n**Availability:** {d['status']}" if d.get("status") else ""))
+            st.markdown(f"**How {tf.team_name(team)} gets him:** {d['route']}  \n"
+                        f"**Luxury tax:** {d['tax']}"
+                        + (f"  \n**Roster:** {d['roster']}" if d["roster"] else "")
+                        + (f"  \n**Packages:** {d['packages']}" if d.get("packages") else ""))
+            st.markdown(f"**Minutes:** {d['minutes']}"
+                        + (f" ({d['minutes_last']})" if d["minutes_last"] else ""))
+            st.markdown(f"**Offense:** {d['offense']}  \n"
+                        f"**Defense (activity):** {d['defense']}")
+        else:
+            st.caption("No details for this player.")
+    with p_pct:
+        rows = tf.percentile_rows(ppid, tf.skills(), tf.minutes_now())
+        st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">' + ui.percentile_bars(rows)
+                + "</div>")
+        if rows:
+            st.caption(f"Percentile among league players with {tf.MIN_MINUTES}+ minutes "
+                       "this season; 100 is best (for turnovers, points allowed and "
+                       "opponents' rim FG%, lower is better, so the scale is flipped). "
+                       "Play-type numbers are shrunk toward average on small samples. "
+                       "Hover a bar for the exact value.")
+    with p_stats:
+        stats = tf.season_stats()
+        lines = tf.season_lines(stats, ppid)
+        if not len(stats):
+            st.info("No season stats yet: run `python -m src.season_stats`.")
+        elif len(lines):
+            st.dataframe(lines, hide_index=True, width="stretch")
+            st.caption("Per game, from NBA.com. Shooting percentages are from the totals.")
+        else:
+            st.info("No NBA games this season or last.")
+    with p_trade:
+        prev = tf.trade_preview(b, row, tf.roster_view(team))
+        if prev["missing_out"]:
+            st.warning("Not on the current roster, so not removed: "
+                       + ", ".join(prev["missing_out"]))
+        how = ui.how_line(row)
+        if how:
+            st.markdown(f"**The deal:** {how}")
+        if prev["fills"]:
+            st.markdown("**Needs it fills:** " + ", ".join(ui.short(f) for f in prev["fills"]))
+        st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">'
+                + ui.trade_preview(prev, tf.team_name(team), tf.team_name(row["team_slug"]))
+                + "</div>")
+        st.caption("Money uses this season's salaries: incoming minus outgoing. Minutes are "
+                   "this season's, for both teams. This doesn't guess how minutes would be "
+                   "split after the trade.")
+
+
+_kind = qp.get("list", "targets")
+_pid = qp.get("player")
+if _pid and _kind in POOLS:
+    if st.session_state.get("popup_for") != (team, _kind, str(_pid)):
+        st.session_state["popup_for"] = (team, _kind, str(_pid))
+        _opts = {"width": "large"}
+        if "on_dismiss" in inspect.signature(st.dialog).parameters:
+            _opts["on_dismiss"] = _close      # closing the pop-up clears ?player from the URL
+        st.dialog(f"{tf.team_name(team)}: {POOLS[_kind][0].lower()}", **_opts)(player_body)(
+            _kind)
 
 # ---------------------------------------------------------------- the team (reference)
 st.html('<div class="ff"><h2>The team</h2></div>')

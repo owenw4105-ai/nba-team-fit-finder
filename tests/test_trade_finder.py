@@ -46,16 +46,15 @@ def test_budget_matches_okc_numbers():
 
 
 @pytest.mark.skipif(not HAVE_DATA, reason="build steps 2-6 first")
-def test_page_runs_and_detail_works():
+def test_page_runs_without_a_player_open():
     at = AppTest.from_file(PAGE, default_timeout=120).run()
     assert not at.exception, at.exception
-    assert [t.label for t in at.tabs] == ["Help now", "Upside bets", "Player detail",
+    assert [t.label for t in at.tabs] == ["Help now", "Upside bets",
                                           "Roster", "Draft picks", "Standings"]
     assert len(at.metric) == 3          # cap details (the header numbers are HTML)
-    player = lambda: next(sb for sb in at.selectbox if sb.label == "Player")  # noqa: E731
-    for name in player().options[:3]:
-        player().select(name).run()
-        assert not at.exception, at.exception
+    cards = " ".join(h.proto.body for h in at.get("html"))
+    assert 'class="cardlink" href="?team=oklahoma-city-thunder&amp;list=targets&amp;player=' \
+        in cards
 
 
 def test_app_without_data_says_what_to_build(monkeypatch):
@@ -274,3 +273,130 @@ def test_roster_view(tmp_path):
     assert r.iloc[2]["through"] == "two-way"
     t = tf.roster_table(r)
     assert t.loc[2, "Salary"] == "two-way" and t.loc[0, "Salary"] == "$40.0M"
+
+
+# --- player viewer (h2) -------------------------------------------------------------------
+
+def test_step_wraps_around():
+    n = ["a", "b", "c"]
+    assert tf.step(n, "a", 1) == "b" and tf.step(n, "c", 1) == "a"
+    assert tf.step(n, "a", -1) == "c" and tf.step(n, "zzz", 1) == "a"
+    assert tf.step([], "a", 1) is None
+
+
+@pytest.mark.skipif(not LEAGUE, reason="run python -m src.league_targets first")
+@pytest.mark.parametrize("kind", ["targets", "upside"])
+def test_player_popup_opens_from_the_url_and_flips(kind):
+    b = tf.load_team("oklahoma-city-thunder")
+    pool = b.targets if kind == "targets" else b.upside
+    pid = str(int(pool["nba_player_id"].dropna().iloc[0]))
+    at = AppTest.from_file(PAGE, default_timeout=120)
+    at.query_params.update({"team": "oklahoma-city-thunder", "list": kind, "player": pid})
+    at.run()
+    assert not at.exception, at.exception
+    labels = [t.label for t in at.tabs]
+    assert labels[-4:] == ["Overview", "Percentiles", "Season stats", "If this trade happens"]
+    assert any(f"1 of {len(pool)}" in m.value for m in at.markdown)
+    next(x for x in at.button if x.label == "Next →").click().run()
+    assert not at.exception, at.exception
+    second = str(int(pool["nba_player_id"].dropna().iloc[1]))
+    assert at.session_state["popup_for"][2] == second and at.query_params["player"] in (second, [second])
+
+
+@pytest.mark.skipif(not LEAGUE, reason="run python -m src.league_targets first")
+def test_filters_come_back_from_the_url():
+    at = AppTest.from_file(PAGE, default_timeout=120)
+    at.query_params.update({"team": "oklahoma-city-thunder", "price": "2", "maxsal": "10"})
+    at.run()
+    assert not at.exception, at.exception
+    price = next(m for m in at.multiselect if m.label == "Price")
+    assert [v[0] for v in price.value] == ["2"]
+    assert next(s for s in at.slider if s.label == "Max salary ($M)").value == 10.0
+    assert at.query_params["price"] in ("2", ["2"]) and at.query_params["maxsal"] in ("10", ["10"])
+
+
+def test_outgoing_names():
+    assert tf.outgoing_names("Kenrich Williams + Nikola Topic (from Jan 8)") == \
+        ["Kenrich Williams", "Nikola Topic"]
+    assert tf.outgoing_names("Mouhamed Gueye") == ["Mouhamed Gueye"]
+    assert tf.outgoing_names(float("nan")) == [] and tf.outgoing_names("") == []
+
+
+def test_percentile_rows_flip_lower_is_better():
+    sk = pd.DataFrame({"player_id": [1, 2, 3, 4, 5], "m_tov_pct": [8.0, 10, 12, 14, 16],
+                       "m_ast_pct": [30.0, 10, 20, 15, 25], "m_rel_ts": [None] * 5})
+    minutes = pd.Series({1: 500, 2: 500, 3: 500, 4: 500, 5: 50})
+    rows = {r["metric"]: r for r in tf.percentile_rows(1, sk, minutes)}
+    assert set(rows) == {"tov_pct", "ast_pct"}          # no value -> no bar
+    assert rows["ast_pct"]["pct"] == 88 and rows["ast_pct"]["n"] == 4   # player 5 left out
+    assert rows["tov_pct"]["pct"] == 88                  # fewest turnovers = best
+    assert rows["ast_pct"]["value"] == "30%" and rows["tov_pct"]["group"] == "Offense"
+    assert tf.percentile_rows(99, sk) == [] and tf.percentile_rows(float("nan"), sk) == []
+
+
+def test_season_lines():
+    st_ = pd.DataFrame({"season": ["2025-26", "2026-27"], "player_id": [7, 7],
+                        "team": ["UTA", "OKC"], "gp": [70, 20], "mpg": [30.0, 25.0],
+                        "pts": [20.0, 15.0], "reb": [5.0, 4.0], "ast": [3.0, 2.0],
+                        "stl": [1.0, 1.0], "blk": [0.5, 0.5], "tov": [2.0, 1.0],
+                        "fg_pct": [0.481, 0.5], "fg3a": [5.0, 4.0], "fg3_pct": [0.37, 0.4],
+                        "ft_pct": [0.8, 0.9], "ts_pct": [0.6, 0.62],
+                        "plus_minus": [None, None]})
+    v = tf.season_lines(st_, 7)
+    assert v["Season"].tolist() == ["2026-27", "2025-26"] and v.loc[1, "FG%"] == 48.1
+    assert "+/-" not in v                                # empty column dropped
+    assert not len(tf.season_lines(st_, 8)) and not len(tf.season_lines(pd.DataFrame(), 7))
+
+
+def _bundle_for_preview():
+    cap = pd.Series({"apron_salaries": 200_000_000, "tax_salaries": 195_000_000,
+                     "standard_players": 3, "two_way_players": 1})
+    empty = pd.DataFrame()
+    return tf.Bundle(cap, empty, empty, empty, empty, empty, empty, empty, "2026-12-06")
+
+
+def test_trade_preview_money_and_roster():
+    roster = pd.DataFrame({"player_name": ["Star", "Bench A", "Bench B", "Two Way"],
+                           "pos": ["PG", "C", "SF", "SG"], "mpg": [34.0, 12.0, 8.0, 5.0],
+                           "cap_hit": [40e6, 5e6, 3e6, None],
+                           "two_way": [False, False, False, True]})
+    target = pd.Series({"player_name": "New Guy", "position": "SF", "mpg_now": 20.0,
+                        "cap_hit": 9e6, "send_out": "Bench A + Bench B (from Jan 8)",
+                        "route": "salary matching", "fills": "Spot-up spacer; Connector",
+                        "send_picks": "2030 OKC 2nd"})
+    p = tf.trade_preview(_bundle_for_preview(), target, roster)
+    assert p["out"] == ["Bench A", "Bench B"] and not p["missing_out"]
+    assert p["apron"] == (200_000_000, 201_000_000) and p["roster"] == (3, 2)
+    assert p["after"]["player_name"].tolist() == ["Star", "New Guy"]
+    assert p["before"]["leaving"].tolist() == [False, True, True]
+    assert p["fills"] == ["Spot-up spacer", "Connector"] and p["picks"] == "2030 OKC 2nd"
+    assert p["tax_bill"][1] >= p["tax_bill"][0]
+    exc_target = target.drop("send_out")
+    exc_target["route"] = "picks only (trade exception)"
+    exc = tf.trade_preview(_bundle_for_preview(), exc_target, roster)
+    assert exc["roster"] == (3, 4) and exc["apron"][1] == 209_000_000
+
+
+def test_url_state_round_trip():
+    tiers = ["1 minimum", "2 one or two seconds", "3 several seconds"]
+    routes = ["picks only (trade exception)", "salary matching", "two-way slot"]
+    assert tf.encode_state(tiers, tiers, routes, routes, 50, 50, [1, 2], [1, 2]) == {}
+    st_ = tf.encode_state(tiers[1:], tiers, routes[:2], routes, 12.5, 50, [5, 2], [1, 2])
+    assert st_ == {"price": "23", "how": "0,1", "maxsal": "12.5", "w": "5-2"}
+    assert tf.decode_price(st_["price"], tiers) == tiers[1:]
+    assert tf.decode_how(st_["how"], routes) == routes[:2]
+    assert tf.decode_maxsal(st_["maxsal"], 50, 50) == 12.5
+    assert tf.decode_maxsal("junk", 50, 50) == 50 and tf.decode_maxsal("99", 50, 50) == 50
+    assert tf.decode_weights("5-2", [1, 2]) == [5, 2]
+    assert tf.decode_weights("5-2-3", [1, 2]) == [1, 2] and tf.decode_weights(None, [1]) == [1]
+    assert tf.decode_price(None, tiers) == tiers and tf.decode_price("none", tiers) == []
+    assert tf.encode_state([], tiers, routes, routes, 50, 50)["price"] == "none"
+
+
+def test_player_link_and_find():
+    assert tf.player_link("utah-jazz", 1630541.0, "targets", {"price": "23"}) == \
+        "?team=utah-jazz&list=targets&player=1630541&price=23"
+    assert tf.player_link("utah-jazz", float("nan"), "targets", {}) == ""
+    pool = pd.DataFrame({"nba_player_id": [5.0, None, 7.0]})
+    assert tf.find_player(pool, "7") == 2 and tf.find_player(pool, "9") is None
+    assert tf.find_player(pool, None) is None

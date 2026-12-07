@@ -552,3 +552,210 @@ def pick_summary(values: pd.DataFrame, team: str) -> dict:
 def pick_values(season="2026-27", folder: Path = PROCESSED_DIR) -> pd.DataFrame:
     p = folder / f"pick_values_{season}.csv"
     return pd.read_csv(p) if p.exists() else pd.DataFrame()
+
+
+# --- player viewer (h2): flip-through, percentiles, season lines, trade preview -----------
+
+def step(names: list, current, delta: int):
+    """The name `delta` places from `current` in `names`, wrapping around the ends.
+    Unknown current -> the first name."""
+    if not names:
+        return None
+    i = names.index(current) if current in names else -delta if delta > 0 else 0
+    return names[(i + delta) % len(names)]
+
+
+SKILL_GROUPS = {
+    "Offense": ["creation_ppp", "spot_ppp", "movement_ppp", "finish_ppp", "attack_ppp",
+                "post_ppp", "drive_pts", "rel_ts", "ast_pct", "tov_pct", "pullup_efg",
+                "cs3_pct", "cs_3pa_36", "ft_pct", "orb_pct"],
+    "Defense": ["opp_usg_pctile", "pts_vs_exp", "deflections_36", "stl_per100", "blk_per100",
+                "contests_2pt_36", "contests_3pt_36", "rim_diff", "drb_pct"],
+}
+MIN_MINUTES = 200      # league players with at least this many minutes form the comparison
+
+
+def skills(season="2026-27", folder: Path = PROCESSED_DIR) -> pd.DataFrame:
+    p = folder / f"skills_{season}.csv"
+    return pd.read_csv(p) if p.exists() else pd.DataFrame()
+
+
+def percentile_rows(player_id, sk: pd.DataFrame, minutes: pd.Series | None = None,
+                    min_minutes: int = MIN_MINUTES) -> list[dict]:
+    """One row per skill metric the player has: group, label, value text and percentile
+    (0-100, where 100 is best: metrics where lower is better are flipped). The comparison
+    group is every player with `min_minutes`+ minutes this season (all players if
+    `minutes` is None). The player himself is always ranked, even under the cutoff."""
+    from src.skills import METRICS
+    if not len(sk) or pd.isna(player_id):
+        return []
+    me = sk[sk["player_id"] == int(player_id)]
+    if not len(me):
+        return []
+    me = me.iloc[0]
+    pool = sk
+    if minutes is not None:
+        pool = sk[sk["player_id"].map(minutes).fillna(0) >= min_minutes]
+    rows = []
+    for group, keys in SKILL_GROUPS.items():
+        for k in keys:
+            col = f"m_{k}"
+            if col not in sk or pd.isna(me.get(col)):
+                continue
+            label, fmt, higher = METRICS[k]
+            vals = pd.to_numeric(pool[col], errors="coerce").dropna()
+            v = float(me[col])
+            if not len(vals):
+                continue
+            below = (vals < v).sum() + 0.5 * (vals == v).sum()
+            pct = 100 * below / len(vals)
+            rows.append({"group": group, "metric": k, "label": label,
+                         "value": fmt.format(v),
+                         "pct": round(pct if higher else 100 - pct), "n": int(len(vals))})
+    return rows
+
+
+def season_lines(stats: pd.DataFrame, player_id) -> pd.DataFrame:
+    """This season and last, per game, newest first, in display columns."""
+    if not len(stats) or pd.isna(player_id):
+        return pd.DataFrame()
+    s = stats[stats["player_id"] == int(player_id)].sort_values("season", ascending=False)
+    if not len(s):
+        return pd.DataFrame()
+    pct = lambda c: (s[c] * 100).round(1)  # noqa: E731
+    return pd.DataFrame({
+        "Season": s["season"], "Team": s["team"], "GP": s["gp"].astype("Int64"),
+        "MPG": s["mpg"], "PTS": s["pts"], "REB": s["reb"], "AST": s["ast"], "STL": s["stl"],
+        "BLK": s["blk"], "TOV": s["tov"], "FG%": pct("fg_pct"), "3PA": s["fg3a"],
+        "3P%": pct("fg3_pct"), "FT%": pct("ft_pct"), "TS%": pct("ts_pct"),
+        "+/-": s["plus_minus"]}).dropna(axis=1, how="all").reset_index(drop=True)
+
+
+_WHEN = __import__("re").compile(r"\s*\((?:from|after|until)[^)]*\)\s*$")
+
+
+def outgoing_names(send_out) -> list[str]:
+    """'A + B + C (from Jan 8)' -> ['A', 'B', 'C']."""
+    if not isinstance(send_out, str) or not send_out.strip():
+        return []
+    return [n.strip() for n in _WHEN.sub("", send_out).split(" + ") if n.strip()]
+
+
+def trade_preview(b: Bundle, target, roster: pd.DataFrame, season="2026-27") -> dict:
+    """What the buyer looks like if the deal on the card happens, using only the deal's
+    own pieces: who goes out, who comes in, and the money. No minutes projection.
+
+    Returns before/after rosters (standard contracts, most minutes first), apron and tax
+    salary, tax bill, room under the second apron, roster count, needs filled and picks."""
+    cy = cap_year(season)
+    out = outgoing_names(target.get("send_out"))
+    std = roster[~roster["two_way"]] if len(roster) else roster
+    gone = std[std["player_name"].isin(out)]
+    out_salary = float(gone["cap_hit"].fillna(0).sum())
+    in_salary = float(target.get("cap_hit") or 0)
+    apron0, tax0 = int(b.team_cap["apron_salaries"]), int(b.team_cap["tax_salaries"])
+    apron1, tax1 = apron0 + in_salary - out_salary, tax0 + in_salary - out_salary
+    count0 = int(b.team_cap["standard_players"])
+    incoming = {"player_name": target.get("player_name"), "pos": target.get("position"),
+                "mpg": target.get("mpg_now"), "cap_hit": in_salary, "new": True}
+    keep = std[~std["player_name"].isin(out)][["player_name", "pos", "mpg", "cap_hit"]]
+    after = pd.concat([keep.assign(new=False), pd.DataFrame([incoming])], ignore_index=True)
+    after = after.sort_values("mpg", ascending=False, na_position="last").reset_index(drop=True)
+    fills = [f.strip() for f in str(target.get("fills") or "").split(";") if f.strip()]
+    picks = target.get("send_picks")
+    return {
+        "before": std[["player_name", "pos", "mpg", "cap_hit"]].assign(
+            leaving=std["player_name"].isin(out)).reset_index(drop=True),
+        "after": after, "out": out, "missing_out": [n for n in out if n not in
+                                                     set(gone["player_name"])],
+        "out_salary": out_salary, "in_salary": in_salary,
+        "apron": (apron0, apron1), "tax_salary": (tax0, tax1),
+        "tax_bill": (luxury_tax(tax0, cy), luxury_tax(tax1, cy)),
+        "room_second_apron": (cy.second_apron - apron0, cy.second_apron - apron1),
+        "roster": (count0, count0 - len(gone) + (0 if str(target.get("route")).startswith(
+            "two-way") else 1)),
+        "fills": fills, "picks": picks if isinstance(picks, str) and picks else "",
+        "route": str(target.get("route") or ""),
+    }
+
+
+def minutes_now(season="2026-27", folder: Path = PROCESSED_DIR) -> pd.Series | None:
+    """player_id -> minutes played this season (for the percentile comparison group)."""
+    p = folder / f"players_{season}_to_date.csv"
+    if not p.exists():
+        return None
+    d = pd.read_csv(p).drop_duplicates("player_id")
+    return d.set_index("player_id")["minutes"]
+
+
+# --- URL state (h3): ?team=…&player=…&list=…&price=…&how=…&maxsal=…&w=… -------------------
+# Clicking a card is a link, so the page reloads; everything the page needs to come back the
+# same way lives in the URL. Defaults are left out to keep links short.
+
+WEIGHT_KEYS = ["need", "quality", "cost", "skill", "price", "tax", "move"]
+
+
+def encode_state(price: list, all_price: list, how: list, all_how: list, maxsal: float,
+                 maxsal_default: float, weights: list[int] | None = None,
+                 weights_default: list[int] | None = None) -> dict:
+    """Filter and weight settings -> query-string fields (only what differs from default).
+    price: tier labels ('3 several...') stored by their leading digit; how: route names
+    stored by position in the sorted list of routes."""
+    out = {}
+    if sorted(price) != sorted(all_price):
+        out["price"] = "".join(sorted(str(p)[0] for p in price)) or "none"
+    if sorted(how) != sorted(all_how):
+        out["how"] = ",".join(str(all_how.index(h)) for h in how if h in all_how) or "none"
+    if abs(float(maxsal) - float(maxsal_default)) > 1e-9:
+        out["maxsal"] = f"{float(maxsal):g}"
+    if weights is not None and weights != weights_default:
+        out["w"] = "-".join(str(int(w)) for w in weights)
+    return out
+
+
+def decode_price(value, all_price: list) -> list:
+    if not value:
+        return list(all_price)
+    return [p for p in all_price if str(p)[0] in str(value)]
+
+
+def decode_how(value, all_how: list) -> list:
+    if not value:
+        return list(all_how)
+    idx = {int(x) for x in str(value).split(",") if x.strip().isdigit()}
+    return [h for i, h in enumerate(all_how) if i in idx]
+
+
+def decode_maxsal(value, default: float, top: float) -> float:
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        return default
+    return min(max(v, 0.0), top)
+
+
+def decode_weights(value, default: list[int]) -> list[int]:
+    try:
+        w = [int(x) for x in str(value).split("-")]
+    except (TypeError, ValueError):
+        return list(default)
+    return w if len(w) == len(default) and all(0 <= x <= 100 for x in w) else list(default)
+
+
+def player_link(team: str, player_id, kind: str, state: dict) -> str:
+    """'?team=…&list=targets&player=1630541&price=23' for a card's link."""
+    from urllib.parse import urlencode
+    if pd.isna(player_id):
+        return ""
+    q = {"team": team, "list": kind, "player": str(int(player_id)), **state}
+    return "?" + urlencode(q)
+
+
+def find_player(pool: pd.DataFrame, player_id) -> int | None:
+    """Position of the player in the list, or None."""
+    try:
+        pid = int(float(player_id))
+    except (TypeError, ValueError):
+        return None
+    ids = pd.to_numeric(pool["nba_player_id"], errors="coerce").tolist() if len(pool) else []
+    return ids.index(pid) if pid in ids else None
