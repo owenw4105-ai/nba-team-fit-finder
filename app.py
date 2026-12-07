@@ -378,3 +378,8 @@ if page == "team":
         else:
             st.caption("No trade exceptions.")
 
+
+# ---------------------------------------------------------------- how it works
+if page == "about":
+    from src.about import about_text
+    st.markdown(about_text(b.as_of))

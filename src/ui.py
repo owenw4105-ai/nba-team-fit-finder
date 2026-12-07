@@ -909,7 +909,7 @@ def page_nav(team: str, page: str, state: dict, switch: str = "") -> str:
     team and the filters."""
     from urllib.parse import urlencode
     items = []
-    for key, label in (("targets", "Targets"), ("team", "Team")):
+    for key, label in (("targets", "Targets"), ("team", "Team"), ("about", "How it works")):
         q = {"team": team, **({"page": key} if key != "targets" else {}), **state}
         on = ' class="on" aria-current="page"' if key == page else ""
         items.append(f'<a href="?{esc(urlencode(q))}" target="_self"{on}>{label}</a>')

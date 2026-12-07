@@ -807,7 +807,7 @@ def standings_window(st: pd.DataFrame, team: str, around: int = 2) -> pd.DataFra
 
 # --- pages (h3c): ?page=targets (default) | team ----------------------------------------
 
-PAGES = ("targets", "team")
+PAGES = ("targets", "team", "about")
 FILTER_KEYS = ("price", "how", "maxsal", "w", "ts")
 
 

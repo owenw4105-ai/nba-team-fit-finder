@@ -136,6 +136,25 @@ needed. Deliberately not modelled: Bird rights, cap holds, trade kickers, sign-a
 OKC's draft picks and trade exceptions are hand-entered in `data/manual/okc_draft_picks.csv`
 and `data/manual/okc_trade_exceptions.csv` (empty until the amounts are confirmed).
 
+## Live app (Streamlit Community Cloud)
+
+Live link: _add it here once deployed_
+
+The app only reads committed files (`data/processed/`, `data/manual/`); it never touches the
+network or the git-ignored `data/raw/` (a test checks this: `tests/test_deploy.py`). So the
+cloud copy needs no keys and no setup.
+
+To deploy (Streamlit's site may look a little different):
+1. Push this repo to GitHub.
+2. On share.streamlit.io, sign in with GitHub and choose **Create app**.
+3. Pick the repo, branch `main`, main file `app.py`. Under advanced settings, choose
+   Python 3.12 or newer.
+4. Deploy. The app installs `requirements.txt` and starts.
+
+To update the live data: `python -m src.refresh` (or `--download`) on your computer, then
+commit and push. The cloud app picks up the new files. Free apps go to sleep when nobody
+has used them for a while; the next visitor waits a moment while it wakes.
+
 ## Update everything (one command)
 
 ```bash
