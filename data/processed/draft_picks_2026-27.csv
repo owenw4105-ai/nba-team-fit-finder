@@ -1,0 +1,629 @@
+holder,year,round,original,status,owed_to,own,note,source_page
+ATL,2027,1,ATL,owed,SAS,True,Owed to SAS,2026-12-06.html
+ATL,2027,1,MIL,conditional,,False,Conditional | Least favorable of MIL and NOP then other to NOP (via NOP),2026-12-06.html
+ATL,2027,2,ATL,owned,,True,Owned | (via BOS to MEM to POR),2026-12-06.html
+ATL,2028,1,ATL,conditional,,True,Conditional | More favorable of (i) ATL and less favorable (ii) CLE and UTA then other to CLE (via ATL swap for CLE or UTA),2026-12-06.html
+ATL,2028,2,ATL,owed,BKN,True,Owed to BKN | (via GSW),2026-12-06.html
+ATL,2029,1,ATL,owned,,True,Owned,2026-12-06.html
+ATL,2029,2,ATL,owed,CHA,True,Owed to CHA | More favorable of ATL and MIA the other to OKC (via OKC),2026-12-06.html
+ATL,2029,2,CLE,owned,,False,Owned,2026-12-06.html
+ATL,2030,1,ATL,owned,,True,Owned,2026-12-06.html
+ATL,2030,2,ATL,owed,OKC,True,Owed to OKC,2026-12-06.html
+ATL,2030,2,NYK,owned,,False,Owned | (via POR),2026-12-06.html
+ATL,2031,1,ATL,owned,,True,Owned,2026-12-06.html
+ATL,2031,2,ATL,owed,OKC,True,Owed to OKC | Most favorable of ATL and HOU 31-55 (or just ATL if HOU 56-60) (via ATL),2026-12-06.html
+ATL,2032,1,ATL,owned,,True,Owned,2026-12-06.html
+ATL,2032,2,ATL,conditional,,True,Conditional | Least favorable of ATL and LAL then other to OKC (via ATL),2026-12-06.html
+ATL,2033,1,ATL,owned,,True,Owned,2026-12-06.html
+ATL,2033,2,ATL,owned,,True,Owned,2026-12-06.html
+ATL,2033,2,SAC,owned,,False,Owned,2026-12-06.html
+BKN,2027,1,BKN,swap,,True,"Swap rights | Rights: BKN, HOU | Or swap with HOU (via HOU swap for BKN)",2026-12-06.html
+BKN,2027,1,HOU,swap,,False,"Swap rights | Rights: HOU, BKN | Or swap with BKN (via HOU swap for BKN)",2026-12-06.html
+BKN,2027,1,NYK,owned,,False,Owned,2026-12-06.html
+BKN,2027,2,BKN,owed,WAS,True,Owed to WAS | More favorable of BKN and DAL to WAS then other to DET,2026-12-06.html
+BKN,2028,1,BKN,conditional,,True,"Conditional | Two most favorable of BKN, PHI 9-30 and PHX (via BKN swap for PHX) Or swap with NYK",2026-12-06.html
+BKN,2028,1,NYK,swap,,False,"Swap rights | Rights: NYK, BKN | Or swap with BKN (via BKN swap for NYK)",2026-12-06.html
+BKN,2028,1,PHI,conditional,,False,"Conditional | Rights: PHI, BKN | If 1-8 or LAC or BOS (via BOS swap for LAC or PHI 1-8) | If 9-30",2026-12-06.html
+BKN,2028,2,ATL,owned,,False,Owned | (via GSW),2026-12-06.html
+BKN,2028,2,BKN,owned,,True,Owned,2026-12-06.html
+BKN,2028,2,MEM,owned,,False,Owned | (via PHX),2026-12-06.html
+BKN,2028,2,PHI,conditional,,False,"Conditional | Rights: PHI, BKN | PHI pick if PHI conveys second 1st to BKN by 2028; BKN pick if PHI does not convey second 1st to BKN by 2028",2026-12-06.html
+BKN,2029,1,BKN,owned,,True,Owned,2026-12-06.html
+BKN,2029,1,HOU,conditional,,False,Conditional | Least favorable of DAL HOU and PHX then others to HOU,2026-12-06.html
+BKN,2029,1,NYK,owned,,False,Owned,2026-12-06.html
+BKN,2029,2,BKN,owned,,True,Owned,2026-12-06.html
+BKN,2029,2,DAL,owned,,False,Owned,2026-12-06.html
+BKN,2029,2,GSW,owned,,False,Owned,2026-12-06.html
+BKN,2029,2,MEM,owned,,False,Owned | (via PHX),2026-12-06.html
+BKN,2030,1,BKN,owned,,True,Owned,2026-12-06.html
+BKN,2030,2,BKN,owned,,True,Owned,2026-12-06.html
+BKN,2030,2,BOS,owned,,False,Owned | (via HOU),2026-12-06.html
+BKN,2030,2,DAL,owned,,False,Owned | (via BOS to MEM),2026-12-06.html
+BKN,2030,2,LAL,owned,,False,Owned,2026-12-06.html
+BKN,2031,1,BKN,owned,,True,Owned,2026-12-06.html
+BKN,2031,1,NYK,owned,,False,Owned,2026-12-06.html
+BKN,2031,2,BKN,owned,,True,Owned,2026-12-06.html
+BKN,2031,2,LAL,owned,,False,Owned,2026-12-06.html
+BKN,2032,1,BKN,owned,,True,Owned,2026-12-06.html
+BKN,2032,1,DEN,owned,,False,Owned,2026-12-06.html
+BKN,2032,2,BKN,owned,,True,Owned,2026-12-06.html
+BKN,2032,2,DEN,owned,,False,Owned,2026-12-06.html
+BKN,2032,2,MIA,owned,,False,Owned,2026-12-06.html
+BKN,2032,2,TOR,owned,,False,Owned,2026-12-06.html
+BKN,2033,1,BKN,owned,,True,Owned,2026-12-06.html
+BKN,2033,2,BKN,owned,,True,Owned,2026-12-06.html
+BOS,2027,1,BOS,owned,,True,Owned,2026-12-06.html
+BOS,2027,2,BOS,owed,WAS,True,Owed to WAS | More favorable of BKN and DAL to WAS then other to DET,2026-12-06.html
+BOS,2028,1,BOS,swap,,True,"Swap rights | Rights: BOS, SAS | If 1 | Or swap 2-30 with SAS (via SAS swap for BOS)",2026-12-06.html
+BOS,2028,1,LAC,owned,,False,Owned | (via PHI),2026-12-06.html
+BOS,2028,1,SAS,swap,,False,"Swap rights | Rights: SAS, BOS | Or swap with BOS 2-30 (via SAS swap for BOS)",2026-12-06.html
+BOS,2028,2,BOS,owed,SAS,True,"Owed to SAS, NYK | If 31-45 if BOS is 1 in 2028 | If 46-60 (via ORL to PHX)",2026-12-06.html
+BOS,2028,2,MIL,conditional,,False,"Conditional | Most favorable of GSW, MIL and OKC (via BKN to HOU to OKC to PHI)",2026-12-06.html
+BOS,2029,1,BOS,owed,POR,True,"Owed to POR | Most and least favorable of BOS, MIL and POR to POR then other to WAS (via BOS to POR; via MIL to POR; via POR to WAS)",2026-12-06.html
+BOS,2029,2,BOS,owed,OKC,True,Owed to OKC,2026-12-06.html
+BOS,2030,1,BOS,owned,,True,Owned,2026-12-06.html
+BOS,2030,2,BOS,owed,BKN,True,Owed to BKN | (via HOU),2026-12-06.html
+BOS,2030,2,CHA,conditional,,False,"Conditional | Rights: CHA, BOS | If 30-55 | If 56-60",2026-12-06.html
+BOS,2030,2,WAS,conditional,,False,"Conditional | Most favorable of PHX, POR and WAS then others to PHI and WAS (via PHI)",2026-12-06.html
+BOS,2031,1,BOS,owned,,True,Owned,2026-12-06.html
+BOS,2031,1,PHI,owned,,False,Owned,2026-12-06.html
+BOS,2031,2,BOS,conditional,,True,Conditional | Less favorable of BOS and CLE then other to UTA (via CLE to ATL to BOS),2026-12-06.html
+BOS,2031,2,HOU,conditional,,False,"Conditional | Rights: HOU, BOS | Least favorable of HOU 31-55 and ATL (via ATL swap for HOU) | If 56-60",2026-12-06.html
+BOS,2032,1,BOS,owned,,True,Owned | FROZEN PICK,2026-12-06.html
+BOS,2032,2,BOS,owned,,True,Owned,2026-12-06.html
+BOS,2033,1,BOS,owned,,True,Owned,2026-12-06.html
+BOS,2033,2,BOS,owned,,True,Owned,2026-12-06.html
+CHA,2027,1,CHA,owned,,True,Owned,2026-12-06.html
+CHA,2027,1,DAL,conditional,,False,"Conditional | Rights: DAL, CHA | If 1-2 | If 3-30",2026-12-06.html
+CHA,2027,1,MIA,conditional,,False,"Conditional | Rights: MIA, CHA | If 1-14 | If 15-30",2026-12-06.html
+CHA,2027,2,CHA,owed,OKC,True,"Owed to OKC, SAC | OKC If SAS is 1-16, SAC If SAS is 17-30",2026-12-06.html
+CHA,2027,2,MEM,owned,,False,Owned | (via LAC to HOU),2026-12-06.html
+CHA,2027,2,NOP,conditional,,False,Conditional | More favorable of NOP and POR to CHA then other to POR (via POR),2026-12-06.html
+CHA,2027,2,PHI,conditional,,False,"Conditional | (via LAC) Second most favorable of (i) PHL, (ii) more favorable of GOS and PHX (via WAS) and (iii) most favorable of OKC, HOU, IND and MIA (via HOU to DET to OKC; via IND and MIA to OKC)",2026-12-06.html
+CHA,2028,1,CHA,swap,,True,"Swap rights | Rights: CHA, MIN | Or swap for MIN (via CHA swap for MIN)",2026-12-06.html
+CHA,2028,1,MIA,conditional,,False,"Conditional | Rights: MIA, CHA | If MIA does not convey 1st to CHA in 2027",2026-12-06.html
+CHA,2028,1,MIN,swap,,False,"Swap rights | Rights: MIN, CHA | Or swap with CHA (via CHA swap for MIN)",2026-12-06.html
+CHA,2028,2,CHA,conditional,,True,Conditional | More favorable of CHA and LAC then other to DET (via LAC to CHA to DAL),2026-12-06.html
+CHA,2028,2,HOU,owned,,False,Owned | (via HOU to ATL to HOU),2026-12-06.html
+CHA,2028,2,ORL,owned,,False,Owned,2026-12-06.html
+CHA,2029,1,CHA,owed,PHX,True,"Owed to PHX | Least favorable of CHA or CLE, MIN 6-30 and UTA (via CHA swap to PHX)",2026-12-06.html
+CHA,2029,1,CLE,conditional,,False,"Conditional | Least favorable of CLE, MIN 6-30 and UTA to PHX then others to UTA (via UTA to PHX)",2026-12-06.html
+CHA,2029,2,ATL,conditional,,False,Conditional | More favorable of ATL and MIA the other to OKC (via OKC),2026-12-06.html
+CHA,2029,2,CHA,owned,,True,Owned,2026-12-06.html
+CHA,2029,2,DEN,owned,,False,Owned | If DEN conveys 1st to OKC by 2029,2026-12-06.html
+CHA,2029,2,MIN,owned,,False,Owned | If MIN conveys 1st to UTA in 2029 | MIN pick if MIN conveys 1st to UTA in 2029; UTA pick if MIN does not convey 1st to UTA in 2029 or CHA if does not convery,2026-12-06.html
+CHA,2030,1,CHA,conditional,,True,"Conditional | Or swap for least favorable of DAL, MIN 2-30 and SAS (via CHA swap for MIN)",2026-12-06.html
+CHA,2030,2,CHA,conditional,,True,"Conditional | Rights: CHA, BOS | If 30-55 | If 56-60",2026-12-06.html
+CHA,2030,2,UTA,conditional,,False,Conditional | More favorable of LAC and UTA (via UTA),2026-12-06.html
+CHA,2031,1,CHA,owned,,True,Owned,2026-12-06.html
+CHA,2031,2,CHA,owned,,True,Owned,2026-12-06.html
+CHA,2031,2,MIL,owned,,False,Owned,2026-12-06.html
+CHA,2031,2,PHX,owned,,False,Owned,2026-12-06.html
+CHA,2032,1,CHA,owned,,True,Owned,2026-12-06.html
+CHA,2032,2,CHA,owned,,True,Owned,2026-12-06.html
+CHA,2032,2,MIL,owned,,False,Owned,2026-12-06.html
+CHA,2032,2,MIN,owned,,False,Owned,2026-12-06.html
+CHA,2033,1,CHA,owned,,True,Owned,2026-12-06.html
+CHA,2033,1,MIN,owned,,False,Owned,2026-12-06.html
+CHA,2033,1,PHX,owned,,False,Owned,2026-12-06.html
+CHA,2033,2,CHA,owned,,True,Owned,2026-12-06.html
+CHA,2033,2,HOU,owned,,False,Owned,2026-12-06.html
+CHA,2033,2,MIN,owned,,False,Owned,2026-12-06.html
+CHI,2027,1,CHI,owned,,True,Owned,2026-12-06.html
+CHI,2027,2,CHI,owed,OKC,True,Owed to OKC | (via WAS to NOP to WAS to DAL),2026-12-06.html
+CHI,2027,2,CLE,owned,,False,Owned | (via ATL to MIN),2026-12-06.html
+CHI,2028,1,CHI,owned,,True,Owned,2026-12-06.html
+CHI,2028,2,CHI,conditional,,True,"Conditional | Most favorable of CHI, IND and PHX then others to IND and NYK",2026-12-06.html
+CHI,2028,2,POR,conditional,,False,"Conditional | Rights: POR, CHI | (via CHI to SAC to MEM)",2026-12-06.html
+CHI,2029,1,CHI,owned,,True,Owned,2026-12-06.html
+CHI,2029,2,CHI,owned,,True,Owned,2026-12-06.html
+CHI,2029,2,NYK,owned,,False,Owned | (via NYK to DET to SAC),2026-12-06.html
+CHI,2030,1,CHI,owned,,True,Owned,2026-12-06.html
+CHI,2030,2,CHI,conditional,,True,Conditional | More favorable of CHI and IND then other to IND,2026-12-06.html
+CHI,2030,2,IND,conditional,,False,Conditional | Less favorable of CHI and IND then other to CHI,2026-12-06.html
+CHI,2031,1,CHI,owned,,True,Owned,2026-12-06.html
+CHI,2031,2,CHI,owned,,True,Owned,2026-12-06.html
+CHI,2031,2,DEN,owned,,False,Owned | (via PHX to CHA),2026-12-06.html
+CHI,2031,2,MIN,swap,,False,Swap rights | Most favorable of GSW and MIN then other to DET (via MIN swap for GSW (via MIN)),2026-12-06.html
+CHI,2031,2,NYK,owned,,False,Owned | (via DET to CHA),2026-12-06.html
+CHI,2032,1,CHI,owned,,True,Owned,2026-12-06.html
+CHI,2032,2,CHI,owned,,True,Owned,2026-12-06.html
+CHI,2032,2,HOU,conditional,,False,Conditional | More favorable of HOU and PHX then other to PHX (via PHX to MIN),2026-12-06.html
+CHI,2033,1,CHI,owned,,True,Owned,2026-12-06.html
+CHI,2033,2,CHI,owned,,True,Owned,2026-12-06.html
+CLE,2027,1,CLE,owed,PHX,True,"Owed to PHX | Least favorable of CLE, MIN and UTA then others to MEM and UTA (via UTA)",2026-12-06.html
+CLE,2027,2,CLE,owed,CHI,True,Owed to CHI | (via ATL to MIN),2026-12-06.html
+CLE,2028,1,CLE,conditional,,True,"Conditional | Least favorable of CLE, ATL and UTA (via UTH swap for CLE; via ATL swap for CLE or UTH)",2026-12-06.html
+CLE,2028,2,CLE,owed,UTA,True,Owed to UTA,2026-12-06.html
+CLE,2029,1,CLE,owed,CHA,True,"Owed to CHA | Least favorable of CLE, MIN 6-30 and UTA to PHX then others to UTA (via UTA to PHX)",2026-12-06.html
+CLE,2029,2,CLE,owed,ATL,True,Owed to ATL,2026-12-06.html
+CLE,2030,1,CLE,owned,,True,Owned,2026-12-06.html
+CLE,2030,2,CLE,owed,SAS,True,Owed to SAS,2026-12-06.html
+CLE,2031,1,CLE,owed,DEN,True,Owed to DEN,2026-12-06.html
+CLE,2031,2,CLE,owed,UTA,True,Owed to UTA | More favorable of BOS and CLE then other to BOS (via CLE to ATL to BOS),2026-12-06.html
+CLE,2032,1,CLE,owned,,True,Owned,2026-12-06.html
+CLE,2032,2,CLE,owed,UTA,True,Owed to UTA,2026-12-06.html
+CLE,2033,1,CLE,owned,,True,Owned | FROZEN PICK,2026-12-06.html
+CLE,2033,2,CLE,owned,,True,Owned,2026-12-06.html
+DAL,2027,1,DAL,conditional,,True,"Conditional | Rights: DAL, CHA | If 1-2 | If 3-30",2026-12-06.html
+DAL,2027,2,DAL,owed,MIL,True,Owed to MIL | Less favorable of BKN and DAL to MIL then other to WAS (via DET),2026-12-06.html
+DAL,2028,1,DAL,swap,,True,"Swap rights | Rights: DAL, OKC | Or swap with OKC (via OKC swap for DAL)",2026-12-06.html
+DAL,2028,1,OKC,swap,,False,"Swap rights | Rights: OKC, DAL | Or swap with DAL (via OKC swap for DAL)",2026-12-06.html
+DAL,2028,2,DAL,owed,LAC,True,Owed to LAC | (via SAC to IND),2026-12-06.html
+DAL,2029,1,DAL,owed,HOU,True,"Owed to HOU | Two most favorable of BKN, DAL and PHX to HOU then other to BKN",2026-12-06.html
+DAL,2029,1,LAL,owned,,False,Owned,2026-12-06.html
+DAL,2029,2,DAL,owed,BKN,True,Owed to BKN,2026-12-06.html
+DAL,2029,2,HOU,owned,,False,Owned | (via OKC to WAS),2026-12-06.html
+DAL,2030,1,DAL,swap,,True,Swap rights | Least favorable of DAL and SAS (via SAN swap for DAL),2026-12-06.html
+DAL,2030,2,DAL,owed,BKN,True,Owed to BKN | (via BOS to MEM),2026-12-06.html
+DAL,2031,1,DAL,owned,,True,Owned,2026-12-06.html
+DAL,2031,2,DAL,owed,DET,True,Owed to DET | (via PHI),2026-12-06.html
+DAL,2032,1,DAL,owned,,True,Owned,2026-12-06.html
+DAL,2032,2,DAL,owed,NYK,True,Owed to NYK,2026-12-06.html
+DAL,2033,1,DAL,owned,,True,Owned,2026-12-06.html
+DAL,2033,2,DAL,owed,WAS,True,Owed to WAS,2026-12-06.html
+DEN,2027,1,DEN,conditional,,True,"Conditional | Rights: DEN, OKC | If 1-5 | If 6-30",2026-12-06.html
+DEN,2027,2,DEN,owed,UTA,True,Owed to UTA | (via CLE to CHI to BOS),2026-12-06.html
+DEN,2028,1,DEN,conditional,,True,"Conditional | Rights: DEN, OKC | If 1-5 if not already settled with OKC | If 6-30 if not already settled",2026-12-06.html
+DEN,2028,2,DEN,conditional,,True,"Conditional | Rights: DEN, WAS | If 31-33 | If 34-60 (via SAS to SAC)",2026-12-06.html
+DEN,2028,2,MIN,owned,,False,Owned | (via SAS),2026-12-06.html
+DEN,2029,1,DEN,conditional,,True,"Conditional | Rights: DEN, OKC | If 1-5 if not already settled with OKC or 1-5 if DEN conveys 1st to OKC by 2027 | If 6-30 if not already settled or 6-30 if DEN conveys 1st to OKC by 2027",2026-12-06.html
+DEN,2029,2,DEN,owed,CHA,True,Owed to CHA | If DEN conveys 1st to OKC by 2029,2026-12-06.html
+DEN,2030,1,DEN,conditional,,True,"Conditional | Rights: DEN, OKC | If 1-5 if not already settled with OKC or 1-5 if DEN conveys 1st to OKC by 2028 | If 6-30 if not already settled or 6-30 if DEN conveys 1st to OKC by 2028",2026-12-06.html
+DEN,2030,2,DEN,owed,OKC,True,"Owed to OKC | Two least favorable picks of DEN, HOU and MIA then other to MEM (via CHA)",2026-12-06.html
+DEN,2031,1,CLE,owned,,False,Owned,2026-12-06.html
+DEN,2031,1,DEN,owned,,True,Owned,2026-12-06.html
+DEN,2031,2,DEN,owed,CHI,True,Owed to CHI | (via PHX to CHA),2026-12-06.html
+DEN,2031,2,SAC,owned,,False,Owned | (via SAS),2026-12-06.html
+DEN,2032,1,DEN,owed,BKN,True,Owed to BKN,2026-12-06.html
+DEN,2032,2,DEN,owed,BKN,True,Owed to BKN,2026-12-06.html
+DEN,2032,2,SAC,owned,,False,Owned | (via CLE),2026-12-06.html
+DEN,2033,1,DEN,owned,,True,Owned,2026-12-06.html
+DEN,2033,2,DEN,owned,,True,Owned,2026-12-06.html
+DET,2027,1,DET,owned,,True,Owned,2026-12-06.html
+DET,2027,2,DET,owned,,True,Owned,2026-12-06.html
+DET,2028,1,DET,owned,,True,Owned,2026-12-06.html
+DET,2028,2,DET,conditional,,True,"Conditional | Rights: DET, PHI | Least favorable of DET 31-55, CHA, LAC, MIA and NYK to UTA then others to DET | If 56-60",2026-12-06.html
+DET,2028,2,LAC,conditional,,False,Conditional | Least favorable of CHA and LAC then other to CHA (via LAC to CHA to DAL),2026-12-06.html
+DET,2028,2,MIA,owned,,False,Owned | If DAL conveys 1st to CHA in 2027(via SAS to DAL to DET) or to CHA if DAL does not convey 1st to CHA in 2027,2026-12-06.html
+DET,2029,1,DET,owned,,True,Owned,2026-12-06.html
+DET,2029,2,DET,conditional,,True,"Conditional | Two most favorable of DET, MIL and NYK then other to SAC (via MIL to BRK to DET; via NYK to DET)",2026-12-06.html
+DET,2029,2,MIL,conditional,,False,"Conditional | Two most favorable of DET, MIL and NYK then other to SAC (via MIL to BRK to DET; via NYK to DET)",2026-12-06.html
+DET,2030,1,DET,owned,,True,Owned,2026-12-06.html
+DET,2030,2,DET,owned,,True,Owned,2026-12-06.html
+DET,2031,1,DET,owned,,True,Owned,2026-12-06.html
+DET,2031,2,DAL,owned,,False,Owned | (via PHI),2026-12-06.html
+DET,2031,2,DET,owned,,True,Owned,2026-12-06.html
+DET,2031,2,GSW,swap,,False,Swap rights | Least favorable of GSW and MIN then other to MIN (via MIN swap for GSW (via GSW)),2026-12-06.html
+DET,2032,1,DET,owned,,True,Owned,2026-12-06.html
+DET,2032,2,DET,owned,,True,Owned | (via MEM),2026-12-06.html
+DET,2033,1,DET,owned,,True,Owned,2026-12-06.html
+DET,2033,2,DET,owned,,True,Owned,2026-12-06.html
+GSW,2027,1,GSW,owned,,True,Owned,2026-12-06.html
+GSW,2027,2,GSW,owed,WAS,True,Owed to WAS | Least favorable of GSW and PHX to WAS then other to PHI (via WAS to PHI),2026-12-06.html
+GSW,2028,1,GSW,owned,,True,Owned,2026-12-06.html
+GSW,2028,2,GSW,owed,PHI,True,"Owed to PHI | Two least favorable of GSW, MIL and OKC to PHI then other to BOS (via POR to WAS)",2026-12-06.html
+GSW,2029,1,GSW,owned,,True,Owned,2026-12-06.html
+GSW,2029,2,GSW,owed,BKN,True,Owed to BKN,2026-12-06.html
+GSW,2030,1,GSW,conditional,,True,"Conditional | Rights: GSW, MEM | If 1-20 | If 21-30 (via WAS to DAL)",2026-12-06.html
+GSW,2030,2,GSW,conditional,,True,"Conditional | Rights: GSW, WAS | GSW pick if GSW conveys 1st to WAS in 2030; WAS pick if GSW does not convey 1st to WAS in 2030",2026-12-06.html
+GSW,2031,1,GSW,owned,,True,Owned,2026-12-06.html
+GSW,2031,2,GSW,owed,DET,True,Owed to DET | Least favorable of GSW and MIN then other to MIN (via MIN swap for GSW (via GSW)),2026-12-06.html
+GSW,2032,1,GSW,owned,,True,Owned,2026-12-06.html
+GSW,2032,2,GSW,conditional,,True,"Conditional | Rights: GSW, MEM | If 31-50 | If 51-60",2026-12-06.html
+GSW,2033,1,GSW,owned,,True,Owned,2026-12-06.html
+GSW,2033,2,GSW,owed,MEM,True,Owed to MEM,2026-12-06.html
+HOU,2027,1,BKN,swap,,False,"Swap rights | Rights: BKN, HOU | Or swap with HOU (via HOU swap for BKN)",2026-12-06.html
+HOU,2027,1,HOU,swap,,True,"Swap rights | Rights: HOU, BKN | Or swap with BKN (via HOU swap for BKN)",2026-12-06.html
+HOU,2027,1,PHX,owned,,False,Owned | (via BKN),2026-12-06.html
+HOU,2027,2,HOU,owed,NOP,True,"Owed to NOP | Second most favorable of HOU, IND, MIA and OKC to NYK; then others to PHI and SAS (via HOU to DET to UTA to OKC)",2026-12-06.html
+HOU,2027,2,POR,conditional,,False,Conditional | If POR 56-60 then less favorable of NOP and POR 56-60 (via POR to BOS),2026-12-06.html
+HOU,2028,1,HOU,owned,,True,Owned,2026-12-06.html
+HOU,2028,2,HOU,owed,CHA,True,Owed to CHA | (via HOU to ATL to HOU),2026-12-06.html
+HOU,2029,1,DAL,conditional,,False,"Conditional | Two most favorable of BKN, DAL and PHX to HOU then other to BKN",2026-12-06.html
+HOU,2029,1,HOU,owed,BKN,True,Owed to BKN | Least favorable of DAL HOU and PHX then others to HOU,2026-12-06.html
+HOU,2029,1,PHX,conditional,,False,"Conditional | Two most favorable of BKN, DAL and PHX to HOU then other to BKN",2026-12-06.html
+HOU,2029,2,HOU,owed,DAL,True,Owed to DAL | (via OKC to WAS),2026-12-06.html
+HOU,2030,1,HOU,owned,,True,Owned,2026-12-06.html
+HOU,2030,2,HOU,owed,MEM,True,"Owed to MEM | Most favorable pick of DEN, HOU and MIA then others to OKC (via OKC)",2026-12-06.html
+HOU,2031,1,HOU,owned,,True,Owned,2026-12-06.html
+HOU,2031,2,HOU,conditional,,True,"Conditional | Rights: HOU, BOS | Least favorable of HOU 31-55 and ATL (via ATL swap for HOU) | If 56-60",2026-12-06.html
+HOU,2032,1,HOU,owned,,True,Owned,2026-12-06.html
+HOU,2032,2,HOU,owed,CHI,True,Owed to CHI | More favorable of HOU and PHX then other to PHX (via PHX to MIN),2026-12-06.html
+HOU,2033,1,HOU,owned,,True,Owned,2026-12-06.html
+HOU,2033,2,HOU,owed,CHA,True,Owed to CHA,2026-12-06.html
+IND,2027,1,IND,owned,,True,Owned,2026-12-06.html
+IND,2027,2,IND,owed,NYK,True,"Owed to NYK | Third most favorable of HOU, IND, MIA and OKC to NYK; then others to PHI and SAS (via HOU to DET to UTA to OKC)",2026-12-06.html
+IND,2027,2,UTA,owned,,False,Owned | (via CLE) or to NOP if IND does not convey 1st to NOP by 2027,2026-12-06.html
+IND,2028,1,IND,owned,,True,Owned,2026-12-06.html
+IND,2028,2,IND,owned,,True,"Owned | Middle Pick of CHI, IND and PHX then others to CHI and NYK",2026-12-06.html
+IND,2029,1,IND,owed,LAC,True,Owed to LAC | FORFEIT,2026-12-06.html
+IND,2029,2,IND,owed,POR,True,Owed to POR | Less favorable of IND and WAS to POR then other to IND (via NYK),2026-12-06.html
+IND,2029,2,WAS,conditional,,False,Conditional | More favorable of IND and WAS to IND then other to POR (via NYK),2026-12-06.html
+IND,2030,1,IND,owned,,True,Owned,2026-12-06.html
+IND,2030,2,IND,owed,CHI,True,Owed to CHI | Less favorable of CHI and IND then other to CHI,2026-12-06.html
+IND,2031,1,IND,owned,,True,Owned,2026-12-06.html
+IND,2031,2,IND,swap,,True,"Swap rights | Least favorable of IND, MEM and MIA then others to MEM and WAS (via MIA swap for IND; via UTH to WAS; via MEM swap for IND or MIA)",2026-12-06.html
+IND,2032,1,IND,owned,,True,Owned,2026-12-06.html
+IND,2032,2,IND,owned,,True,Owned,2026-12-06.html
+IND,2033,1,IND,owned,,True,Owned,2026-12-06.html
+IND,2033,2,IND,owned,,True,Owned,2026-12-06.html
+LAC,2027,1,LAC,owed,OKC,True,"Owed to OKC | Two most favorable of DEN 6-30, LAC and OKC (via OKC swap for LAC)",2026-12-06.html
+LAC,2027,1,OKC,conditional,,False,"Conditional | Two most favorable of DEN 6-30, LAC and OKC (via OKC swap for LAC)",2026-12-06.html
+LAC,2027,1,TOR,swap,,False,"Swap rights | Rights: TOR, LAC | LAC right to swap",2026-12-06.html
+LAC,2027,2,LAC,owed,UTA,True,Owed to UTA | (via ATL to LAC),2026-12-06.html
+LAC,2028,1,LAC,owed,BOS,True,Owed to BOS | (via PHI),2026-12-06.html
+LAC,2028,2,DAL,owned,,False,Owned | (via SAC to IND),2026-12-06.html
+LAC,2028,2,LAC,owed,DET,True,Owed to DET | Least favorable of CHA and LAC then other to CHA (via LAC to CHA to DAL),2026-12-06.html
+LAC,2029,1,IND,forfeit,,False,Conditional | FORFEIT,2026-12-06.html
+LAC,2029,1,LAC,swap,,True,"Swap rights | Rights: LAC, PHI | If 1-3 | Or swap 4-30 with PHI (via PHI swap for LAC)",2026-12-06.html
+LAC,2029,1,PHI,swap,,False,"Swap rights | Rights: PHI, LAC | Or swap with LAC 4-30 (via PHI swap for LAC)",2026-12-06.html
+LAC,2029,2,LAC,owed,SAS,True,Owed to SAS | (via PHI),2026-12-06.html
+LAC,2030,1,LAC,forfeit,,True,Conditional | FORFEIT,2026-12-06.html
+LAC,2030,2,LAC,owed,UTA,True,Owed to UTA | Less favorable of LAC and UTA then other to CHA (via LAC to UTA),2026-12-06.html
+LAC,2030,2,TOR,owned,,False,Owned,2026-12-06.html
+LAC,2031,1,LAC,forfeit,,True,Conditional | FORFEIT,2026-12-06.html
+LAC,2031,1,TOR,owned,,False,Owned,2026-12-06.html
+LAC,2031,2,LAC,owned,,True,Owned,2026-12-06.html
+LAC,2032,1,LAC,forfeit,,True,Conditional | FORFEIT,2026-12-06.html
+LAC,2032,2,LAC,owned,,True,Owned,2026-12-06.html
+LAC,2033,1,LAC,forfeit,,True,Conditional | FORFEIT,2026-12-06.html
+LAC,2033,1,TOR,owned,,False,Owned,2026-12-06.html
+LAC,2033,2,LAC,owned,,True,Owned,2026-12-06.html
+LAC,2033,2,TOR,owned,,False,Owned,2026-12-06.html
+LAL,2027,1,LAL,conditional,,True,"Conditional | Rights: LAL, MEM | If 1-4 | If 5-30 (via UTA)",2026-12-06.html
+LAL,2027,2,LAL,owed,UTA,True,Owed to UTA | If LAL does not convey 1st to UTA in 2027 or to BKN,2026-12-06.html
+LAL,2028,1,LAL,conditional,,True,Conditional | Least favorable of LAL and more favorable or CLE and UTA then other to UTA (via UTA swap for CLE and LAL),2026-12-06.html
+LAL,2028,2,LAL,owed,WAS,True,Owed to WAS | Less favorable of LAL and WAS then other to ORL (via LAL to WAS),2026-12-06.html
+LAL,2029,1,LAL,owed,DAL,True,Owed to DAL,2026-12-06.html
+LAL,2029,2,LAL,owed,WAS,True,Owed to WAS,2026-12-06.html
+LAL,2030,1,LAL,swap,,True,"Swap rights | Rights: LAL, UTA | Or swap with UTA (via UTA swap for LAL)",2026-12-06.html
+LAL,2030,1,UTA,swap,,False,"Swap rights | Rights: UTA, LAL | Or swap for LAL (via UTA swap for LAL)",2026-12-06.html
+LAL,2030,2,LAL,owed,BKN,True,Owed to BKN,2026-12-06.html
+LAL,2031,1,LAL,owed,UTA,True,Owed to UTA,2026-12-06.html
+LAL,2031,2,LAL,owed,BKN,True,Owed to BKN,2026-12-06.html
+LAL,2031,2,WAS,owned,,False,Owned,2026-12-06.html
+LAL,2032,1,LAL,owned,,True,Owned,2026-12-06.html
+LAL,2032,2,LAL,owed,OKC,True,Owed to OKC | More favorable of ATL and LAL then other to ATL (via ATL),2026-12-06.html
+LAL,2032,2,WAS,owned,,False,Owned,2026-12-06.html
+LAL,2033,1,LAL,owed,UTA,True,Owed to UTA,2026-12-06.html
+LAL,2033,2,LAL,owned,,True,Owned,2026-12-06.html
+MEM,2027,1,LAL,conditional,,False,"Conditional | Rights: LAL, MEM | If 1-4 | If 5-30 (via UTA)",2026-12-06.html
+MEM,2027,1,MEM,owned,,True,Owned,2026-12-06.html
+MEM,2027,1,UTA,conditional,,False,"Conditional | Most favorable of CLE, MIN and UTA then others to PHX and UTA (via UTA)",2026-12-06.html
+MEM,2027,2,MEM,owed,CHA,True,Owed to CHA | (via LAC to HOU),2026-12-06.html
+MEM,2028,1,MEM,owned,,True,Owned,2026-12-06.html
+MEM,2028,2,MEM,owed,BKN,True,Owed to BKN | (via PHX),2026-12-06.html
+MEM,2029,1,MEM,conditional,,True,"Conditional | Rights: MEM, ORL | Or swap for ORL 3-30 (via MEM swap for ORL)",2026-12-06.html
+MEM,2029,1,ORL,conditional,,False,"Conditional | Rights: ORL, MEM | If 1-2 or swap 3-30 with MEM (via MEM swap for ORL",2026-12-06.html
+MEM,2029,2,MEM,owed,BKN,True,Owed to BKN | (via PHX),2026-12-06.html
+MEM,2029,2,ORL,conditional,,False,"Conditional | Rights: MEM, ORL | If ORL 1-2 in 2029 | If ORL 3-30 in 2029",2026-12-06.html
+MEM,2029,2,POR,owned,,False,Owned | (via PHI to IND),2026-12-06.html
+MEM,2030,1,GSW,conditional,,False,"Conditional | Rights: GSW, MEM | If 1-20 | If 21-30 (via WAS to DAL)",2026-12-06.html
+MEM,2030,1,MEM,conditional,,True,Conditional | More favorable of MEM and less favorable of PHX and WAS,2026-12-06.html
+MEM,2030,1,ORL,owned,,False,Owned,2026-12-06.html
+MEM,2030,2,HOU,conditional,,False,"Conditional | Most favorable pick of DEN, HOU and MIA then others to OKC (via OKC)",2026-12-06.html
+MEM,2030,2,MEM,conditional,,True,"Conditional | Rights: MEM, MIN | 31-50 | 51-60",2026-12-06.html
+MEM,2031,1,MEM,owned,,True,Owned,2026-12-06.html
+MEM,2031,1,PHX,owned,,False,Owned | (via UTA),2026-12-06.html
+MEM,2031,2,MEM,conditional,,True,"Conditional | Most favorable of MEM, IND and MIA then others to IND and UTA (via MIA swap for IND; via MEM swap for IND or MIA)",2026-12-06.html
+MEM,2031,2,TOR,owned,,False,Owned | (via NOP),2026-12-06.html
+MEM,2032,1,MEM,owned,,True,Owned,2026-12-06.html
+MEM,2032,2,GSW,conditional,,False,"Conditional | Rights: GSW, MEM | If 31-50 | If 51-60",2026-12-06.html
+MEM,2032,2,MEM,conditional,,True,"Conditional | Most favorable of MEM, PHI and UTA (via MEM swap for PHI or UTA)",2026-12-06.html
+MEM,2032,2,NOP,swap,,False,"Swap rights | Rights: NOP, MEM | MEM right to swap",2026-12-06.html
+MEM,2032,2,PHI,swap,,False,"Swap rights | Rights: MEM, PHI | Or MEM via MEM swap for PHI",2026-12-06.html
+MEM,2033,1,MEM,owned,,True,Owned,2026-12-06.html
+MEM,2033,2,GSW,owned,,False,Owned,2026-12-06.html
+MEM,2033,2,MEM,owned,,True,Owned,2026-12-06.html
+MEM,2033,2,OKC,owned,,False,Owned,2026-12-06.html
+MIA,2027,1,MIA,conditional,,True,"Conditional | Rights: MIA, CHA | If 1-14 | If 15-30",2026-12-06.html
+MIA,2027,2,MIA,owed,PHI,True,"Owed to PHI | Most favorable of HOU, IND, MIA and OKC to PHI; then others to NYK and SAS (via HOU to DET to UTA to OKC)",2026-12-06.html
+MIA,2027,2,OKC,conditional,,False,"Conditional | Least favorable of HOU, IND, MIA and OKC then others to NYK, PHI and SAS (via HOU to DET to OKC; via UTA to SAS)",2026-12-06.html
+MIA,2028,1,MIA,conditional,,True,"Conditional | Rights: MIA, CHA | If MIA does not convey 1st to CHA in 2027",2026-12-06.html
+MIA,2028,2,MIA,owed,DET,True,Owed to DET | If DAL conveys 1st to CHA in 2027(via SAS to DAL to DET) or to CHA if DAL does not convey 1st to CHA in 2027,2026-12-06.html
+MIA,2029,1,MIA,owned,,True,Owned,2026-12-06.html
+MIA,2029,2,MIA,owed,OKC,True,Owed to OKC | Less favorable of ATL and MIA the other to CHA (via OKC),2026-12-06.html
+MIA,2030,1,MIA,swap,,True,Swap rights | Or swap for least favorable of MIL and POR (via MIL swap for MIA),2026-12-06.html
+MIA,2030,2,MIA,owed,OKC,True,"Owed to OKC | Two least favorable picks of DEN, HOU and MIA then other to MEM",2026-12-06.html
+MIA,2031,1,MIA,owed,MIL,True,Owed to MIL,2026-12-06.html
+MIA,2031,2,MIA,owed,WAS,True,Owed to WAS | More favorable of MIA and IND (via MIA swap for IND; via UTH),2026-12-06.html
+MIA,2032,1,MIA,owned,,True,Owned,2026-12-06.html
+MIA,2032,2,MIA,owed,BKN,True,Owed to BKN,2026-12-06.html
+MIA,2033,1,MIA,owed,MIL,True,Owed to MIL,2026-12-06.html
+MIA,2033,2,MIA,owed,MIL,True,Owed to MIL,2026-12-06.html
+MIL,2027,1,MIL,owed,ATL,True,Owed to ATL | Least favorable of MIL and NOP then other to NOP (via NOP),2026-12-06.html
+MIL,2027,2,DAL,conditional,,False,Conditional | Less favorable of BKN and DAL to MIL then other to WAS (via DET),2026-12-06.html
+MIL,2027,2,MIL,owned,,True,Owned | (via PHI to DET),2026-12-06.html
+MIL,2028,1,MIL,swap,,True,"Swap rights | Rights: MIL, POR | Or swap with POR (via POR swap for MIL)",2026-12-06.html
+MIL,2028,1,POR,swap,,False,"Swap rights | Rights: POR, MIL | or swap with MIL",2026-12-06.html
+MIL,2028,2,MIL,owed,BOS,True,"Owed to BOS | Most favorable of GSW, MIL and OKC (via BKN to HOU to OKC to PHI)",2026-12-06.html
+MIL,2029,1,MIL,owed,POR,True,"Owed to POR | Most and least favorable of BOS, MIL and POR to POR then other to WAS (via BOS to POR; via MIL to POR; via POR to WAS)",2026-12-06.html
+MIL,2029,2,MIL,owed,DET,True,"Owed to DET | Two most favorable of DET, MIL and NYK then other to SAC (via MIL to BRK to DET; via NYK to DET)",2026-12-06.html
+MIL,2030,1,MIL,swap,,True,Swap rights | Or swap with POR (via POR swap for MIL) or swap for most favorable of MIL and POR (via MIL swap for MIA),2026-12-06.html
+MIL,2030,1,POR,swap,,False,"Swap rights | Rights: POR, MIL | Or swap with MIL",2026-12-06.html
+MIL,2030,2,MIL,owed,ORL,True,Owed to ORL,2026-12-06.html
+MIL,2031,1,MIA,owned,,False,Owned,2026-12-06.html
+MIL,2031,1,MIL,owned,,True,Owned,2026-12-06.html
+MIL,2031,2,MIL,owed,CHA,True,Owed to CHA,2026-12-06.html
+MIL,2032,1,MIL,owned,,True,Owned,2026-12-06.html
+MIL,2032,2,MIL,owed,CHA,True,Owed to CHA,2026-12-06.html
+MIL,2033,1,MIA,owned,,False,Owned,2026-12-06.html
+MIL,2033,1,MIL,owned,,True,Owned,2026-12-06.html
+MIL,2033,2,MIA,owned,,False,Owned,2026-12-06.html
+MIL,2033,2,MIL,owned,,True,Owned,2026-12-06.html
+MIN,2027,1,MIN,owed,UTA,True,"Owed to UTA | Second most favorable of CLE, MIN and UTA then others to MEM and PHX",2026-12-06.html
+MIN,2027,2,MIN,owed,POR,True,Owed to POR | (via HOU to OKC to NYK),2026-12-06.html
+MIN,2028,1,CHA,swap,,False,"Swap rights | Rights: CHA, MIN | Or swap for MIN (via CHA swap for MIN)",2026-12-06.html
+MIN,2028,1,MIN,swap,,True,"Swap rights | Rights: MIN, CHA | Or swap with CHA (via CHA swap for MIN)",2026-12-06.html
+MIN,2028,2,MIN,owed,DEN,True,Owed to DEN | (via SAS),2026-12-06.html
+MIN,2029,1,MIN,conditional,,True,"Conditional | Rights: MIN, UTA | If 1-5 | If 6-30 then two most favorable of CLE, MIN 6-30 and UTA then other to PHX",2026-12-06.html
+MIN,2029,2,MIN,owed,CHA,True,Owed to CHA | If MIN conveys 1st to UTA in 2029 | MIN pick if MIN conveys 1st to UTA in 2029; UTA pick if MIN does not convey 1st to UTA in 2029 or CHA if does not convery,2026-12-06.html
+MIN,2030,1,MIN,conditional,,True,"Conditional | If 1 | Least favorable of MIN 2-30, CHA, DAL and SAS (via SAN swap for DAL; via SAN swap of SAN or DAL for MIN; via CHA swap for MIN)",2026-12-06.html
+MIN,2030,2,MEM,conditional,,False,"Conditional | Rights: MEM, MIN | 31-50 | 51-60",2026-12-06.html
+MIN,2030,2,MIN,owed,SAC,True,Owed to SAC | (via DET to OKC),2026-12-06.html
+MIN,2031,1,MIN,owed,SAC,True,Owed to SAC | (via SAS),2026-12-06.html
+MIN,2031,2,MIN,owed,CHI,True,Owed to CHI | Most favorable of GSW and MIN then other to DET (via MIN swap for GSW (via MIN)),2026-12-06.html
+MIN,2032,1,MIN,owned,,True,Owned | FROZEN PICK,2026-12-06.html
+MIN,2032,2,MIN,owed,CHA,True,Owed to CHA,2026-12-06.html
+MIN,2033,1,MIN,owed,CHA,True,Owed to CHA,2026-12-06.html
+MIN,2033,2,MIN,owed,CHA,True,Owed to CHA,2026-12-06.html
+NOP,2027,1,NOP,conditional,,True,Conditional | Most favorable of MIL and NOP then other to ATL,2026-12-06.html
+NOP,2027,2,HOU,conditional,,False,"Conditional | Second most favorable of HOU, IND, MIA and OKC to NYK; then others to PHI and SAS (via HOU to DET to UTA to OKC)",2026-12-06.html
+NOP,2027,2,NOP,owed,CHA,True,Owed to CHA | More favorable of NOP and POR to CHA then other to POR (via POR),2026-12-06.html
+NOP,2028,1,NOP,owned,,True,Owned,2026-12-06.html
+NOP,2028,2,NOP,owed,SAS,True,Owed to SAS,2026-12-06.html
+NOP,2029,1,NOP,owned,,True,Owned,2026-12-06.html
+NOP,2029,2,NOP,owed,SAS,True,Owed to SAS,2026-12-06.html
+NOP,2030,1,NOP,owned,,True,Owned,2026-12-06.html
+NOP,2030,2,NOP,swap,,True,"Swap rights | Rights: NOP, ORL | Or swap with ORL (via ORL swap for NOP)",2026-12-06.html
+NOP,2030,2,ORL,swap,,False,"Swap rights | Rights: ORL, NOP | Or swap with NOP",2026-12-06.html
+NOP,2031,1,NOP,owned,,True,Owned,2026-12-06.html
+NOP,2031,2,NOP,owed,ORL,True,Owed to ORL | Least favorable of ORL and NOP (via ORL swap for NOP (via NOP)),2026-12-06.html
+NOP,2032,1,NOP,owned,,True,Owned,2026-12-06.html
+NOP,2032,2,NOP,swap,,True,"Swap rights | Rights: NOP, MEM | MEM right to swap",2026-12-06.html
+NOP,2033,1,NOP,owned,,True,Owned,2026-12-06.html
+NOP,2033,2,NOP,owned,,True,Owned,2026-12-06.html
+NYK,2027,1,NYK,owed,BKN,True,Owed to BKN,2026-12-06.html
+NYK,2027,2,IND,conditional,,False,"Conditional | Third most favorable of HOU, IND, MIA and OKC to NYK; then others to PHI and SAS (via HOU to DET to UTA to OKC)",2026-12-06.html
+NYK,2027,2,NYK,owned,,True,Owned,2026-12-06.html
+NYK,2027,2,WAS,owned,,False,Owned | (via HOU to OKC),2026-12-06.html
+NYK,2028,1,NYK,swap,,True,"Swap rights | Rights: NYK, BKN | Or swap with BKN (via BKN swap for NYK)",2026-12-06.html
+NYK,2028,2,BOS,conditional,,False,"Conditional | Rights: SAS, NYK | If 31-45 if BOS is 1 in 2028 | If 46-60 (via ORL to PHX)",2026-12-06.html
+NYK,2028,2,NYK,owed,UTA,True,Owed to UTA,2026-12-06.html
+NYK,2028,2,PHX,conditional,,False,"Conditional | Less favorable of CHI, IND and PHX then others to CHI and IND (via IND)",2026-12-06.html
+NYK,2029,1,NYK,owed,BKN,True,Owed to BKN,2026-12-06.html
+NYK,2029,2,NYK,owed,CHI,True,Owed to CHI | (via NYK to DET to SAC),2026-12-06.html
+NYK,2029,2,PHX,owned,,False,Owned,2026-12-06.html
+NYK,2029,2,SAC,owned,,False,Owned | (via WAS to HOU),2026-12-06.html
+NYK,2030,1,NYK,owned,,True,Owned,2026-12-06.html
+NYK,2030,2,NYK,owed,ATL,True,Owed to ATL | (via POR),2026-12-06.html
+NYK,2030,2,PHI,owned,,False,Owned | (via DAL),2026-12-06.html
+NYK,2031,1,NYK,owed,BKN,True,Owed to BKN,2026-12-06.html
+NYK,2031,2,NYK,owed,CHI,True,Owed to CHI | (via DET to CHA),2026-12-06.html
+NYK,2032,1,NYK,owned,,True,Owned,2026-12-06.html
+NYK,2032,2,DAL,owned,,False,Owned,2026-12-06.html
+NYK,2032,2,NYK,owned,,True,Owned,2026-12-06.html
+NYK,2033,1,NYK,owned,,True,Owned,2026-12-06.html
+NYK,2033,2,NYK,owned,,True,Owned,2026-12-06.html
+NYK,2033,2,PHX,owned,,False,Owned,2026-12-06.html
+OKC,2027,1,DEN,conditional,,False,"Conditional | Rights: DEN, OKC | If 1-5 | If 6-30",2026-12-06.html
+OKC,2027,1,LAC,conditional,,False,"Conditional | Two most favorable of DEN 6-30, LAC and OKC (via OKC swap for LAC)",2026-12-06.html
+OKC,2027,1,OKC,owed,LAC,True,"Owed to LAC | Two most favorable of DEN 6-30, LAC and OKC (via OKC swap for LAC)",2026-12-06.html
+OKC,2027,1,SAS,conditional,,False,"Conditional | Rights: SAC, OKC | If 1-16 | If 17-30 (via SAC)",2026-12-06.html
+OKC,2027,2,CHA,conditional,,False,"Conditional | Rights: OKC, SAC | OKC If SAS is 1-16, SAC If SAS is 17-30",2026-12-06.html
+OKC,2027,2,CHI,owned,,False,Owned | (via WAS to NOP to WAS to DAL),2026-12-06.html
+OKC,2027,2,OKC,owed,MIA,True,"Owed to MIA | Least favorable of HOU, IND, MIA and OKC then others to NYK, PHI and SAS (via HOU to DET to OKC; via UTA to SAS)",2026-12-06.html
+OKC,2027,2,SAC,conditional,,False,"Conditional | Rights: OKC, SAC | OKC If SAS is 1-16, SAC If SAS is 17-30",2026-12-06.html
+OKC,2028,1,DAL,swap,,False,"Swap rights | Rights: DAL, OKC | Or swap with OKC (via OKC swap for DAL)",2026-12-06.html
+OKC,2028,1,DEN,conditional,,False,"Conditional | Rights: DEN, OKC | If 1-5 if not already settled with OKC | If 6-30 if not already settled",2026-12-06.html
+OKC,2028,1,OKC,swap,,True,"Swap rights | Rights: OKC, DAL | Or swap with DAL (via OKC swap for DAL)",2026-12-06.html
+OKC,2028,2,OKC,owed,PHI,True,"Owed to PHI | Two least favorable of GSW, MIL and OKC to PHI then other to BOS",2026-12-06.html
+OKC,2029,1,DEN,conditional,,False,"Conditional | Rights: DEN, OKC | If 1-5 if not already settled with OKC or 1-5 if DEN conveys 1st to OKC by 2027 | If 6-30 if not already settled or 6-30 if DEN conveys 1st to OKC by 2027",2026-12-06.html
+OKC,2029,1,OKC,owned,,True,Owned,2026-12-06.html
+OKC,2029,2,BOS,owned,,False,Owned,2026-12-06.html
+OKC,2029,2,MIA,conditional,,False,Conditional | Less favorable of ATL and MIA the other to CHA (via OKC),2026-12-06.html
+OKC,2029,2,OKC,owned,,True,Owned,2026-12-06.html
+OKC,2030,1,DEN,conditional,,False,"Conditional | Rights: DEN, OKC | If 1-5 if not already settled with OKC or 1-5 if DEN conveys 1st to OKC by 2028 | If 6-30 if not already settled or 6-30 if DEN conveys 1st to OKC by 2028",2026-12-06.html
+OKC,2030,1,OKC,owned,,True,Owned,2026-12-06.html
+OKC,2030,2,ATL,owned,,False,Owned,2026-12-06.html
+OKC,2030,2,DEN,conditional,,False,"Conditional | Two least favorable picks of DEN, HOU and MIA then other to MEM (via CHA)",2026-12-06.html
+OKC,2030,2,MIA,conditional,,False,"Conditional | Two least favorable picks of DEN, HOU and MIA then other to MEM",2026-12-06.html
+OKC,2030,2,OKC,owned,,True,Owned,2026-12-06.html
+OKC,2031,1,OKC,owned,,True,Owned,2026-12-06.html
+OKC,2031,2,ATL,conditional,,False,Conditional | Most favorable of ATL and HOU 31-55 (or just ATL if HOU 56-60) (via ATL),2026-12-06.html
+OKC,2031,2,OKC,owned,,True,Owned,2026-12-06.html
+OKC,2031,2,ORL,swap,,False,Swap rights | Least favorable of ORL and NOP (via ORL swap for NOP (via NOP)),2026-12-06.html
+OKC,2032,1,OKC,owned,,True,Owned,2026-12-06.html
+OKC,2032,2,LAL,conditional,,False,Conditional | More favorable of ATL and LAL then other to ATL (via ATL),2026-12-06.html
+OKC,2032,2,OKC,owned,,True,Owned,2026-12-06.html
+OKC,2033,1,OKC,owned,,True,Owned,2026-12-06.html
+OKC,2033,2,OKC,owed,MEM,True,Owed to MEM,2026-12-06.html
+ORL,2027,1,ORL,owned,,True,Owned,2026-12-06.html
+ORL,2027,2,ORL,owed,UTA,True,Owed to UTA | More favorable of BOS and UTA then other to CHA (via BOS to ORL to BOS to ORL),2026-12-06.html
+ORL,2028,1,ORL,owed,POR,True,Owed to POR | (via MEM),2026-12-06.html
+ORL,2028,2,ORL,owed,CHA,True,Owed to CHA,2026-12-06.html
+ORL,2028,2,WAS,conditional,,False,Conditional | More favorable of LAL and WAS to ORL then other to WAS,2026-12-06.html
+ORL,2029,1,MEM,conditional,,False,"Conditional | Rights: MEM, ORL | Or swap for ORL 3-30 (via MEM swap for ORL)",2026-12-06.html
+ORL,2029,1,ORL,conditional,,True,"Conditional | Rights: ORL, MEM | If 1-2 or swap 3-30 with MEM (via MEM swap for ORL",2026-12-06.html
+ORL,2029,2,ORL,conditional,,True,"Conditional | Rights: MEM, ORL | If ORL 1-2 in 2029 | If ORL 3-30 in 2029",2026-12-06.html
+ORL,2030,1,ORL,owed,MEM,True,Owed to MEM,2026-12-06.html
+ORL,2030,2,MIL,owned,,False,Owned,2026-12-06.html
+ORL,2030,2,NOP,swap,,False,"Swap rights | Rights: NOP, ORL | Or swap with ORL (via ORL swap for NOP)",2026-12-06.html
+ORL,2030,2,ORL,swap,,True,"Swap rights | Rights: ORL, NOP | Or swap with NOP",2026-12-06.html
+ORL,2031,1,ORL,owned,,True,Owned,2026-12-06.html
+ORL,2031,2,NOP,swap,,False,Swap rights | Least favorable of ORL and NOP (via ORL swap for NOP (via NOP)),2026-12-06.html
+ORL,2031,2,ORL,owed,OKC,True,Owed to OKC | Least favorable of ORL and NOP (via ORL swap for NOP (via NOP)),2026-12-06.html
+ORL,2032,1,ORL,owned,,True,Owned,2026-12-06.html
+ORL,2032,2,ORL,owned,,True,Owned,2026-12-06.html
+ORL,2033,1,ORL,owned,,True,Owned,2026-12-06.html
+ORL,2033,2,ORL,owned,,True,Owned,2026-12-06.html
+PHI,2027,1,PHI,owned,,True,Owned,2026-12-06.html
+PHI,2027,2,MIA,conditional,,False,"Conditional | Most favorable of HOU, IND, MIA and OKC to PHI; then others to NYK and SAS (via HOU to DET to UTA to OKC)",2026-12-06.html
+PHI,2027,2,PHI,owed,CHA,True,"Owed to CHA | (via LAC) Second most favorable of (i) PHL, (ii) more favorable of GOS and PHX (via WAS) and (iii) most favorable of OKC, HOU, IND and MIA (via HOU to DET to OKC; via IND and MIA to OKC)",2026-12-06.html
+PHI,2027,2,PHX,conditional,,False,Conditional | Most favorable of GSW and PHX to PHI then other to WAS (via WAS),2026-12-06.html
+PHI,2028,1,PHI,conditional,,True,"Conditional | Rights: PHI, BKN | If 1-8 or LAC or BOS (via BOS swap for LAC or PHI 1-8) | If 9-30",2026-12-06.html
+PHI,2028,2,DET,conditional,,False,"Conditional | Rights: DET, PHI | Least favorable of DET 31-55, CHA, LAC, MIA and NYK to UTA then others to DET | If 56-60",2026-12-06.html
+PHI,2028,2,GSW,conditional,,False,"Conditional | Two least favorable of GSW, MIL and OKC to PHI then other to BOS (via POR to WAS)",2026-12-06.html
+PHI,2028,2,OKC,conditional,,False,"Conditional | Two least favorable of GSW, MIL and OKC to PHI then other to BOS",2026-12-06.html
+PHI,2028,2,PHI,conditional,,True,"Conditional | Rights: PHI, BKN | PHI pick if PHI conveys second 1st to BKN by 2028; BKN pick if PHI does not convey second 1st to BKN by 2028",2026-12-06.html
+PHI,2029,1,LAC,swap,,False,"Swap rights | Rights: LAC, PHI | If 1-3 | Or swap 4-30 with PHI (via PHI swap for LAC)",2026-12-06.html
+PHI,2029,1,PHI,swap,,True,"Swap rights | Rights: PHI, LAC | Or swap with LAC 4-30 (via PHI swap for LAC)",2026-12-06.html
+PHI,2029,2,PHI,owned,,True,Owned,2026-12-06.html
+PHI,2030,1,PHI,owned,,True,Owned,2026-12-06.html
+PHI,2030,2,PHI,owed,NYK,True,Owed to NYK | (via DAL),2026-12-06.html
+PHI,2030,2,POR,conditional,,False,"Conditional | Second most favorable of PHX, POR and WAS then others to BOS and WAS (via WAS to PHI)",2026-12-06.html
+PHI,2031,1,PHI,owed,BOS,True,Owed to BOS,2026-12-06.html
+PHI,2031,2,PHI,owned,,True,Owned,2026-12-06.html
+PHI,2032,1,PHI,owned,,True,Owned,2026-12-06.html
+PHI,2032,2,PHI,swap,,True,"Swap rights | Rights: MEM, PHI | Or MEM via MEM swap for PHI",2026-12-06.html
+PHI,2033,1,PHI,owned,,True,Owned,2026-12-06.html
+PHI,2033,2,PHI,owned,,True,Owned,2026-12-06.html
+PHX,2027,1,CLE,conditional,,False,"Conditional | Least favorable of CLE, MIN and UTA then others to MEM and UTA (via UTA)",2026-12-06.html
+PHX,2027,1,PHX,owed,HOU,True,Owed to HOU | (via BKN),2026-12-06.html
+PHX,2027,2,PHX,owed,PHI,True,Owed to PHI | Most favorable of GSW and PHX to PHI then other to WAS (via WAS),2026-12-06.html
+PHX,2028,1,PHX,swap,,True,"Swap rights | Least Favorable of WAS and BKN, PHI 9-30 and PHX (via BKN and WAS swap for PHX)",2026-12-06.html
+PHX,2028,2,PHX,owed,NYK,True,"Owed to NYK | Less favorable of CHI, IND and PHX then others to CHI and IND (via IND)",2026-12-06.html
+PHX,2029,1,CHA,conditional,,False,"Conditional | Least favorable of CHA or CLE, MIN 6-30 and UTA (via CHA swap to PHX)",2026-12-06.html
+PHX,2029,1,PHX,owed,HOU,True,"Owed to HOU | Two most favorable of BKN, DAL and PHX to HOU then other to BKN",2026-12-06.html
+PHX,2029,2,PHX,owed,NYK,True,Owed to NYK,2026-12-06.html
+PHX,2030,1,PHX,conditional,,True,"Conditional | Least favorable of PHX, MEM and WAS",2026-12-06.html
+PHX,2030,2,PHX,owed,WAS,True,"Owed to WAS | Least favor of PHX, POR and WAS then others to BOS and PHI (via PHI)",2026-12-06.html
+PHX,2031,1,PHX,owed,MEM,True,Owed to MEM | (via UTA),2026-12-06.html
+PHX,2031,2,PHX,owed,CHA,True,Owed to CHA,2026-12-06.html
+PHX,2032,1,PHX,owned,,True,Owned | FROZEN PICK,2026-12-06.html
+PHX,2032,2,PHX,conditional,,True,Conditional | Least favorable of HOU and PHX then other to CHI (via PHX),2026-12-06.html
+PHX,2033,1,PHX,owed,CHA,True,Owed to CHA,2026-12-06.html
+PHX,2033,2,PHX,owed,NYK,True,Owed to NYK,2026-12-06.html
+POR,2027,1,POR,owned,,True,Owned,2026-12-06.html
+POR,2027,2,MIN,owned,,False,Owned | (via HOU to OKC to NYK),2026-12-06.html
+POR,2027,2,POR,owed,HOU,True,Owed to HOU | If POR 56-60 then less favorable of NOP and POR 56-60 (via POR to BOS),2026-12-06.html
+POR,2028,1,MIL,swap,,False,"Swap rights | Rights: MIL, POR | Or swap with POR (via POR swap for MIL)",2026-12-06.html
+POR,2028,1,ORL,owned,,False,Owned | (via MEM),2026-12-06.html
+POR,2028,1,POR,swap,,True,"Swap rights | Rights: POR, MIL | or swap with MIL",2026-12-06.html
+POR,2028,2,POR,conditional,,True,"Conditional | Rights: POR, CHI | (via CHI to SAC to MEM)",2026-12-06.html
+POR,2028,2,SAC,owned,,False,Owned | (via CHI to SAC to MEM),2026-12-06.html
+POR,2029,1,BOS,conditional,,False,"Conditional | Most and least favorable of BOS, MIL and POR to POR then other to WAS (via BOS to POR; via MIL to POR; via POR to WAS)",2026-12-06.html
+POR,2029,1,MIL,conditional,,False,"Conditional | Most and least favorable of BOS, MIL and POR to POR then other to WAS (via BOS to POR; via MIL to POR; via POR to WAS)",2026-12-06.html
+POR,2029,1,POR,owed,WAS,True,"Owed to WAS | Second most favorable of BOS, POR and MIL then others to POR (via BOS to POR; via MIL to POR; via POR to WAS)",2026-12-06.html
+POR,2029,2,IND,conditional,,False,Conditional | Less favorable of IND and WAS to POR then other to IND (via NYK),2026-12-06.html
+POR,2029,2,POR,owed,MEM,True,Owed to MEM | (via PHI to IND),2026-12-06.html
+POR,2030,1,POR,swap,,True,"Swap rights | Rights: POR, MIL | Or swap with MIL",2026-12-06.html
+POR,2030,2,POR,owed,PHI,True,"Owed to PHI | Second most favorable of PHX, POR and WAS then others to BOS and WAS (via WAS to PHI)",2026-12-06.html
+POR,2031,1,POR,owned,,True,Owned,2026-12-06.html
+POR,2031,2,POR,owned,,True,Owned,2026-12-06.html
+POR,2032,1,POR,owned,,True,Owned,2026-12-06.html
+POR,2032,2,POR,owned,,True,Owned,2026-12-06.html
+POR,2033,1,POR,owned,,True,Owned,2026-12-06.html
+POR,2033,2,POR,owned,,True,Owned,2026-12-06.html
+SAC,2027,1,SAC,owned,,True,Owned,2026-12-06.html
+SAC,2027,1,SAS,conditional,,False,"Conditional | Rights: SAC, OKC | If 1-16 | If 17-30 (via SAC)",2026-12-06.html
+SAC,2027,2,CHA,conditional,,False,"Conditional | Rights: OKC, SAC | OKC If SAS is 1-16, SAC If SAS is 17-30",2026-12-06.html
+SAC,2027,2,SAC,conditional,,True,"Conditional | Rights: OKC, SAC | OKC If SAS is 1-16, SAC If SAS is 17-30",2026-12-06.html
+SAC,2028,1,SAC,owned,,True,Owned,2026-12-06.html
+SAC,2028,2,SAC,owed,POR,True,Owed to POR | (via CHI to SAC to MEM),2026-12-06.html
+SAC,2028,2,UTA,owned,,False,Owned | (via OKC),2026-12-06.html
+SAC,2029,1,SAC,owned,,True,Owned,2026-12-06.html
+SAC,2029,2,SAC,owed,NYK,True,Owed to NYK | (via WAS to HOU),2026-12-06.html
+SAC,2030,1,SAC,owned,,True,Owned,2026-12-06.html
+SAC,2030,2,MIN,owned,,False,Owned | (via DET to OKC),2026-12-06.html
+SAC,2030,2,SAC,owed,SAS,True,Owed to SAS | (via IND),2026-12-06.html
+SAC,2031,1,MIN,owned,,False,Owned | (via SAS),2026-12-06.html
+SAC,2031,1,SAC,swap,,True,"Swap rights | Rights: SAC, SAS | Or swap with SAS (via SAS swap for SAC)",2026-12-06.html
+SAC,2031,1,SAS,swap,,False,"Swap rights | Rights: SAS, SAC | Or swap for SAC",2026-12-06.html
+SAC,2031,2,SAC,owed,DEN,True,Owed to DEN | (via SAS),2026-12-06.html
+SAC,2032,1,SAC,owned,,True,Owned,2026-12-06.html
+SAC,2032,2,SAC,owed,DEN,True,Owed to DEN | (via CLE),2026-12-06.html
+SAC,2033,1,SAC,owned,,True,Owned,2026-12-06.html
+SAC,2033,2,SAC,owed,ATL,True,Owed to ATL,2026-12-06.html
+SAS,2027,1,ATL,owned,,False,Owned,2026-12-06.html
+SAS,2027,1,SAS,owed,SAC,True,"Owed to SAC, OKC | If 1-16 | If 17-30 (via SAC)",2026-12-06.html
+SAS,2027,2,SAS,conditional,,True,"Conditional | More favorable SAS and least favorable of HOU, IND, MIA and OKC then others to NYK and PHI (via HOU to DET to OKC; via UTA to SAS)",2026-12-06.html
+SAS,2028,1,BOS,swap,,False,"Swap rights | Rights: BOS, SAS | If 1 | Or swap 2-30 with SAS (via SAS swap for BOS)",2026-12-06.html
+SAS,2028,1,SAS,swap,,True,"Swap rights | Rights: SAS, BOS | Or swap with BOS 2-30 (via SAS swap for BOS)",2026-12-06.html
+SAS,2028,2,BOS,conditional,,False,"Conditional | Rights: SAS, NYK | If 31-45 if BOS is 1 in 2028 | If 46-60 (via ORL to PHX)",2026-12-06.html
+SAS,2028,2,NOP,owned,,False,Owned,2026-12-06.html
+SAS,2028,2,SAS,owned,,True,Owned,2026-12-06.html
+SAS,2029,1,SAS,owned,,True,Owned,2026-12-06.html
+SAS,2029,2,LAC,owned,,False,Owned | (via PHI),2026-12-06.html
+SAS,2029,2,NOP,owned,,False,Owned,2026-12-06.html
+SAS,2029,2,SAS,owned,,True,Owned,2026-12-06.html
+SAS,2030,1,SAS,conditional,,True,"Conditional | Most favorable of SAS, DAL and MIN 2-30 (via SAN swap for DAL; via SAN swap of SAN or DAL for MIN)",2026-12-06.html
+SAS,2030,2,CLE,owned,,False,Owned,2026-12-06.html
+SAS,2030,2,SAC,owned,,False,Owned | (via IND),2026-12-06.html
+SAS,2030,2,SAS,owned,,True,Owned,2026-12-06.html
+SAS,2031,1,SAC,swap,,False,"Swap rights | Rights: SAC, SAS | Or swap with SAS (via SAS swap for SAC)",2026-12-06.html
+SAS,2031,1,SAS,swap,,True,"Swap rights | Rights: SAS, SAC | Or swap for SAC",2026-12-06.html
+SAS,2031,2,SAS,owned,,True,Owned,2026-12-06.html
+SAS,2032,1,SAS,owned,,True,Owned,2026-12-06.html
+SAS,2032,2,SAS,owned,,True,Owned,2026-12-06.html
+SAS,2033,1,SAS,owned,,True,Owned,2026-12-06.html
+SAS,2033,2,SAS,owned,,True,Owned,2026-12-06.html
+TOR,2027,1,TOR,swap,,True,"Swap rights | Rights: TOR, LAC | LAC right to swap",2026-12-06.html
+TOR,2027,2,TOR,owned,,True,Owned,2026-12-06.html
+TOR,2028,1,TOR,owned,,True,Owned,2026-12-06.html
+TOR,2028,2,TOR,owned,,True,Owned,2026-12-06.html
+TOR,2029,1,TOR,owned,,True,Owned,2026-12-06.html
+TOR,2029,2,TOR,owned,,True,Owned,2026-12-06.html
+TOR,2030,1,TOR,owned,,True,Owned,2026-12-06.html
+TOR,2030,2,TOR,owed,LAC,True,Owed to LAC,2026-12-06.html
+TOR,2031,1,TOR,owed,LAC,True,Owed to LAC,2026-12-06.html
+TOR,2031,2,TOR,owed,MEM,True,Owed to MEM | (via NOP),2026-12-06.html
+TOR,2032,1,TOR,owned,,True,Owned,2026-12-06.html
+TOR,2032,2,TOR,owed,BKN,True,Owed to BKN,2026-12-06.html
+TOR,2033,1,TOR,owed,LAC,True,Owed to LAC,2026-12-06.html
+TOR,2033,2,TOR,owed,LAC,True,Owed to LAC,2026-12-06.html
+UTA,2027,1,MIN,conditional,,False,"Conditional | Second most favorable of CLE, MIN and UTA then others to MEM and PHX",2026-12-06.html
+UTA,2027,1,UTA,owed,MEM,True,"Owed to MEM | Most favorable of CLE, MIN and UTA then others to PHX and UTA (via UTA)",2026-12-06.html
+UTA,2027,2,DEN,owned,,False,Owned | (via CLE to CHI to BOS),2026-12-06.html
+UTA,2027,2,LAC,owned,,False,Owned | (via ATL to LAC),2026-12-06.html
+UTA,2027,2,LAL,owned,,False,Owned | If LAL does not convey 1st to UTA in 2027 or to BKN,2026-12-06.html
+UTA,2027,2,ORL,conditional,,False,Conditional | More favorable of BOS and UTA then other to CHA (via BOS to ORL to BOS to ORL),2026-12-06.html
+UTA,2027,2,UTA,owed,IND,True,Owed to IND | (via CLE) or to NOP if IND does not convey 1st to NOP by 2027,2026-12-06.html
+UTA,2028,1,UTA,conditional,,True,Conditional | Most favorable of LAL and more favorable or CLE and UTA then other to LAL (via UTA swap for CLE and LAL),2026-12-06.html
+UTA,2028,2,CLE,owned,,False,Owned,2026-12-06.html
+UTA,2028,2,NYK,owned,,False,Owned,2026-12-06.html
+UTA,2028,2,UTA,owed,SAC,True,Owed to SAC | (via OKC),2026-12-06.html
+UTA,2029,1,MIN,conditional,,False,"Conditional | Rights: MIN, UTA | If 1-5 | If 6-30 then two most favorable of CLE, MIN 6-30 and UTA then other to PHX",2026-12-06.html
+UTA,2029,1,UTA,conditional,,True,"Conditional | Two most favorable of CLE, MIN 6-30 and UTA then other to CHA",2026-12-06.html
+UTA,2029,2,UTA,owned,,True,Owned,2026-12-06.html
+UTA,2030,1,LAL,swap,,False,"Swap rights | Rights: LAL, UTA | Or swap with UTA (via UTA swap for LAL)",2026-12-06.html
+UTA,2030,1,UTA,swap,,True,"Swap rights | Rights: UTA, LAL | Or swap for LAL (via UTA swap for LAL)",2026-12-06.html
+UTA,2030,2,LAC,conditional,,False,Conditional | Less favorable of LAC and UTA then other to CHA (via LAC to UTA),2026-12-06.html
+UTA,2030,2,UTA,owed,CHA,True,Owed to CHA | More favorable of LAC and UTA (via UTA),2026-12-06.html
+UTA,2031,1,LAL,owned,,False,Owned,2026-12-06.html
+UTA,2031,1,UTA,owned,,True,Owned,2026-12-06.html
+UTA,2031,2,CLE,conditional,,False,Conditional | More favorable of BOS and CLE then other to BOS (via CLE to ATL to BOS),2026-12-06.html
+UTA,2031,2,UTA,owned,,True,Owned,2026-12-06.html
+UTA,2032,1,UTA,owned,,True,Owned,2026-12-06.html
+UTA,2032,2,CLE,owned,,False,Owned,2026-12-06.html
+UTA,2032,2,UTA,owed,WAS,True,Owed to WAS,2026-12-06.html
+UTA,2033,1,LAL,owned,,False,Owned,2026-12-06.html
+UTA,2033,1,UTA,owned,,True,Owned,2026-12-06.html
+UTA,2033,2,UTA,owned,,True,Owned,2026-12-06.html
+WAS,2027,1,WAS,owned,,True,Owned,2026-12-06.html
+WAS,2027,2,BKN,conditional,,False,Conditional | More favorable of BKN and DAL to WAS then other to DET,2026-12-06.html
+WAS,2027,2,BOS,conditional,,False,Conditional | More favorable of BKN and DAL to WAS then other to DET,2026-12-06.html
+WAS,2027,2,GSW,conditional,,False,Conditional | Least favorable of GSW and PHX to WAS then other to PHI (via WAS to PHI),2026-12-06.html
+WAS,2027,2,WAS,owed,NYK,True,Owed to NYK | (via HOU to OKC),2026-12-06.html
+WAS,2028,1,WAS,conditional,,True,"Conditional | Most Favorable of WAS and BKN, PHI 9-30 and PHX (via BKN and WAS swap for PHX) or swap for MIL or POR",2026-12-06.html
+WAS,2028,2,DEN,conditional,,False,"Conditional | Rights: DEN, WAS | If 31-33 | If 34-60 (via SAS to SAC)",2026-12-06.html
+WAS,2028,2,LAL,conditional,,False,Conditional | Less favorable of LAL and WAS then other to ORL (via LAL to WAS),2026-12-06.html
+WAS,2028,2,WAS,owed,ORL,True,Owed to ORL | More favorable of LAL and WAS to ORL then other to WAS,2026-12-06.html
+WAS,2029,1,POR,conditional,,False,"Conditional | Second most favorable of BOS, POR and MIL then others to POR (via BOS to POR; via MIL to POR; via POR to WAS)",2026-12-06.html
+WAS,2029,1,WAS,owned,,True,Owned,2026-12-06.html
+WAS,2029,2,LAL,owned,,False,Owned,2026-12-06.html
+WAS,2029,2,WAS,owed,IND,True,Owed to IND | More favorable of IND and WAS to IND then other to POR (via NYK),2026-12-06.html
+WAS,2030,1,WAS,conditional,,True,"Conditional | Most favorable of WAS, MEM and PHX",2026-12-06.html
+WAS,2030,2,GSW,conditional,,False,"Conditional | Rights: GSW, WAS | GSW pick if GSW conveys 1st to WAS in 2030; WAS pick if GSW does not convey 1st to WAS in 2030",2026-12-06.html
+WAS,2030,2,PHX,owned,,False,"Owned | Least favor of PHX, POR and WAS then others to BOS and PHI (via PHI)",2026-12-06.html
+WAS,2030,2,WAS,owed,BOS,True,"Owed to BOS | Most favorable of PHX, POR and WAS then others to PHI and WAS (via PHI)",2026-12-06.html
+WAS,2031,1,WAS,owned,,True,Owned,2026-12-06.html
+WAS,2031,2,MIA,swap,,False,Swap rights | More favorable of MIA and IND (via MIA swap for IND; via UTH),2026-12-06.html
+WAS,2031,2,WAS,owed,LAL,True,Owed to LAL,2026-12-06.html
+WAS,2032,1,WAS,owned,,True,Owned,2026-12-06.html
+WAS,2032,2,UTA,owned,,False,Owned,2026-12-06.html
+WAS,2032,2,WAS,owed,LAL,True,Owed to LAL,2026-12-06.html
+WAS,2033,1,WAS,owned,,True,Owned,2026-12-06.html
+WAS,2033,2,DAL,owned,,False,Owned,2026-12-06.html
+WAS,2033,2,WAS,owned,,True,Owned,2026-12-06.html
