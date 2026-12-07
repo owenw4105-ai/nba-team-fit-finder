@@ -56,6 +56,63 @@ def load(team="oklahoma-city-thunder", prefix="okc", season="2026-27",
                   opt(f"{prefix}_draft_picks.csv"))
 
 
+# --- market map (d3): any team, from the league files ------------------------------------
+
+LEAGUE_FILES = ["league_targets_{s}.csv", "league_availability_{s}.csv",
+                "league_upside_{s}.csv", "needs_{s}.csv", "budgets_{s}.csv",
+                "keep_tiers_{s}.csv"]
+PICKS_PREFIX = {"oklahoma-city-thunder": "okc"}      # teams whose draft picks we have
+
+
+def league_ready(season="2026-27", folder: Path = PROCESSED_DIR) -> bool:
+    return all((folder / n.format(s=season)).exists() for n in LEAGUE_FILES)
+
+
+def team_choices(season="2026-27", folder: Path = PROCESSED_DIR) -> pd.DataFrame:
+    """team_slug + 'Utah Jazz (5-18, seller)' labels, alphabetical."""
+    b = pd.read_csv(folder / f"budgets_{season}.csv")
+    b["label"] = [f"{team_name(t)} ({r}, {p})" for t, r, p in
+                  zip(b["team_slug"], b["record"], b["posture"].replace("buyer", "contender"))]
+    return b[["team_slug", "label"]].sort_values("label").reset_index(drop=True)
+
+
+def exceptions_view(exc: pd.DataFrame | None, team: str, season="2026-27") -> pd.DataFrame:
+    """The league exceptions file for one team, in the app's columns."""
+    cols = ["label", "amount", "expires", "notes"]
+    if exc is None or not len(exc):
+        return pd.DataFrame(columns=cols)
+    e = exc[(exc["team_slug"] == team) & (exc["available"] > 0)].copy()
+    start = cap_year(season).offseason_start.isoformat()
+    note = e["note"].fillna("").astype(str)
+    old = e["created"].astype(str) < start
+    note = note.where(~old, (note + "; " if len(note) else note).str.lstrip("; ")
+                      + "created before Jul 1: using it hard-caps the team at the 1st apron")
+    return pd.DataFrame({"label": e["type"] + ": " + e["created_from"],
+                         "amount": e["available"], "expires": e["expires"],
+                         "notes": note.str.strip("; ")})[cols].reset_index(drop=True)
+
+
+def load_team(team: str, season="2026-27", folder: Path = PROCESSED_DIR,
+              manual: Path = MANUAL_DIR) -> Bundle:
+    rd = lambda n: pd.read_csv(folder / n.format(s=season))  # noqa: E731
+    pick = lambda df, col: df[df[col] == team].drop(columns=[col]).reset_index(drop=True)  # noqa: E731
+    av = pick(rd("league_availability_{s}.csv"), "buyer")
+    exc_path = folder / f"trade_exceptions_{season}.csv"
+    exc = pd.read_csv(exc_path) if exc_path.exists() else None
+    keep = rd("keep_tiers_{s}.csv")
+    keep = keep[keep["team_slug"] == team].reset_index(drop=True)
+    picks = None
+    if team in PICKS_PREFIX and (manual / f"{PICKS_PREFIX[team]}_draft_picks.csv").exists():
+        picks = pd.read_csv(manual / f"{PICKS_PREFIX[team]}_draft_picks.csv")
+    return Bundle(rd("team_cap_{s}.csv").set_index("team_slug").loc[team], av,
+                  pick(rd("needs_{s}.csv"), "team_slug"),
+                  pick(rd("league_targets_{s}.csv"), "buyer"),
+                  pick(rd("league_upside_{s}.csv"), "buyer"), rd("roles_{s}.csv"),
+                  exceptions_view(exc, team, season), keep,
+                  str(av["as_of"].iloc[0]) if "as_of" in av and len(av) else "unknown",
+                  picks)
+
+
 TIER_LABELS = {"untouchable": "Untouchable", "prefer_keep": "Prefer to keep",
                "available": "Available"}
 
@@ -172,6 +229,7 @@ def targets_view(t: pd.DataFrame) -> pd.DataFrame:
             t.get("uses_keep", pd.Series("", index=t.index)),
             t.get("now_option", pd.Series("", index=t.index)))],
         "Tax": t["tax_change"].map(tax_text), "Fills": t["fills"].fillna(""),
+        "Injury": t.get("injury", pd.Series("", index=t.index)).fillna(""),
         "Quality": [quality_text(q, txt) for q, txt in
                     zip(t["quality_pct"], t.get("skill_text", pd.Series("", index=t.index)))],
         "Score": t["score"].round(2)})

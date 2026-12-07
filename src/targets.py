@@ -197,7 +197,7 @@ def score_targets(a: pd.DataFrame, weights: dict | None = None,
 def rank(availability, roles, needs, team_table, league_last,
          skills: pd.DataFrame | None = None) -> pd.DataFrame:
     a = availability[availability["realistic"]].copy()
-    for c in ("uses_keep", "available_from", "other_packages", "now_option"):
+    for c in ("uses_keep", "available_from", "other_packages", "now_option", "injury"):
         if c not in a:
             a[c] = ""
     if "n_packages" not in a:
@@ -247,6 +247,7 @@ def rank(availability, roles, needs, team_table, league_last,
     cols = ["player_name", "team_slug", "team_record", "age", "position", "role",
             "def_primary", "cap_hit", "price_tier", "move_likelihood", "route", "send_out",
             "uses_keep", "available_from", "n_packages", "other_packages", "now_option",
+            "injury",
             "tax_change",
             "need_fit", "lasting_need_fit", "fills", "quality_pct", "skill_pct", "skill_text",
             "pie_pct", "pie_last", "mpg_now", "mpg_last", "need_score", "price_score",

@@ -1,4 +1,7 @@
-"""OKC Trade Finder (2026-27): budget -> needs -> realistic targets and upside bets.
+"""Fit Finder (2026-27): for any team, budget -> needs -> realistic targets and upside bets.
+
+Market map step 3 (d3): a team picker over the league files built by
+``python -m src.league_targets``. Without them the app falls back to the OKC-only files.
 
 The whole app. Read-only view of the files built by the steps in the README. The original
 v1 fit-score page was removed from the app at Owen's request (2026-12-06); its model code
@@ -8,16 +11,27 @@ import streamlit as st
 
 from src import trade_finder as tf
 
-st.set_page_config(page_title="OKC Trade Finder", page_icon="🏀", layout="wide")
-st.title("🏀 OKC Trade Finder: 2026-27")
+st.set_page_config(page_title="Fit Finder", page_icon="🏀", layout="wide")
+OKC = "oklahoma-city-thunder"
 
-missing = tf.missing_files()
-if missing:
-    st.warning("Some outputs haven't been built yet: " + ", ".join(missing)
-               + ". Run the steps in the README (availability, roles, needs, targets, upside).")
-    st.stop()
-
-b = tf.load()
+if tf.league_ready():
+    choices = tf.team_choices()
+    labels = dict(zip(choices["team_slug"], choices["label"]))
+    team = st.selectbox("Team", list(labels), index=list(labels).index(OKC),
+                        format_func=labels.get)
+    st.title(f"🏀 Fit Finder: {tf.team_name(team)} · 2026-27")
+    b = tf.load_team(team)
+else:
+    team = OKC
+    st.title("🏀 Fit Finder: Oklahoma City Thunder · 2026-27")
+    missing = tf.missing_files()
+    if missing:
+        st.warning("Some outputs haven't been built yet: " + ", ".join(missing)
+                   + ". Run the steps in the README (availability, roles, needs, targets, "
+                   "upside).")
+        st.stop()
+    st.caption("Only OKC is built. Run `python -m src.league_targets` for all 30 teams.")
+    b = tf.load()
 bud = tf.budget(b)
 st.caption(f"Data as of {b.as_of} · salaries: Spotrac (saved pages) · stats: NBA.com · "
            "rules, not a model: every number below has its reason next to it")
@@ -25,8 +39,9 @@ st.caption(f"Data as of {b.as_of} · salaries: Spotrac (saved pages) · stats: N
 # ---------------------------------------------------------------- 1. budget
 st.subheader("1 · Budget")
 c = st.columns(4)
-c[0].metric("Room under 2nd apron", tf.money(bud["room_second_apron"]),
-            help="OKC treats the second apron as a hard line.")
+c[0].metric("Room under 2nd apron", tf.money(max(0, bud["room_second_apron"])),
+            help="Every team treats the second apron as a hard line; a team already above "
+                 "it can't add salary.")
 c[1].metric("Over 1st apron", tf.money(bud["over_first_apron"]),
             help="Above the first apron: incoming salary can be at most 100% of outgoing.")
 c[2].metric("Projected tax bill", tf.money(bud["tax_bill"]))
@@ -38,22 +53,29 @@ with st.expander(f"Roster {bud['roster']} · trade exceptions · keep tiers · p
     for label, names in tf.keep_tiers_text(b.outgoing).items():
         st.markdown(f"**{label}:** {names}")
     st.caption("Packages use available players first; a deal that needs a prefer-to-keep "
-               "player is marked and ranks lower. Untouchables are never used. Edit "
-               "data/manual/okc_keep_tiers.csv to change a tier.")
+               "player is marked and ranks lower. Untouchables are never used. Tiers are "
+               "automatic (top-3 minutes, near-max deals, recent high picks) except OKC's, "
+               "which come from data/manual/okc_keep_tiers.csv.")
     picks = tf.tradable_picks(b.picks)
+    if not picks:
+        st.caption("Draft picks: not known for this team yet (only OKC's are loaded).")
     if picks:
         st.markdown(f"**Tradable picks (next 7 drafts):** {picks['firsts']} firsts "
                     f"(+{picks['conditional firsts']} conditional), {picks['seconds']} seconds "
                     f"(+{picks['conditional seconds']} conditional)")
     st.caption("A trade exception only helps up to the second-apron room above: absorbing "
-               "more pushes OKC over the line.")
+               "more pushes the team over the line.")
 
 # ---------------------------------------------------------------- 2. needs
 st.subheader("2 · Needs")
 n1, n2 = st.columns(2)
 with n1:
     st.markdown("**Now (through the Feb 11 deadline)**")
-    st.dataframe(tf.needs_view(b.needs, "now"), hide_index=True, width="stretch")
+    now = tf.needs_view(b.needs, "now")
+    if len(now):
+        st.dataframe(now, hide_index=True, width="stretch")
+    else:
+        st.success("No current needs.")
 with n2:
     st.markdown("**Full health (playoffs)**")
     full = tf.needs_view(b.needs, "full_health")
@@ -98,11 +120,13 @@ with tab_now:
                      "adjust the weights).")
     f1, f2, f3 = st.columns(3)
     tiers = sorted(t["price_tier"].dropna().unique())
-    pick_tiers = f1.multiselect("Price", tiers, default=tiers, format_func=lambda s: s[2:])
+    pick_tiers = f1.multiselect("Price", tiers, default=tiers, format_func=lambda s: s[2:],
+                                key=f"price_{team}")
     routes = sorted(t["route"].dropna().unique())
-    pick_routes = f2.multiselect("How", routes, default=routes)
+    pick_routes = f2.multiselect("How", routes, default=routes, key=f"how_{team}")
     max_sal = f3.slider("Max salary ($M)", 0.0, float(round(t["cap_hit"].max() / 1e6 + 0.5)),
-                        float(round(t["cap_hit"].max() / 1e6 + 0.5)), 0.5)
+                        float(round(t["cap_hit"].max() / 1e6 + 0.5)), 0.5,
+                        key=f"maxsal_{team}")
     t = t[t["price_tier"].isin(pick_tiers) & t["route"].isin(pick_routes)
           & (t["cap_hit"] <= max_sal * 1e6)]
     st.caption(f"{len(t)} realistic players. {rank_note}")
@@ -117,14 +141,14 @@ with tab_up:
 
 with tab_detail:
     names = list(dict.fromkeys(list(b.targets["player_name"]) + list(b.upside["player_name"])))
-    name = st.selectbox("Player", names)
+    name = st.selectbox("Player", names, key=f"player_{team}")
     d = tf.player_detail(b, name)
     if d:
         st.markdown(f"### {d['name']}")
         st.markdown(f"**Team:** {d['team']}  \n**Contract:** {d['contract']}  \n"
                     f"**Tradable now:** {d['tradable']}")
         st.markdown(f"**Price:** {d['price']}")
-        st.markdown(f"**How OKC gets him:** {d['route']}  \n**Luxury tax:** {d['tax']}"
+        st.markdown(f"**How {tf.team_name(team)} gets him:** {d['route']}  \n**Luxury tax:** {d['tax']}"
                     + (f"  \n**Roster:** {d['roster']}" if d["roster"] else "")
                     + (f"  \n**Packages:** {d['packages']}" if d.get("packages") else ""))
         st.markdown(f"**Minutes:** {d['minutes']}"

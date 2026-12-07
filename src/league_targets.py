@@ -1,0 +1,170 @@
+"""Availability, targets and upside bets for every team (market map, step 3).
+
+Runs the same steps OKC uses, once per team, with each team's own budget and keep tiers
+(``src.league_budgets``) and needs (``src.needs --all``). The app's team picker reads the
+three files this writes, so switching teams is instant; rerun this after any data change.
+
+Outputs (one row per buyer and player, ``buyer`` = the team doing the acquiring):
+
+* ``data/processed/league_availability_<season>.csv``
+* ``data/processed/league_targets_<season>.csv``
+* ``data/processed/league_upside_<season>.csv``
+
+Two differences from the single-team OKC files (``targets_okc`` etc.):
+
+* players are also off the table when **their own team** keeps them (its keep tiers:
+  untouchable = core, prefer to keep = unlikely), not only by the contender rule. That is
+  what makes 30 teams consistent: OKC's own untouchables can't show up on Utah's list;
+* every team's injuries come from ESPN.
+
+Usage:  python -m src.league_targets            (all 30 teams; a minute or two)
+        python -m src.league_targets --team utah-jazz
+"""
+from __future__ import annotations
+
+import argparse
+import time
+from datetime import date
+from pathlib import Path
+
+import pandas as pd
+
+from src import availability as av
+from src import targets as tg
+from src import upside as up
+from src.cap_config import cap_year
+from src.data_ingestion import PROCESSED_DIR, PROJECT_ROOT
+from src.league_budgets import team_budget
+
+BIG_NEEDS = {"Stretch big", "Roll / lob big", "Post hub"}
+
+
+def paths(season: str) -> dict[str, Path]:
+    return {k: PROCESSED_DIR / f"league_{k}_{season}.csv"
+            for k in ("availability", "targets", "upside")}
+
+
+def load_inputs(season: str, last: str) -> dict:
+    rd = lambda n: pd.read_csv(PROCESSED_DIR / n)  # noqa: E731
+    opt = lambda n: pd.read_csv(PROCESSED_DIR / n) if (PROCESSED_DIR / n).exists() else None  # noqa: E731
+    d = {"salaries": rd(f"salaries_{season}.csv"), "team_cap": rd(f"team_cap_{season}.csv"),
+         "current": rd(f"players_{season}_to_date.csv"), "last": rd(f"league_players_{last}.csv"),
+         "standings": rd(f"standings_{season}.csv"), "roles": rd(f"roles_{season}.csv"),
+         "tiers": rd(f"keep_tiers_{season}.csv"), "needs": rd(f"needs_{season}.csv"),
+         "exceptions": opt(f"trade_exceptions_{season}.csv"),
+         "player_index": opt(f"player_index_{season}.csv"),
+         "deadline_moves": opt(f"deadline_moves_{last}.csv"),
+         "skills": opt(f"skills_{season}.csv"),
+         "injuries": opt(f"injuries_{season}.csv")}
+    return d
+
+
+def team_tables(d: dict, season: str) -> pd.DataFrame:
+    """Every team's player table with injury status (the same one the needs step used)."""
+    from src.needs import alias_map, build_league
+    _, tables = build_league(season, d["salaries"], d["roles"], d["current"], d["last"],
+                             d["injuries"], {}, alias_map())
+    return tables
+
+
+def vacated_split(needs: pd.DataFrame) -> tuple[float, float]:
+    """(big minutes, perimeter minutes) vacated right now, for the upside tiebreak."""
+    now = needs[(needs["horizon"] == "now") & (needs["kind"] == "vacated minutes")
+                & (needs["side"] == "offense")]
+    bigs = now["need"].isin(BIG_NEEDS)
+    return float(now.loc[bigs, "minutes"].sum()), float(now.loc[~bigs, "minutes"].sum())
+
+
+def injured(tables: pd.DataFrame) -> pd.DataFrame:
+    """Players out right now (ESPN), by team: status and expected return."""
+    t = tables[tables["status"].isin(["out_short", "out_long"])]
+    return t[["team_slug", "player_name", "status", "expected_return"]]
+
+
+def mark_injured(a: pd.DataFrame, hurt: pd.DataFrame) -> pd.DataFrame:
+    """Targets who are hurt: out past the deadline -> not realistic; back before it -> kept,
+    with a note ("out until Jan 2")."""
+    a = a.copy()
+    st = {(t, n): s for t, n, s in zip(hurt["team_slug"], hurt["player_name"], hurt["status"])}
+    ret = {(t, n): r for t, n, r in zip(hurt["team_slug"], hurt["player_name"],
+                                         hurt["expected_return"])}
+    key = list(zip(a["team_slug"], a["player_name"]))
+    status = pd.Series([st.get(k) for k in key], index=a.index, dtype=object)
+    back = pd.Series([ret.get(k) for k in key], index=a.index, dtype=object)
+    a["injury"] = [("" if s is None else
+                    ("out past the deadline" if s == "out_long"
+                     else f"injured, back ~{b}" if isinstance(b, str) and b
+                     else "injured")) for s, b in zip(status, back)]
+    a.loc[status == "out_long", "realistic"] = False
+    return a
+
+
+def build_team(slug: str, d: dict, tables: pd.DataFrame, season: str,
+               as_of: date) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    cy = cap_year(season)
+    budget = team_budget(slug, d["team_cap"], d["tiers"], d["exceptions"], cy, as_of)
+    hurt = injured(tables)
+    a = av.build(slug, season, d["salaries"], d["team_cap"], d["current"], d["last"],
+                 d["standings"], budget, as_of, player_index=d["player_index"],
+                 deadline_moves=d["deadline_moves"], owner_tiers=d["tiers"])
+    a = mark_injured(a, hurt)
+    needs = d["needs"][d["needs"]["team_slug"] == slug]
+    t = tables[tables["team_slug"] == slug]
+    targets = tg.rank(a, d["roles"], needs, t, d["last"], d["skills"])
+    big, per = vacated_split(needs)
+    upside = (up.rank(a, d["player_index"], d["last"], d["roles"], big, per)
+              if d["player_index"] is not None else pd.DataFrame())
+    # keep only players this team could realistically get: the app reads nothing else, and
+    # all ~470 rows x 30 teams would make a 7 MB file
+    a = a[a["realistic"]]
+    return (a.assign(buyer=slug), targets.assign(buyer=slug), upside.assign(buyer=slug))
+
+
+def build_all(d: dict, season: str, teams: list[str] | None = None,
+              verbose: bool = True) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    as_of = date.fromisoformat(str(d["current"]["as_of"].iloc[0]))
+    tables = team_tables(d, season)
+    teams = teams or sorted(d["team_cap"]["team_slug"])
+    out_a, out_t, out_u = [], [], []
+    for slug in teams:
+        start = time.time()
+        a, t, u = build_team(slug, d, tables, season, as_of)
+        out_a.append(a)
+        out_t.append(t)
+        out_u.append(u)
+        if verbose:
+            top = ", ".join(t["player_name"].head(3))
+            print(f"  {slug}: {int(a['realistic'].sum())} realistic, top: {top} "
+                  f"({time.time() - start:.1f}s)")
+    return (pd.concat(out_a, ignore_index=True), pd.concat(out_t, ignore_index=True),
+            pd.concat(out_u, ignore_index=True))
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--season", default="2026-27")
+    ap.add_argument("--last-season", default="2025-26")
+    ap.add_argument("--team", action="append", help="only these teams (repeatable)")
+    args = ap.parse_args(argv)
+    d = load_inputs(args.season, args.last_season)
+    start = time.time()
+    a, t, u = build_all(d, args.season, args.team)
+    p = paths(args.season)
+    if args.team:      # update just these teams inside the existing files
+        for frame, key in ((a, "availability"), (t, "targets"), (u, "upside")):
+            if p[key].exists():
+                old = pd.read_csv(p[key])
+                frame = pd.concat([old[~old["buyer"].isin(args.team)], frame],
+                                  ignore_index=True)
+            frame.to_csv(p[key], index=False)
+    else:
+        a.to_csv(p["availability"], index=False)
+        t.to_csv(p["targets"], index=False)
+        u.to_csv(p["upside"], index=False)
+    print(f"\n{t['buyer'].nunique()} teams in {time.time() - start:.0f}s")
+    for f in p.values():
+        print(f"Wrote {f.relative_to(PROJECT_ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

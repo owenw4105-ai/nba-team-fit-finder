@@ -51,12 +51,14 @@ def test_page_runs_and_detail_works():
     assert not at.exception, at.exception
     assert [t.label for t in at.tabs] == ["Help now", "Upside bets", "Player detail"]
     assert len(at.metric) == 4
-    for name in at.selectbox[0].options[:3]:
-        at.selectbox[0].select(name).run()
+    player = lambda: next(sb for sb in at.selectbox if sb.label == "Player")  # noqa: E731
+    for name in player().options[:3]:
+        player().select(name).run()
         assert not at.exception, at.exception
 
 
 def test_app_without_data_says_what_to_build(monkeypatch):
+    monkeypatch.setattr(tf, "league_ready", lambda *a, **k: False)
     monkeypatch.setattr(tf, "missing_files", lambda *a, **k: ["targets_okc_2026-27.csv"])
     at = AppTest.from_file(PAGE, default_timeout=60).run()
     assert not at.exception
@@ -129,3 +131,43 @@ def test_tradable_picks_counts_owned_and_conditional_within_seven_drafts():
     assert tf.tradable_picks(p) == {"firsts": 1, "conditional firsts": 0, "seconds": 1,
                                     "conditional seconds": 1}
     assert tf.tradable_picks(None) == {}
+
+
+# --- team picker (market map step 3) -------------------------------------------------------
+
+LEAGUE = tf.league_ready()
+
+
+@pytest.mark.skipif(not LEAGUE, reason="run python -m src.league_targets first")
+def test_team_picker_switches_teams():
+    at = AppTest.from_file(PAGE, default_timeout=120).run()
+    assert not at.exception, at.exception
+    team = next(sb for sb in at.selectbox if sb.label == "Team")
+    assert team.value == "oklahoma-city-thunder" and len(team.options) == 30
+    for slug in ("utah-jazz", "denver-nuggets", "brooklyn-nets"):
+        next(sb for sb in at.selectbox if sb.label == "Team").set_value(slug).run()
+        assert not at.exception, at.exception
+        assert tf.team_name(slug) in at.title[0].value
+
+
+@pytest.mark.skipif(not LEAGUE, reason="run python -m src.league_targets first")
+def test_load_team_okc_matches_budget_and_hides_own_core_elsewhere():
+    b = tf.load_team("oklahoma-city-thunder")
+    assert tf.budget(b)["room_second_apron"] == 3_537_479
+    assert not (b.targets["team_slug"] == "oklahoma-city-thunder").any()
+    assert set(b.outgoing["tier"]) == {"untouchable", "prefer_keep", "available"}
+    uta = tf.load_team("utah-jazz")
+    assert "Jared McCain" not in set(uta.targets["player_name"])   # OKC keeps him
+    assert tf.tradable_picks(uta.picks) == {}
+
+
+def test_exceptions_view_flags_old_exceptions():
+    exc = pd.DataFrame({"team_slug": ["t", "t", "u"], "type": ["Traded Player"] * 3,
+                        "created_from": ["A trade", "B trade", "C"],
+                        "created": ["2026-07-19", "2026-02-04", "2026-07-01"],
+                        "expires": ["2027-07-19", "2027-02-04", "2027-07-01"],
+                        "available": [17_722_222, 2_449_522, 5], "note": ["", "", ""]})
+    v = tf.exceptions_view(exc, "t")
+    assert list(v["amount"]) == [17_722_222, 2_449_522]
+    assert v.loc[0, "notes"] == "" and "1st apron" in v.loc[1, "notes"]
+    assert tf.exceptions_view(None, "t").empty

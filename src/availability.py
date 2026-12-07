@@ -55,6 +55,9 @@ REALISTIC_TIERS = (TIER_MINIMUM, TIER_SECONDS, TIER_SEVERAL, TIER_FIRST)
 AVAILABLE = "available"
 UNTOUCHABLE = "untouchable (top-3 minutes on a contender)"
 UNLIKELY = "unlikely (recent top-10 pick)"
+# market map (d3): the owning team's own keep tiers (src.league_budgets)
+UNTOUCHABLE_OWNER = "untouchable (a core player for his team)"
+UNLIKELY_OWNER = "unlikely (his team would rather keep him)"
 
 ROUTE_TPE = "picks only (trade exception)"
 ROUTE_MATCH = "salary matching"
@@ -386,7 +389,10 @@ def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
 def build(team_slug: str, season: str, salaries, team_cap, current, last, standings,
           budget: Budget, as_of: date, rules: dict = RULES,
           player_index: pd.DataFrame | None = None,
-          deadline_moves: pd.DataFrame | None = None) -> pd.DataFrame:
+          deadline_moves: pd.DataFrame | None = None,
+          owner_tiers: pd.DataFrame | None = None) -> pd.DataFrame:
+    """``owner_tiers`` (market map): each player's keep tier on his own team. A player his
+    team treats as untouchable is off the table; one it would rather keep is unlikely."""
     cy = cap_year(season)
     df = player_table(salaries, current, last, standings, season)
     df["team_minutes_rank"] = (df.groupby("team_slug")["minutes_now"]
@@ -402,6 +408,13 @@ def build(team_slug: str, season: str, salaries, team_cap, current, last, standi
     draft_year_now = int(season[:4])          # 2026-27 -> the 2026 draft is the latest
     df["availability"] = df.apply(lambda r: availability_status(r, rules, draft_year_now),
                                   axis=1)
+    if owner_tiers is not None and len(owner_tiers):
+        ot = owner_tiers.set_index(["team_slug", "player_name"])["tier"]
+        tier = pd.Series([ot.get((t, n)) for t, n in zip(df["team_slug"], df["player_name"])],
+                         index=df.index)
+        free = df["availability"] == AVAILABLE
+        df.loc[free & (tier == KEEP_UNTOUCHABLE), "availability"] = UNTOUCHABLE_OWNER
+        df.loc[free & (tier == KEEP_PREFER), "availability"] = UNLIKELY_OWNER
     rates = move_rates(deadline_moves, rules["likelihood_prior"])
     df["move_likelihood"] = [move_likelihood(p, a, rates)
                              for p, a in zip(df["posture"], df["age"])]
