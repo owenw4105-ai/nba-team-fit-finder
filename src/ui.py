@@ -149,7 +149,8 @@ def css(team_slug: str, fonts: str = FONTS) -> str:
     return f"""<style>{fonts}
 .ff {{ --team:{prim}; --team2:{sec}; --ink:#1B1F27; --muted:#5B6472; --line:#E3E6EB;
   --paper:#FFFFFF; --wash:#F3F5F8; font-family:'Source Sans 3',system-ui,sans-serif;
-  color:var(--ink); font-size:15px; line-height:1.45; }}
+  color:inherit; font-size:15px; line-height:1.45; }}
+.ff .card {{ color:var(--ink); }}
 .ff h1,.ff h2,.ff .num,.ff .name {{ font-family:'Barlow Condensed','Arial Narrow',sans-serif; }}
 .ff .band {{ display:grid; grid-template-columns:auto 1fr auto; gap:20px; align-items:center;
   background:var(--team); color:#fff; padding:18px 24px; border-radius:6px;
@@ -163,15 +164,16 @@ def css(team_slug: str, fonts: str = FONTS) -> str:
 .ff .stats {{ display:flex; gap:26px; text-align:right; }}
 .ff .stats .num {{ font-size:34px; font-weight:600; line-height:1; }}
 .ff .stats .lab {{ font-size:13px; opacity:.85; }}
-.ff h2 {{ font-size:26px; font-weight:600; margin:26px 0 10px; color:var(--ink); }}
+.ff h2 {{ font-size:26px; font-weight:600; margin:26px 0 10px; color:inherit; }}
 .ff .needs {{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }}
-.ff .needs h3 {{ font-size:15px; font-weight:600; margin:0 0 8px; color:var(--muted); }}
+.ff .needs h3 {{ font-size:15px; font-weight:600; margin:0 0 8px; opacity:.7; }}
 .ff .need {{ display:grid; grid-template-columns:160px 1fr 200px; gap:12px;
-  align-items:center; padding:5px 0; border-bottom:1px solid var(--line); }}
-.ff .need .bar {{ height:8px; background:var(--wash); border-radius:4px; overflow:hidden; }}
+  align-items:center; padding:5px 0; border-bottom:1px solid rgba(128,128,128,.25); }}
+.ff .need .bar {{ height:8px; background:rgba(128,128,128,.2); border-radius:4px;
+  overflow:hidden; }}
 .ff .need .bar span {{ display:block; height:100%; background:var(--team); }}
-.ff .need .when {{ font-size:13px; color:var(--muted); text-align:right; }}
-.ff .need .who {{ grid-column:1 / -1; font-size:13px; color:var(--muted); margin-top:-3px; }}
+.ff .need .when {{ font-size:13px; opacity:.7; text-align:right; }}
+.ff .need .who {{ grid-column:1 / -1; font-size:13px; opacity:.7; margin-top:-3px; }}
 .ff .cards {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr));
   gap:14px; }}
 .ff .card {{ display:grid; grid-template-columns:118px 1fr; background:var(--paper);
@@ -184,13 +186,13 @@ def css(team_slug: str, fonts: str = FONTS) -> str:
   font-weight:700; color:var(--seller); opacity:.55; }}
 .ff .card .shot .head {{ position:absolute; inset:0; background-size:cover;
   background-position:center bottom; background-repeat:no-repeat; }}
-.ff .card .shot .tlogo {{ position:absolute; top:6px; left:6px; width:28px; height:28px;
-  background-size:contain; background-repeat:no-repeat; }}
-.ff .card .rank {{ position:absolute; top:4px; right:8px; font-family:'Barlow Condensed',
-  sans-serif; font-size:22px; font-weight:700; color:var(--seller); }}
+.ff .card .tlogo {{ flex:0 0 18px; width:18px; height:18px; margin-right:-6px;
+  background-size:contain; background-repeat:no-repeat; background-position:center; }}
+.ff .card .rk {{ color:var(--seller); margin-right:8px; }}
 .ff .card .body {{ padding:10px 14px 12px; }}
 .ff .card .name {{ font-size:24px; font-weight:700; line-height:1.05; }}
-.ff .card .meta {{ font-size:13px; color:var(--muted); display:flex; gap:12px; }}
+.ff .card .meta {{ font-size:13px; color:var(--muted); display:flex; gap:12px;
+  align-items:center; }}
 .ff .tags {{ margin:6px 0 4px; display:flex; flex-wrap:wrap; gap:5px; }}
 .ff .tag {{ font-size:12.5px; padding:1px 8px; border-radius:3px; background:var(--wash);
   border:1px solid var(--line); }}
@@ -204,11 +206,6 @@ def css(team_slug: str, fonts: str = FONTS) -> str:
 .ff .q .bar span {{ display:block; height:100%; border-radius:3px; background:var(--ink); }}
 .ff .warn {{ color:#B42318; font-size:13px; margin-top:4px; }}
 .ff .keep {{ color:#8A5A00; }}
-/* Streamlit's own widgets pick up the team color instead of the default red */
-span[data-baseweb="tag"] {{ background-color:{prim} !important; }}
-div[data-baseweb="slider"] div[role="slider"] {{ background-color:{prim} !important; }}
-button[data-baseweb="tab"][aria-selected="true"] {{ color:{prim} !important; }}
-div[data-baseweb="tab-highlight"] {{ background-color:{prim} !important; }}
 @media (max-width:760px) {{ .ff .band {{ grid-template-columns:1fr; }}
   .ff .stats {{ text-align:left; }} .ff .needs {{ grid-template-columns:1fr; }}
   .ff .cards {{ grid-template-columns:1fr; }} }}
@@ -273,6 +270,16 @@ def how_line(r) -> str:
     return s
 
 
+def fills_row(r) -> str:
+    raw = r.get("fills")
+    if not isinstance(raw, str) or not raw.strip():
+        return ""
+    items = list(dict.fromkeys(short(x.replace(" (until return)", "")) for x in raw.split("; ")
+                               if x and not x.startswith(("perimeter minutes", "big minutes"))))
+    text = ", ".join(items) or "open minutes from injuries"
+    return f'<div class="row"><b>Fills:</b> {esc(text)}</div>'
+
+
 def target_card(r, rank: int, team_ids: dict, need_labels: set[str]) -> str:
     slug = r["team_slug"]
     _, prim, _ = colors(slug)
@@ -309,17 +316,15 @@ def target_card(r, rank: int, team_ids: dict, need_labels: set[str]) -> str:
         f"age {r['age']:.0f}" if pd.notna(r.get("age")) else "",
         f"{money(r['cap_hit'])} this season"] if x)
     return f"""<div class="card" style="--seller:{prim};--seller-tint:{tint(prim, .14)}">
-<div class="shot"><span class="ini">{esc(initials(r["player_name"]))}</span>{head}{tlogo}
-<span class="rank">{rank}</span></div>
+<div class="shot"><span class="ini">{esc(initials(r["player_name"]))}</span>{head}</div>
 <div class="body"><span class="price">{esc(price)}</span>
-<div class="name">{esc(r["player_name"])}</div><div class="meta">{meta}</div>
+<div class="name"><span class="rk">{rank}</span>{esc(r["player_name"])}</div>
+<div class="meta">{tlogo}{meta}</div>
 <div class="tags">{tags}</div>
 <div class="row"><b>How:</b> {esc(how_line(r))}{
         f' <span class="keep">(costs {esc(short_name(keep))}, a keeper)</span>'
         if isinstance(keep, str) and keep else ""}</div>
-<div class="row"><b>Fills:</b> {esc(", ".join(dict.fromkeys(
-        short(x.replace(" (until return)", "")) for x in str(r.get("fills") or "").split("; ")
-        if x and not x.startswith(("perimeter minutes", "big minutes"))))) or "open minutes"}</div>
+{fills_row(r)}
 <div class="q"><div class="bar"><span style="width:{0 if pd.isna(q) else q * 100:.0f}%">
 </span></div><span>{qtxt}{f" ({esc(skill)})" if skill else ""}</span></div>
 {"".join(f'<div class="warn">{esc(w)}</div>' for w in warn)}

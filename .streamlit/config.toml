@@ -1,0 +1,4 @@
+# Neutral accent for Streamlit's own widgets (filters, sliders, tabs), so they don't clash
+# with whichever team's colors the page is showing. Light and dark themes both work.
+[theme]
+primaryColor = "#5B6B80"
