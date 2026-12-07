@@ -40,8 +40,6 @@ from src.cap_config import cap_year
 from src.data_ingestion import PROCESSED_DIR, PROJECT_ROOT
 from src.league_budgets import team_budget
 
-BIG_NEEDS = {"Stretch big", "Roll / lob big", "Post hub"}
-
 
 def paths(season: str) -> dict[str, Path]:
     return {k: PROCESSED_DIR / f"league_{k}_{season}.csv"
@@ -59,6 +57,7 @@ def load_inputs(season: str, last: str) -> dict:
          "player_index": opt(f"player_index_{season}.csv"),
          "deadline_moves": opt(f"deadline_moves_{last}.csv"),
          "skills": opt(f"skills_{season}.csv"),
+         "role_scores": opt(f"role_scores_{season}.csv"),
          "injuries": opt(f"injuries_{season}.csv"),
          "pick_values": opt(f"pick_values_{season}.csv")}
     d["deal_sides"] = comp_pool(last)
@@ -79,12 +78,15 @@ def team_tables(d: dict, season: str) -> pd.DataFrame:
     return tables
 
 
-def vacated_split(needs: pd.DataFrame) -> tuple[float, float]:
-    """(big minutes, perimeter minutes) vacated right now, for the upside tiebreak."""
-    now = needs[(needs["horizon"] == "now") & (needs["kind"] == "vacated minutes")
-                & (needs["side"] == "offense")]
-    bigs = now["need"].isin(BIG_NEEDS)
-    return float(now.loc[bigs, "minutes"].sum()), float(now.loc[~bigs, "minutes"].sum())
+def vacated_split(table: pd.DataFrame, roles: pd.DataFrame) -> tuple[float, float]:
+    """(big minutes, perimeter minutes) of players out right now, for the upside
+    tiebreak (h7b: from the team table, since the needs file no longer lists vacated
+    minutes)."""
+    out = table[table["status"].isin(["out_short", "out_long"])]
+    big = roles.drop_duplicates("player_id").set_index("player_id")["f_is_big"]
+    is_big = out["nba_player_id"].map(big) == 1
+    mins = out["expected_mpg"].fillna(0)
+    return float(mins[is_big].sum()), float(mins[~is_big].sum())
 
 
 def injured(tables: pd.DataFrame) -> pd.DataFrame:
@@ -124,8 +126,8 @@ def build_team(slug: str, d: dict, tables: pd.DataFrame, season: str,
     a = cp.add_packages(a, d.get("pick_values"), slug, d.get("deal_sides"))
     needs = d["needs"][d["needs"]["team_slug"] == slug]
     t = tables[tables["team_slug"] == slug]
-    targets = tg.rank(a, d["roles"], needs, t, d["last"], d["skills"])
-    big, per = vacated_split(needs)
+    targets = tg.rank(a, d["roles"], needs, t, d["last"], d["skills"], d.get("role_scores"))
+    big, per = vacated_split(t, d["roles"])
     upside = (up.rank(a, d["player_index"], d["last"], d["roles"], big, per)
               if d["player_index"] is not None else pd.DataFrame())
     # keep only players this team could realistically get: the app reads nothing else, and

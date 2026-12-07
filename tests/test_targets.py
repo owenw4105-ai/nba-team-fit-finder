@@ -4,55 +4,72 @@ import pytest
 
 from src import targets as T
 
+# h7b: coverage-based needs (src.coverage.needs_rows), one buyer
 NEEDS = pd.DataFrame([
-    {"horizon": "now", "need": "Point-of-attack defender (guards top options)",
-     "kind": "vacated minutes", "minutes": 55.0, "short_term_only": False},
-    {"horizon": "now", "need": "Rim protector (blocks + 2PT contests)",
-     "kind": "vacated minutes", "minutes": 29.0, "short_term_only": True},
-    {"horizon": "now", "need": "rim_protector", "kind": "checklist", "minutes": float("nan"),
-     "short_term_only": False},
+    {"horizon": "now", "family": "point_of_attack", "tier": "need", "minutes": 20.0},
+    {"horizon": "now", "family": "rim_protection", "tier": "need", "minutes": 15.0},
+    {"horizon": "now", "family": "shooting", "tier": "moderate", "minutes": float("nan")},
+    {"horizon": "full_health", "family": "point_of_attack", "tier": "need", "minutes": 20.0},
 ])
-POS = {"perimeter": {"minutes": 55.0, "short": False, "players": ["W"]},
-       "big": {"minutes": 29.0, "short": True, "players": ["B"]}}
 
 
-def player(**kw):
-    base = {"off_primary": "Spot-up spacer", "off_secondary": "", "def_primary": "",
-            "is_big": 0}
+def rs_row(**kw):
+    """One player's role scores, as src.role_scores writes them."""
+    base = {"player_id": 1, "pos_group": "wing", "off_evidence": "Established",
+            "def_evidence": "Established"}
+    from src.role_scores import ROLES
+    base.update({k: float("nan") for k in ROLES})
     base.update(kw)
-    return pd.Series(base)
+    return base
 
 
-def test_role_match_counts_minutes_and_lasting_excludes_until_return():
-    fit, lasting, why = T.need_fit(
-        player(def_primary="Point-of-attack defender (guards top options)"),
-        NEEDS[NEEDS["horizon"] == "now"], POS)
-    assert fit == pytest.approx(55 + 0.5 * 55)          # role + perimeter position credit
-    assert lasting == pytest.approx(55 + 0.5 * 55)
-    big_fit, big_lasting, _ = T.need_fit(
-        player(is_big=1, def_primary="Rim protector (blocks + 2PT contests)"), NEEDS, POS)
-    assert big_fit == pytest.approx(29 + 15 + 0.5 * 29)
-    assert big_lasting == pytest.approx(15)               # the 29-minute need ends soon
+def fs_of(*rows):
+    return T.family_scores(pd.DataFrame(list(rows)))
 
 
-def test_secondary_role_gets_partial_credit():
-    fit, _, _ = T.need_fit(player(off_primary="Connector", off_secondary="Spot-up spacer"),
-                           pd.DataFrame([{"need": "Spot-up spacer", "kind": "vacated minutes",
-                                          "minutes": 20.0, "short_term_only": False}]),
-                           {"perimeter": {"minutes": 0, "short": True, "players": []},
-                            "big": {"minutes": 0, "short": True, "players": []}})
-    assert fit == pytest.approx(T.SECONDARY_CREDIT * 20)
+def test_player_minutes_clipped():
+    assert T.player_minutes(25.0, 10.0) == 25.0
+    assert T.player_minutes(float("nan"), 40.0) == 30.0       # last season, capped
+    assert T.player_minutes(0.0, float("nan")) == 12.0         # floor for unknowns
 
 
-def test_position_only_player_still_registers_with_reason():
-    fit, _, why = T.need_fit(player(off_primary="Role player (no clear role)"), NEEDS, POS)
-    assert fit == pytest.approx(0.5 * 55) and why == ["perimeter minutes (W)"]
+def test_gain_is_minutes_times_credit_capped_at_gap():
+    fs = fs_of(rs_row(player_id=1, point_of_attack=85.0, spot_up=70.0))
+    now, lasting, fills, also = T.coverage_fit(fs.loc[1], 25.0, NEEDS)
+    assert now == pytest.approx(20.0)                 # 25 mpg x credit 1, gap 20
+    assert lasting == pytest.approx(20.0)
+    assert fills == ["Point-of-attack D +20 mpg"]
+    assert also == ["Shooting"]                       # moderate: listed, not scored
 
 
-def test_unknown_size_gets_no_position_credit():
-    fit, _, _ = T.need_fit(player(off_primary="Role player (no clear role)",
-                                  is_big=float("nan")), NEEDS, POS)
-    assert fit == 0
+def test_partial_credit_and_until_return():
+    fs = fs_of(rs_row(player_id=2, pos_group="big", rim_protection=55.0))
+    now, lasting, fills, _ = T.coverage_fit(fs.loc[2], 20.0, NEEDS)
+    assert now == pytest.approx(10.0)                 # 20 mpg x credit 0.5
+    assert lasting == 0                               # rim need is gone when healthy
+    assert fills == ["Rim protection +10 mpg (until return)"]
+
+
+def test_second_family_counts_half():
+    fs = fs_of(rs_row(player_id=3, pos_group="wing", point_of_attack=90.0))
+    gains = {"point_of_attack": 20.0, "rim_protection": 10.0}
+    assert T.combine(gains) == pytest.approx(20 + T.EXTRA_FAMILY_SHARE * 10)
+    assert T.combine({}) == 0
+
+
+def test_connector_bonus_only_where_creation_is_a_need():
+    needs = pd.DataFrame([{"horizon": "now", "family": "creation", "tier": "need",
+                           "minutes": 10.0}])
+    fs = fs_of(rs_row(player_id=4, pos_group="guard", creation=40.0, connecting=80.0))
+    now, _, fills, _ = T.coverage_fit(fs.loc[4], 20.0, needs)
+    assert now == pytest.approx(T.CONNECT_BONUS) and fills == ["connects (bonus)"]
+    now, _, _, _ = T.coverage_fit(fs.loc[4], 20.0, NEEDS)
+    assert now == 0
+
+
+def test_no_role_scores_means_no_need_fit():
+    now, lasting, fills, also = T.coverage_fit(None, 20.0, NEEDS)
+    assert (now, lasting, fills, also) == (0, 0, [], [])
 
 
 def _avail(rows):
@@ -80,8 +97,12 @@ def test_rank_orders_need_then_quality_and_skips_unrealistic():
     team = pd.DataFrame({"player_name": ["W"], "nba_player_id": [99], "status": ["out_long"],
                          "expected_mpg": [30.0]})
     league = pd.DataFrame({"minutes": [600, 700, 800, 900], "pie": [6.0, 9.0, 12.0, 15.0]})
-    out = T.rank(avail, roles, NEEDS, team, league)
+    rs = pd.DataFrame([rs_row(player_id=1, point_of_attack=80.0, spot_up=70.0),
+                       rs_row(player_id=2, pos_group="big", post=90.0),
+                       rs_row(player_id=3, pos_group="guard", creation=90.0)])
+    out = T.rank(avail, roles, NEEDS, team, league, role_scores=rs)
     assert list(out["player_name"]) == ["Fits", "NoFit"]
+    assert out.loc[0, "fills"] == "Point-of-attack D +20 mpg"
     assert out.loc[0, "quality_pct"] == pytest.approx(0.5)
 
 
@@ -95,12 +116,12 @@ def test_tax_wording():
 POA = "Point-of-attack defender (guards top options)"
 
 
-def test_matched_slots_vacated_and_checklist():
-    needs = pd.DataFrame({"kind": ["vacated minutes", "checklist"],
-                          "need": [POA, "shooters"]})
+def test_matched_slots_by_family():
     p = pd.Series({"off_primary": "Spot-up spacer", "off_secondary": "Connector",
                    "def_primary": POA})
-    assert T.matched_slots(p, needs) == ["off1", "def1"]
+    assert T.matched_slots(p, {"point_of_attack", "shooting"}) == ["off1", "def1"]
+    assert T.matched_slots(p, {"point_of_attack"}) == ["def1"]
+    assert T.matched_slots(p, set()) == []
 
 
 def test_role_skill_averages_matched_slots_then_falls_back():
@@ -128,12 +149,13 @@ def test_rank_blends_role_skill_with_pie():
                            "off_primary_skill": [0.2], "off_secondary": [""],
                            "off_secondary_skill": [float("nan")], "def_primary": [POA],
                            "def_primary_skill": [0.9]})
-    out = T.rank(avail, roles, NEEDS, team, league, skills)
+    rs = pd.DataFrame([rs_row(player_id=1, point_of_attack=80.0, spot_up=70.0)])
+    out = T.rank(avail, roles, NEEDS, team, league, skills, rs)
     # NEEDS asks for a point-of-attack defender, not a spacer: rated on defense only
     assert out.loc[0, "skill_pct"] == pytest.approx(0.9)
     assert out.loc[0, "skill_text"] == "Point-of-attack defender 90%"
     assert out.loc[0, "quality_pct"] == pytest.approx(0.7 * 0.9 + 0.3 * 0.5)
-    without = T.rank(avail, roles, NEEDS, team, league)          # no skills file: PIE only
+    without = T.rank(avail, roles, NEEDS, team, league, None, rs)  # no skills: PIE only
     assert without.loc[0, "quality_pct"] == pytest.approx(0.5)
 
 
@@ -186,3 +208,15 @@ def test_prefer_to_keep_player_in_package_halves_price_score():
     assert out.loc["Costly", "price_score"] == pytest.approx(
         out.loc["Clean", "price_score"] * T.KEEP_FACTOR)
     assert out.loc["Clean", "score"] > out.loc["Costly", "score"]
+
+
+def test_weaker_families_are_a_light_tiebreak():
+    fs = fs_of(rs_row(player_id=5, spot_up=90.0))
+    assert T.weaker_fit(fs.loc[5], 25.0, NEEDS) == T.WEAKER_CAP     # shooting is "weaker"
+    fit, lasting, weak = (pd.Series([20.0, 0.0]), pd.Series([20.0, 0.0]),
+                          pd.Series([0.0, T.WEAKER_CAP * 1.5]))
+    s = T.need_scores(fit, lasting, weak)
+    assert s.iloc[0] == 1.0 and s.iloc[1] == pytest.approx(T.WEAKER_WITH_NEEDS)
+    none = T.need_scores(pd.Series([0.0, 0.0]), pd.Series([0.0, 0.0]),
+                         pd.Series([T.WEAKER_CAP * 1.5, 0.0]))
+    assert list(none) == [T.WEAKER_NO_NEEDS, 0.0]                # small, never 1.0

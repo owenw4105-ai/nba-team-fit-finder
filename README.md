@@ -313,22 +313,41 @@ python -m src.skill_ingestion --season 2024-25
 python -m src.role_scores
 ```
 
-## OKC needs (not used by the app yet)
+## Needs from role coverage (h7b)
 
 ```bash
+python -m src.needs --all
 python -m src.needs
 ```
 
-- `python -m src.needs`: writes data/processed/needs_okc_2026-27.csv
+The first writes `data/processed/coverage_2026-27.csv` (every team, all seven role
+families, both horizons) and `needs_2026-27.csv`; the second writes OKC's
+`needs_okc_2026-27.csv` and prints its families.
 
-Two horizons: **now** (through the deadline, using the injury list in
-`data/manual/okc_availability.csv`) and **full health** (everyone back). Needs come from
-(1) **vacated minutes**: each unavailable player's normal minutes credited to his roles
-(this season's minutes on OKC if he has played 8+ games, otherwise last season's), with
-short-term absences marked "until return"; and (2) a **checklist** for the top 9 (one
-engine, three creators, three shooters, two bigs, a rim protector, two perimeter defenders).
-Copying good teams' role counts was considered and dropped: good and bad teams' rotations
-have nearly the same role mix.
+Each team's **coverage** in seven role families (creation, shooting, finishing,
+point-of-attack D, perimeter D, rim protection, size) is the minutes a night it gets from
+players who do that job: expected minutes x availability (healthy 1, back soon 0.75, out
+long-term 0; at most 240 a night, the end of the bench giving way first) x credit from the
+player's role score (65+ counts fully, 45 or less not at all). A player counts once per
+family, at his best role in it; the roles inside a family (spot-up vs movement shooting,
+primary creation = creation 80+) are shown separately as explanations, never as needs.
+
+Tiers, per family and horizon: **need** = bottom 25% of the league *and* below the
+adequate level (written as players on the floor: a creator all game, two shooters all
+game, a rim protector half the game; see `FAMILIES` in `src/coverage.py`); **weaker than
+most** = bottom 40% otherwise (shown, doesn't drive rankings); **not enough data** when
+more than 40% of the minutes come from players with too little data. Active hands,
+connecting and rebounding describe players but are never needs. Size counts bigs plus
+wings who defend like bigs (2PT contests and DRB% at the bigs' 25th percentile or above:
+Draymond Green, for example).
+
+In the target ranking, needs drive the need score; "weaker than most" families are only a
+light tiebreak (a little extra for teams with needs, a small signal for teams without).
+
+**Hand corrections** go in `data/manual/role_overrides.csv` (one row per player and role:
+`player_id, player_name, role, override_type, value, reason, source, effective_date,
+expiration_date, reviewed`; `override_type` is `set`, `min` or `max`). They apply when
+`python -m src.role_scores` runs; the calculated score is kept next to the corrected one.
 
 ## OKC target ranking (not used by the app yet)
 

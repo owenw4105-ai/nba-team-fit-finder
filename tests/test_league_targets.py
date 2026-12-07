@@ -8,12 +8,11 @@ from src.data_ingestion import PROCESSED_DIR
 
 
 def test_vacated_split_bigs_vs_perimeter():
-    n = pd.DataFrame({"horizon": ["now", "now", "now", "full_health"],
-                      "kind": ["vacated minutes"] * 4,
-                      "side": ["offense", "offense", "defense", "offense"],
-                      "need": ["Stretch big", "Spot-up spacer", "Rim protector", "Post hub"],
-                      "minutes": [29.0, 27.0, 29.0, 10.0]})
-    assert lt.vacated_split(n) == (29.0, 27.0)
+    t = pd.DataFrame({"nba_player_id": [1, 2, 3, 4],
+                      "status": ["out_long", "out_short", "available", "day_to_day"],
+                      "expected_mpg": [29.0, 27.0, 30.0, 10.0]})
+    roles = pd.DataFrame({"player_id": [1, 2, 3, 4], "f_is_big": [1, 0, 1, 0]})
+    assert lt.vacated_split(t, roles) == (29.0, 27.0)
 
 
 def test_owner_tiers_take_core_players_off_the_table():

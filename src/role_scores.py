@@ -96,8 +96,9 @@ LOAD_TOP_FEATURE = {"post_share": 0.98, "movement_share": 0.95, "cut_share": 0.9
 # efficient; doing a top-tier amount of it scores 75 when average at it, 100 when best.
 ROLES = {
     "creation": ("Creation", "off", GROUPS,
-                 {"creation_share": .5, "usg_pct": .25, "ast_pct": .25},
-                 {"creation_ppp": .6, "tov_pct": .4}),
+                 # h7b review: drives count as creation too, not only iso / PnR plays
+                 {"creation_share": .4, "usg_pct": .2, "ast_pct": .25, "drives_36": .15},
+                 {"creation_ppp": .4, "drive_pts": .3, "tov_pct": .3}),
     "post": ("Post hub", "off", GROUPS, {"post_share": 1}, {"post_ppp": 1}),
     "movement": ("Movement shooting", "off", GROUPS,
                  {"movement_share": .5, "cs_3pa_36": .5}, {"cs3_pct": 1}),
@@ -370,6 +371,19 @@ def score_roles(shrunk: pd.DataFrame, groups: pd.Series, samples: pd.DataFrame) 
     return out
 
 
+def functional_bigs(out: pd.DataFrame) -> pd.Series:
+    """Wings who defend like bigs: 2PT contests/36 and DRB% both at or above the bigs'
+    25th percentile, with at least a Provisional defensive sample (h7b review: Draymond
+    Green counted as a wing left Golden State short on size). Counted as bigs for size."""
+    ok = out["def_evidence"] != "Insufficient"
+    bigs = out[ok & (out["pos_group"] == "big")]
+    if not len(bigs) or "x_contests_2pt_36" not in out or "x_drb_pct" not in out:
+        return pd.Series(False, index=out.index)
+    c, d = bigs["x_contests_2pt_36"].quantile(.25), bigs["x_drb_pct"].quantile(.25)
+    return ok & (out["pos_group"] == "wing") & (out["x_contests_2pt_36"] >= c) & \
+        (out["x_drb_pct"] >= d)
+
+
 def build(seasons: list[dict], groups: pd.Series, names: pd.Series) -> pd.DataFrame:
     """seasons: one dict of frames per season, newest first (see ``season_obs``)."""
     blended = blend([season_obs(d) for d in seasons])
@@ -389,7 +403,63 @@ def build(seasons: list[dict], groups: pd.Series, names: pd.Series) -> pd.DataFr
     wide = shrunk.pivot_table(index="player_id", columns="feature", values="shrunk")
     out = out.join(wide.reindex(columns=list(FEATURES)).add_prefix("x_"))
     out.index.name = "player_id"
-    return out.reset_index()
+    out = out.reset_index()
+    out["functional_big"] = functional_bigs(out)
+    return out
+
+
+# --- hand overrides (h7b) ------------------------------------------------------------------
+
+OVERRIDES = PROJECT_ROOT / "data" / "manual" / "role_overrides.csv"
+OVERRIDE_COLUMNS = ["player_id", "player_name", "role", "override_type", "value", "reason",
+                    "source", "effective_date", "expiration_date", "reviewed"]
+OVERRIDE_TYPES = {"set", "min", "max"}
+
+
+def read_overrides(path: Path = OVERRIDES) -> pd.DataFrame:
+    if not path.exists():
+        return pd.DataFrame(columns=OVERRIDE_COLUMNS)
+    o = pd.read_csv(path, dtype={"reason": str, "source": str})
+    missing = [c for c in OVERRIDE_COLUMNS if c not in o]
+    if missing:
+        raise ValueError(f"{path.name} is missing columns {missing}")
+    return o
+
+
+def apply_overrides(out: pd.DataFrame, overrides: pd.DataFrame, as_of: str) -> pd.DataFrame:
+    """Hand corrections, kept apart from the calculated scores: ``set`` replaces a role
+    score, ``min`` / ``max`` bound it. Only rows in force on ``as_of`` (effective_date <=
+    as_of < expiration_date; blank = open-ended). The original score stays in
+    ``<role>_calc`` and the ``overrides`` column says what changed and why."""
+    out = out.copy()
+    out["overrides"] = ""
+    if overrides is None or not len(overrides):
+        return out
+    day = pd.Timestamp(as_of)
+    for _, o in overrides.iterrows():
+        role, kind = str(o["role"]).strip(), str(o["override_type"]).strip().lower()
+        if role not in ROLES:
+            raise ValueError(f"role_overrides: unknown role {role!r} (one of {list(ROLES)})")
+        if kind not in OVERRIDE_TYPES:
+            raise ValueError(f"role_overrides: override_type must be one of {OVERRIDE_TYPES}")
+        start, end = pd.to_datetime(o.get("effective_date")), pd.to_datetime(
+            o.get("expiration_date"))
+        if (pd.notna(start) and day < start) or (pd.notna(end) and day >= end):
+            continue
+        hit = out["player_id"] == int(o["player_id"])
+        if not hit.any():
+            continue
+        if f"{role}_calc" not in out:
+            out[f"{role}_calc"] = out[role]
+        v, old = float(o["value"]), out.loc[hit, role]
+        new = (v if kind == "set" else np.fmax(old.fillna(v), v) if kind == "min"
+               else np.fmin(old.fillna(v), v))
+        out.loc[hit, role] = new
+        why = f"{ROLES[role][0]} {kind} {v:g}" + (f" ({o['reason']})" if isinstance(
+            o.get("reason"), str) and o["reason"] else "")
+        out.loc[hit, "overrides"] = out.loc[hit, "overrides"].map(
+            lambda x: f"{x}; {why}" if x else why)
+    return out
 
 
 # --- display helpers (used by the app) -----------------------------------------------------
@@ -496,12 +566,23 @@ def review(out: pd.DataFrame, names=REVIEW) -> str:
     return "\n".join(lines)
 
 
+def _as_of(season: str) -> str | None:
+    """The data date: the season-to-date file's ``as_of``."""
+    p = PROCESSED_DIR / f"players_{season}_to_date.csv"
+    if not p.exists():
+        return None
+    d = pd.read_csv(p, usecols=["as_of"])
+    return str(d["as_of"].iloc[0]) if len(d) else None
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--season", default=SEASON)
     args = ap.parse_args(argv)
     seasons, groups, names, have = load_all(args.season)
     out = build(seasons, groups, names)
+    as_of = _as_of(args.season) or pd.Timestamp.today().date().isoformat()
+    out = apply_overrides(out, read_overrides(), as_of)
     out.to_csv(output_path(args.season), index=False)
     print(f"Seasons used: {', '.join(have)}")
     if len(have) < len(SEASON_WEIGHTS):
@@ -509,6 +590,10 @@ def main(argv: list[str] | None = None) -> None:
               + " - scores use the seasons above.")
     print(f"Players: {len(out)}   Wrote {output_path(args.season).relative_to(PROJECT_ROOT)}")
     print(review(out))
+    n_over = int((out["overrides"] != "").sum())
+    print(f"Hand overrides in force: {n_over} player(s)"
+          + (" - " + "; ".join(out.loc[out['overrides'] != '', 'player_name'].astype(str))
+             if n_over else ""))
 
 
 if __name__ == "__main__":

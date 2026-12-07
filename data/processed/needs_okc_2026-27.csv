@@ -1,7 +1,5 @@
-horizon,need,side,kind,minutes,from_players,short_term_only,reason,priority
-now,Point-of-attack defender (guards top options),defense,vacated minutes,54.9,"Cason Wallace, Jalen Williams",False,"55 mpg out (Cason Wallace, Jalen Williams)",54.9
-now,Rim protector (blocks + 2PT contests),defense,vacated minutes,28.9,Chet Holmgren,True,29 mpg out (Chet Holmgren),28.9
-now,Stretch big,offense,vacated minutes,28.9,Chet Holmgren,True,29 mpg out (Chet Holmgren),28.9
-now,Primary creator,offense,vacated minutes,28.4,Jalen Williams,False,28 mpg out (Jalen Williams),28.4
-now,Spot-up spacer,offense,vacated minutes,26.6,Cason Wallace,False,27 mpg out (Cason Wallace),26.6
-now,rim_protector,,checklist,,,False,top 9 has 0 of 1 a rim protector,15.0
+horizon,need,family,tier,side,kind,minutes,from_players,short_term_only,reason,priority,coverage,adequate_mpg,league_rank,teams,avg_score,thin_share,breakdown,specialist_note,situation,confidence
+now,Creation,creation,moderate,offense,moderate,,"Shai Gilgeous-Alexander 34 (97), Ajay Mitchell 29 (80), Jared McCain 6 (49)",False,"23rd of 30, 68 mpg covered (adequate: 48) - Shai Gilgeous-Alexander 34 (97), Ajay Mitchell 29 (80), Jared McCain 6 (49)",0.0,68.5,48.0,23,30,45.9,0.0,Primary creation (80+) 63 mpg,,,
+now,Point-of-attack D,point_of_attack,moderate,defense,moderate,,"Alex Caruso 21 (85), Micah Peavy 17 (65), Kenrich Williams 2 (47)",False,"26th of 30, 40 mpg covered (adequate: 36) [lower-confidence family] - Alex Caruso 21 (85), Micah Peavy 17 (65), Kenrich Williams 2 (47)",0.0,39.8,36.0,26,30,34.3,0.0,,,,lower
+full_health,Shooting,shooting,need,offense,need,33.5,"Jared McCain 28 (71), Kenrich Williams 17 (81), Cason Wallace 11 (53)",False,"27th of 30, 62 mpg covered (adequate: 96) - Jared McCain 28 (71), Kenrich Williams 17 (81), Cason Wallace 11 (53)",133.5,62.5,96.0,27,30,39.4,0.0,Spot-up 48 · Movement 28 · Stretch big 7 mpg,limited: Stretch big,short,
+full_health,Point-of-attack D,point_of_attack,moderate,defense,moderate,,"Jalen Williams 28 (78), Cason Wallace 27 (82), Kenrich Williams 2 (47)",False,"21st of 30, 57 mpg covered (adequate: 36) [lower-confidence family] - Jalen Williams 28 (78), Cason Wallace 27 (82), Kenrich Williams 2 (47)",0.0,56.6,36.0,21,30,39.7,0.0,,,,lower

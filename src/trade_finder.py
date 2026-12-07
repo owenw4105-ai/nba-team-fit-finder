@@ -212,8 +212,67 @@ def tax_text(x) -> str:
     return f"+{money(x)}" if x >= 0 else f"saves {money(-x)}"
 
 
+def coverage_table(team: str, season="2026-27", folder: Path = PROCESSED_DIR) -> pd.DataFrame:
+    """The team's coverage rows (src.coverage), both horizons; empty if not built."""
+    p = folder / f"coverage_{season}.csv"
+    if not p.exists():
+        return pd.DataFrame()
+    c = pd.read_csv(p)
+    return c[c["team_slug"] == team].reset_index(drop=True)
+
+
+from src.coverage import SITUATION_TEXT as SITUATION  # noqa: E402
+
+TIER_TEXT_COV = {"need": "Need", "moderate": "Weaker than most", "ok": "Fine",
+                 "not enough data": "Not enough data"}
+
+
+def coverage_view(cov: pd.DataFrame, horizon: str) -> pd.DataFrame:
+    """All seven families for one horizon, in display columns, needs first."""
+    c = cov[cov["horizon"] == horizon].copy()
+    if not len(c):
+        return pd.DataFrame()
+    order = {"need": 0, "moderate": 1, "not enough data": 2, "ok": 3}
+    c = c.assign(_o=c["tier"].map(order)).sort_values(["_o", "league_rank"],
+                                                     ascending=[True, False])
+    txt = lambda x: x if isinstance(x, str) else ""  # noqa: E731
+    return pd.DataFrame({
+        "Family": c["label"],
+        "Status": [TIER_TEXT_COV.get(t, t) + (" (lower confidence)" if cf == "lower" else "")
+                   for t, cf in zip(c["tier"], c.get("confidence", pd.Series("", index=c.index))
+                                    .fillna(""))],
+        "Situation": c.get("situation", pd.Series("", index=c.index)).fillna("").map(
+            lambda x: SITUATION.get(x, "")),
+        "Rank": [f"{int(r)} of {int(t)}" for r, t in zip(c["league_rank"], c["teams"])],
+        "Covered": [f"{v:.0f} / {a:.0f} mpg" for v, a in zip(c["coverage"],
+                                                              c["adequate_mpg"])],
+        "Inside the family": [txt(b) + (f" ({txt(n)})" if txt(n) else "")
+                              for b, n in zip(c["breakdown"], c["specialist_note"])],
+        "Who covers it": c["contributors"].map(txt)}).reset_index(drop=True)
+
+
+def need_tags(needs: pd.DataFrame) -> set[str]:
+    """Short role labels (as on the cards' tags) that fill one of the team's needs."""
+    from src.coverage import LABEL_FAMILY
+    from src.ui import short
+    if "tier" not in needs:
+        return {short(n) for n in needs["need"]}
+    fams = set(needs.loc[needs["tier"] == "need", "family"])
+    return {short(lab) for lab, f in LABEL_FAMILY.items() if f in fams}
+
+
 def needs_view(needs: pd.DataFrame, horizon: str) -> pd.DataFrame:
     n = needs[needs["horizon"] == horizon].copy()
+    if "tier" in n:
+        if not len(n):
+            return pd.DataFrame(columns=["Need", "Tier", "Rank", "Covered", "Why"])
+        return pd.DataFrame({
+            "Need": n["need"], "Tier": n["tier"].map({"need": "Need",
+                                                      "moderate": "Weaker than most"}),
+            "Rank": [f"{int(r)} of {int(t)}" for r, t in zip(n["league_rank"], n["teams"])],
+            "Covered": [f"{c:.0f} / {a:.0f} mpg" for c, a in zip(n["coverage"],
+                                                                 n["adequate_mpg"])],
+            "Why": n["reason"]}).reset_index(drop=True)
     if not len(n):
         return pd.DataFrame(columns=["Need", "Why", "Lasts"])
     n["Lasts"] = n["short_term_only"].map(lambda s: "until return" if s else "season")

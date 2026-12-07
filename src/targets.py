@@ -6,15 +6,19 @@ Order of the questions, as agreed with Owen: **budget, then need, then fit/quali
    ``availability_<team>_<season>.csv`` are ranked. They are tradable now, have a legal
    route under the second apron, are priced at most a protected first, and aren't
    untouchable or unlikely (step c6).
-2. **Need** (step 4): how much of the team's *current* needs the player's roles cover.
-   * A role match is worth the need's vacated minutes (primary offensive role or defensive
-     profile = full credit, secondary offensive role = 60%).
-   * A checklist gap (e.g. no rim protector in the top 9) counts as 15 minutes.
-   * **Position fallback:** vacated perimeter or big minutes are also a need. A player of
-     the right size gets 50% credit even without a matching role. That is how a "body for
-     the wing minutes" like Clifford still registers.
-   * Needs that end when an injured player returns are tagged "until return". The
-     ``lasting_need_fit`` column counts only needs that don't end soon.
+2. **Need** (h7b, 2026-12-07): **how much of the team's coverage gap he closes**. For each
+   role family where the team has a *need* (``src.coverage``: bottom 25% of the league and
+   below the adequacy level), the gain is his likely minutes (his minutes per game now,
+   else last season, kept between 12 and 30) x his credit in that family (0-1 from his
+   role score), capped at the gap. His biggest gain counts fully and gains in other
+   families half (``EXTRA_FAMILY_SHARE``: one player's minutes can't fill three holes at
+   once). A player who also
+   connects well (connecting score 65+) gets a small bonus where creation is a need.
+   * "Weaker than most" families (25th-40th percentile) are a light tiebreak, never
+     demand (``need_scores``), and only for a team with no needs at all: up to 0.25 of
+     need score, so quality and cost still decide. Listed in ``also_helps``.
+   * Needs that are gone once injured players return are tagged "until return". The
+     ``lasting_need_fit`` column counts only the needs that remain with everyone healthy.
 3. **Quality** (2026-12-06, step c5): 70% **role skill** + 30% general impact (last
    season's PIE percentile among players with 500+ minutes).
    * Role skill comes from ``skills_<season>.csv`` (``src.skills``): the player's
@@ -44,90 +48,112 @@ import pandas as pd
 from src.availability import (TIER_ASSET, TIER_FIRST, TIER_MINIMUM, TIER_SECONDS,
                               TIER_SEVERAL)
 from src.data_ingestion import PROCESSED_DIR, PROJECT_ROOT
+from src.coverage import FAMILIES, FAMILY_LABEL, LABEL_FAMILY, credit, family_scores
 from src.needs import NOT_A_ROLE
 
 WEIGHTS = {"need": 0.6, "quality": 0.3, "cost": 0.1}
 QUALITY_MIX = {"skill": 0.7, "pie": 0.3}
 KEEP_FACTOR = 0.5           # price score multiplier per prefer-to-keep player in the package
-SECONDARY_CREDIT = 0.6
-POSITION_CREDIT = 0.5
-CHECKLIST_MINUTES = 15.0
-CHECKLIST_ROLE = {          # checklist need -> roles that satisfy it
-    "rim_protector": {"Rim protector (blocks + 2PT contests)"},
-    "engine": {"Primary creator", "Offensive hub (high usage)"},
-    "creators": {"Primary creator", "Offensive hub (high usage)", "Secondary creator"},
-    "shooters": {"Spot-up spacer", "Movement shooter", "Stretch big"},
-    "perimeter_defenders": {"Point-of-attack defender (guards top options)",
-                            "Perimeter contester (3PT contests)"},
-}
+MIN_PLAYER_MINUTES, MAX_PLAYER_MINUTES = 12.0, 30.0
+CONNECT_BONUS = 3.0          # mpg-equivalent bonus for a 65+ connector where creation is a need
+CONNECT_SCORE = 65.0
+EXTRA_FAMILY_SHARE = 0.5     # his biggest gain counts fully, gains in other families half
+# "Weaker than most" families (h7b review, option 1): a light tiebreak, never demand.
+WEAKER_CAP = 12.0            # mpg counted per weaker family
+WEAKER_NO_NEEDS = 0.25       # need_score share for a team with no needs at all
+WEAKER_WITH_NEEDS = 0.0      # teams with needs: needs only (review round 3, 2026-12-07)
 PACKAGE_COLUMNS = ["sweetener", "send_picks", "picks_note", "deal_shape", "n_precedents",
                    "precedents", "plausibility"]     # from src.comparables (step g1)
 TIER_COST = {TIER_MINIMUM: 1.0, TIER_SECONDS: 0.85, TIER_SEVERAL: 0.65, TIER_FIRST: 0.35,
              TIER_ASSET: 0.0}
 
 
-def position_needs(team_table: pd.DataFrame, roles: pd.DataFrame) -> dict[str, dict]:
-    """Vacated minutes by size group ('perimeter' / 'big') from unavailable players."""
-    out = {"perimeter": {"minutes": 0.0, "short": True, "players": []},
-           "big": {"minutes": 0.0, "short": True, "players": []}}
-    big = roles.drop_duplicates("player_id").set_index("player_id")["f_is_big"]
-    for _, p in team_table[team_table["status"] != "available"].iterrows():
-        if p["expected_mpg"] <= 0:
-            continue
-        g = "big" if big.get(p["nba_player_id"]) == 1 else "perimeter"
-        out[g]["minutes"] += p["expected_mpg"]
-        out[g]["short"] &= p["status"] == "out_short"
-        out[g]["players"].append(p["player_name"])
+def player_minutes(mpg_now, mpg_last) -> float:
+    """Minutes he'd likely play for the buyer: his minutes now (else last season), kept
+    between 12 and 30."""
+    base = mpg_now if pd.notna(mpg_now) and mpg_now > 0 else mpg_last
+    base = MIN_PLAYER_MINUTES if pd.isna(base) else float(base)
+    return float(np.clip(base, MIN_PLAYER_MINUTES, MAX_PLAYER_MINUTES))
+
+
+def family_gaps(needs: pd.DataFrame, horizon: str, tier: str = "need") -> dict[str, float]:
+    """family -> gap in minutes a night (needs) or 0 (moderate), for one horizon."""
+    if not len(needs) or "family" not in needs:
+        return {}
+    g = needs[(needs["horizon"] == horizon) & (needs["tier"] == tier)]
+    return {f: float(m) if pd.notna(m) else 0.0 for f, m in zip(g["family"], g["minutes"])}
+
+
+def coverage_gain(fs_row, minutes: float, gaps: dict[str, float]) -> dict[str, float]:
+    """family -> minutes of the gap he closes (only families with a gap)."""
+    out = {}
+    for fam, gap in gaps.items():
+        sc = None if fs_row is None else fs_row.get(fam)
+        c = float(credit(sc)) if sc is not None and pd.notna(sc) else 0.0
+        g = min(gap, minutes * c)
+        if g > 0:
+            out[fam] = g
+    if fs_row is not None and "creation" in gaps and pd.notna(fs_row.get("connecting")) \
+            and fs_row["connecting"] >= CONNECT_SCORE:
+        out["connecting"] = CONNECT_BONUS
     return out
 
 
-def need_fit(player: pd.Series, needs_now: pd.DataFrame, pos: dict) -> tuple[float, float, list]:
-    """(fit for current needs, fit for lasting needs, reasons)."""
-    fit = lasting = 0.0
-    why = []
-    roles = {"off1": player.get("off_primary", ""), "off2": player.get("off_secondary", ""),
-             "def1": player.get("def_primary", "")}
-    matched_role = False
-    for _, n in needs_now.iterrows():
-        if n["kind"] == "vacated minutes":
-            credit = (1.0 if n["need"] in (roles["off1"], roles["def1"]) else
-                      SECONDARY_CREDIT if n["need"] == roles["off2"] else 0.0)
-            mins = n["minutes"]
-        else:
-            ok = CHECKLIST_ROLE.get(n["need"], set())
-            credit = 1.0 if ok & {roles["off1"], roles["def1"]} else (
-                SECONDARY_CREDIT if roles["off2"] in ok else 0.0)
-            mins = CHECKLIST_MINUTES
-        if credit:
-            matched_role = True
-            fit += credit * mins
-            if not n["short_term_only"]:
-                lasting += credit * mins
-            tag = " (until return)" if n["short_term_only"] else ""
-            why.append(f"{n['need']}{tag}")
-    g = "big" if player.get("is_big") == 1 else (
-        "perimeter" if player.get("is_big") == 0 else None)
-    if g and pos[g]["minutes"] > 0:
-        add = POSITION_CREDIT * pos[g]["minutes"]
-        fit += add
-        if not pos[g]["short"]:
-            lasting += add
-        if not matched_role:
-            why.append(f"{g} minutes ({', '.join(pos[g]['players'])})")
-    return fit, lasting, why
+def weaker_fit(fs_row, minutes: float, needs: pd.DataFrame) -> float:
+    """Gain over the team's 'weaker than most' families right now, WEAKER_CAP each."""
+    gaps = {f: WEAKER_CAP for f in family_gaps(needs, "now", "moderate")}
+    g = coverage_gain(fs_row, minutes, gaps)
+    g.pop("connecting", None)
+    return combine(g)
 
 
-def matched_slots(player: pd.Series, needs_now: pd.DataFrame) -> list[str]:
-    """Which of the player's role slots ('off1', 'off2', 'def1') fill a current need."""
+def coverage_fit(fs_row, minutes: float, needs: pd.DataFrame) -> tuple[float, float, list, list]:
+    """(fit now, fit lasting, 'fills' parts, 'also helps' parts)."""
+    now = coverage_gain(fs_row, minutes, family_gaps(needs, "now"))
+    later = coverage_gain(fs_row, minutes, family_gaps(needs, "full_health"))
+    fills = []
+    for fam, g in sorted(now.items(), key=lambda x: -x[1]):
+        if fam == "connecting":
+            fills.append("connects (bonus)")
+            continue
+        tag = "" if fam in later else " (until return)"
+        fills.append(f"{FAMILY_LABEL[fam]} +{g:.0f} mpg{tag}")
+    for fam, g in sorted(later.items(), key=lambda x: -x[1]):
+        if fam not in now and fam != "connecting":
+            fills.append(f"{FAMILY_LABEL[fam]} +{g:.0f} mpg (when healthy)")
+    also = []
+    for fam in family_gaps(needs, "now", "moderate"):
+        sc = None if fs_row is None else fs_row.get(fam)
+        if sc is not None and pd.notna(sc) and credit(sc) >= 0.5:
+            also.append(FAMILY_LABEL[fam])
+    return combine(now), combine(later), fills, also
+
+
+def need_scores(fit: pd.Series, lasting: pd.Series, weaker: pd.Series) -> pd.Series:
+    """0-1. Needs: half now, half lasting, each against the best target. Weaker-than-most
+    families add a little (WEAKER_WITH_NEEDS); for a team with no needs they are the only
+    team-specific signal but stay small (WEAKER_NO_NEEDS), so quality and cost decide."""
+    wk = (weaker / (WEAKER_CAP * (1 + EXTRA_FAMILY_SHARE))).clip(0, 1)
+    if fit.max() > 0 or lasting.max() > 0:
+        top, top_l = fit.max() or 1.0, lasting.max() or 1.0
+        base = 0.5 * fit / top + 0.5 * lasting / top_l
+        return (base + WEAKER_WITH_NEEDS * wk).clip(upper=1.0)
+    return WEAKER_NO_NEEDS * wk
+
+
+def combine(gains: dict[str, float]) -> float:
+    """Biggest gain in full, the rest at EXTRA_FAMILY_SHARE: one player's minutes can't
+    fully fill three holes at once (and it keeps multi-role bigs from topping every list)."""
+    v = sorted(gains.values(), reverse=True)
+    return (v[0] + EXTRA_FAMILY_SHARE * sum(v[1:])) if v else 0.0
+
+
+def matched_slots(player: pd.Series, families: set[str]) -> list[str]:
+    """Which of the player's role slots ('off1', 'off2', 'def1') belong to a family he
+    fills (for rating his quality on the skill the team needs)."""
     labels = {"off1": player.get("off_primary", ""), "off2": player.get("off_secondary", ""),
               "def1": player.get("def_primary", "")}
-    wanted: set = set()
-    for _, n in needs_now.iterrows():
-        if n["kind"] == "vacated minutes":
-            wanted.add(n["need"])
-        else:
-            wanted |= CHECKLIST_ROLE.get(n["need"], set())
-    return [slot for slot, lab in labels.items() if lab and lab in wanted]
+    return [slot for slot, lab in labels.items() if LABEL_FAMILY.get(lab) in families]
 
 
 SLOT_SKILL = {"off1": "off_primary", "off2": "off_secondary", "def1": "def_primary"}
@@ -197,7 +223,10 @@ def score_targets(a: pd.DataFrame, weights: dict | None = None,
 
 
 def rank(availability, roles, needs, team_table, league_last,
-         skills: pd.DataFrame | None = None) -> pd.DataFrame:
+         skills: pd.DataFrame | None = None,
+         role_scores: pd.DataFrame | None = None) -> pd.DataFrame:
+    """``needs``: the coverage-based needs for the buyer (``src.coverage.needs_rows``);
+    ``team_table`` is no longer used (kept so older callers still work)."""
     a = availability[availability["realistic"]].copy()
     for c in ("uses_keep", "available_from", "other_packages", "now_option", "injury"):
         if c not in a:
@@ -208,12 +237,20 @@ def rank(availability, roles, needs, team_table, league_last,
     for c in ("off_primary", "off_secondary", "def_primary"):
         a[c] = a["nba_player_id"].map(r[c]).fillna("")
     a["is_big"] = a["nba_player_id"].map(r["f_is_big"])
-    now = needs[needs["horizon"] == "now"]
-    pos = position_needs(team_table, roles)
-    fits = [need_fit(p, now, pos) for _, p in a.iterrows()]
-    a["need_fit"] = [f for f, _, _ in fits]
-    a["lasting_need_fit"] = [l for _, l, _ in fits]
-    a["fills"] = ["; ".join(w) for _, _, w in fits]
+    fs = family_scores(role_scores) if role_scores is not None and len(role_scores) else None
+    mins = [player_minutes(m, l) for m, l in zip(a.get("mpg_now", np.nan),
+                                                  a.get("mpg_last", np.nan))]
+    fits = [coverage_fit(fs.loc[pid] if fs is not None and pid in fs.index else None, m, needs)
+            for pid, m in zip(a["nba_player_id"], mins)]
+    a["likely_mpg"] = mins
+    a["need_fit"] = [f for f, _, _, _ in fits]
+    a["lasting_need_fit"] = [l for _, l, _, _ in fits]
+    a["fills"] = ["; ".join(w) for _, _, w, _ in fits]
+    a["also_helps"] = [", ".join(x) for _, _, _, x in fits]
+    a["weaker_fit"] = [weaker_fit(fs.loc[pid] if fs is not None and pid in fs.index else None,
+                                  m, needs) for pid, m in zip(a["nba_player_id"], mins)]
+    filled = [{k for k, v in FAMILY_LABEL.items() if any(p.startswith(v) for p in w)}
+              for _, _, w, _ in fits]
 
     pool = league_last[league_last["minutes"] >= 500]["pie"].dropna().sort_values().to_numpy()
     a["pie_pct"] = a["pie_last"].map(
@@ -222,8 +259,8 @@ def rank(availability, roles, needs, team_table, league_last,
     sk = (skills.drop_duplicates("player_id").set_index("player_id")
           if skills is not None and len(skills) else None)
     rs = [role_skill(sk.loc[pid] if sk is not None and pid in sk.index else None,
-                     matched_slots(p, now))
-          for pid, (_, p) in zip(a["nba_player_id"], a.iterrows())]
+                     matched_slots(p, fam))
+          for pid, (_, p), fam in zip(a["nba_player_id"], a.iterrows(), filled)]
     a["skill_pct"] = [v for v, _ in rs]
     a["skill_text"] = [t for _, t in rs]
     tax = a["tax_change"].clip(lower=0)
@@ -240,9 +277,7 @@ def rank(availability, roles, needs, team_table, league_last,
     else:                                       # older availability file: no likelihood
         a["move_likelihood"] = a.get("move_likelihood", float("nan"))
         a["move_score"] = float("nan")
-    top = a["need_fit"].max() or 1.0
-    top_l = a["lasting_need_fit"].max() or 1.0
-    a["need_score"] = 0.5 * a["need_fit"] / top + 0.5 * a["lasting_need_fit"] / top_l
+    a["need_score"] = need_scores(a["need_fit"], a["lasting_need_fit"], a["weaker_fit"])
     a = score_targets(a)
     a["role"] = a["off_primary"].where(a["off_secondary"].isin(NOT_A_ROLE | {""}),
                                        a["off_primary"] + " / " + a["off_secondary"])
@@ -251,7 +286,7 @@ def rank(availability, roles, needs, team_table, league_last,
             "uses_keep", "available_from", "n_packages", "other_packages", "now_option",
             "injury",
             "tax_change",
-            "need_fit", "lasting_need_fit", "fills", "quality_pct", "skill_pct", "skill_text",
+            "need_fit", "lasting_need_fit", "fills", "also_helps", "likely_mpg", "quality_pct", "skill_pct", "skill_text",
             "pie_pct", "pie_last", "mpg_now", "mpg_last", "need_score", "price_score",
             "tax_score", "move_score", "cost_score", "score", "tier_reasons", "roster_note"]
     cols += [c for c in PACKAGE_COLUMNS if c in a]
@@ -288,8 +323,12 @@ def main(argv: list[str] | None = None) -> None:
     skills = pd.read_csv(skills_path) if skills_path.exists() else None
     if skills is None:
         print("NOTE: no skills file; quality is PIE only (run python -m src.skills)")
+    rs_path = PROCESSED_DIR / f"role_scores_{args.season}.csv"
+    rs = pd.read_csv(rs_path) if rs_path.exists() else None
+    if rs is None:
+        print("NOTE: no role scores; need fit is 0 (run python -m src.role_scores)")
     out = rank(rd(f"availability_{args.prefix}_{args.season}.csv"), roles,
-               rd(f"needs_{args.prefix}_{args.season}.csv"), t, last, skills)
+               rd(f"needs_{args.prefix}_{args.season}.csv"), t, last, skills, rs)
     out.to_csv(output_path(args.prefix, args.season), index=False)
     for i, r in out.head(args.top).iterrows():
         q = ("rookie/unknown" if pd.isna(r["quality_pct"]) else

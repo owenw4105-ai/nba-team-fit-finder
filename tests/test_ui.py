@@ -46,6 +46,24 @@ def test_target_card_has_photo_logo_and_escapes_text():
     assert 'class="tag fit">Spot-up shooter' in h and "Quality 63%" in h
 
 
+def test_coverage_needs_block():
+    n = pd.DataFrame([
+        {"horizon": "now", "need": "Rim protection", "family": "rim_protection",
+         "tier": "need", "coverage": 6.0, "adequate_mpg": 24.0, "league_rank": 28,
+         "teams": 30, "short_term_only": True, "from_players": "X 6 (55)",
+         "specialist_note": ""},
+        {"horizon": "now", "need": "Shooting", "family": "shooting", "tier": "moderate",
+         "coverage": 100.0, "adequate_mpg": 96.0, "league_rank": 20, "teams": 30,
+         "short_term_only": False, "from_players": "Y 30 (80)",
+         "specialist_note": "limited: Movement"}])
+    h = ui.needs_block(n)
+    assert ">Need</span>" in h and ">Weaker</span>" in h
+    assert "28th of 30, 6 / 24 mpg, until back" in h and "width:25%" in h
+    assert "Y 30 (80) · limited: Movement" in h
+    assert h.index("Rim protection") < h.index("Shooting")         # needs first
+    assert ">No needs<" in h                                       # healthy column empty
+
+
 def test_needs_block_dedupes_checklist_and_caps_rows():
     n = pd.DataFrame({
         "horizon": ["now"] * 3, "kind": ["vacated minutes", "checklist", "vacated minutes"],

@@ -1,6 +1,7 @@
 """The app (app.py = Trade Finder) and src/trade_finder.py. No network."""
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
@@ -23,6 +24,29 @@ def test_team_names():
     assert tf.team_name("philadelphia-76ers") == "Philadelphia 76ers"
     assert tf.team_name("la-clippers") == "LA Clippers"
     assert tf.team_name("oklahoma-city-thunder") == "Oklahoma City Thunder"
+
+
+def test_coverage_view_and_need_tags():
+    cov = pd.DataFrame([
+        {"horizon": "now", "label": "Shooting", "tier": "ok", "league_rank": 3, "teams": 30,
+         "coverage": 120.0, "adequate_mpg": 96.0, "breakdown": "Spot-up 90 · Movement 5 mpg",
+         "specialist_note": "limited: Movement", "contributors": "A 30 (90)"},
+        {"horizon": "now", "label": "Rim protection", "tier": "need", "league_rank": 29,
+         "teams": 30, "coverage": 4.0, "adequate_mpg": 24.0, "breakdown": np.nan,
+         "specialist_note": np.nan, "contributors": "B 4 (50)"}])
+    v = tf.coverage_view(cov, "now")
+    assert list(v["Family"]) == ["Rim protection", "Shooting"]
+    assert v.loc[0, "Status"] == "Need" and v.loc[0, "Covered"] == "4 / 24 mpg"
+    assert v.loc[1, "Inside the family"] == "Spot-up 90 · Movement 5 mpg (limited: Movement)"
+    assert len(tf.coverage_view(cov, "full_health")) == 0
+    needs = pd.DataFrame({"need": ["Rim protection", "Shooting"],
+                          "family": ["rim_protection", "shooting"],
+                          "tier": ["need", "moderate"]})
+    assert tf.need_tags(needs) == {"Rim protector"}
+    nv = tf.needs_view(needs.assign(horizon="now", league_rank=[29, 20], teams=30,
+                                    coverage=[4.0, 90.0], adequate_mpg=[24.0, 96.0],
+                                    reason=["r1", "r2"]), "now")
+    assert list(nv["Tier"]) == ["Need", "Weaker than most"] and nv.loc[0, "Rank"] == "29 of 30"
 
 
 def test_needs_view_labels_short_term():
@@ -50,7 +74,10 @@ def test_budget_matches_okc_numbers():
 def test_page_runs_without_a_player_open():
     at = AppTest.from_file(PAGE, default_timeout=120).run()
     assert not at.exception, at.exception
-    assert [t.label for t in at.tabs] == ["Help now", "Upside bets"]
+    labels = [t.label for t in at.tabs]
+    assert labels[-2:] == ["Help now", "Upside bets"]
+    if tf.coverage_table("oklahoma-city-thunder").shape[0]:     # h7b coverage expander
+        assert labels[:2] == ["Right now", "When everyone is healthy"]
     html = " ".join(h.proto.body for h in at.get("html"))
     assert 'class="tile"' not in html and 'class="cardlink"' in html     # Targets page
     assert '<summary>Switch team</summary>' in html and 'class="pages"' in html

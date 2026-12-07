@@ -206,3 +206,62 @@ def test_every_role_feature_is_defined():
         assert side in ("off", "def") and set(ref) <= set(rs.GROUPS)
         assert does and set(does) | set(well) <= set(rs.FEATURES), key
     assert rs.LOAD <= set(rs.FEATURES)
+
+
+# --- hand overrides (h7b) --------------------------------------------------------------------
+
+def _ov_scores():
+    return pd.DataFrame({"player_id": [1, 2], "player_name": ["A", "B"],
+                         "rim_protection": [60.0, 30.0], "creation": [50.0, np.nan]})
+
+
+def _ov(**kw):
+    base = {"player_id": 1, "player_name": "A", "role": "rim_protection",
+            "override_type": "set", "value": 75, "reason": "film", "source": "Owen",
+            "effective_date": "", "expiration_date": "", "reviewed": "yes"}
+    base.update(kw)
+    return pd.DataFrame([base])
+
+
+def test_override_set_keeps_the_calculated_score_and_reason():
+    out = rs.apply_overrides(_ov_scores(), _ov(), "2026-12-07").set_index("player_id")
+    assert out.loc[1, "rim_protection"] == 75 and out.loc[1, "rim_protection_calc"] == 60
+    assert out.loc[1, "overrides"] == "Rim protection set 75 (film)"
+    assert out.loc[2, "overrides"] == "" and out.loc[2, "rim_protection"] == 30
+
+
+def test_override_min_max_and_dates():
+    out = rs.apply_overrides(_ov_scores(), _ov(override_type="min", value=50), "2026-12-07")
+    assert out.loc[0, "rim_protection"] == 60                 # already above the floor
+    out = rs.apply_overrides(_ov_scores(), _ov(override_type="max", value=50), "2026-12-07")
+    assert out.loc[0, "rim_protection"] == 50
+    out = rs.apply_overrides(_ov_scores(), _ov(expiration_date="2026-12-01"), "2026-12-07")
+    assert out.loc[0, "rim_protection"] == 60 and out.loc[0, "overrides"] == ""
+    out = rs.apply_overrides(_ov_scores(), _ov(effective_date="2027-01-01"), "2026-12-07")
+    assert out.loc[0, "rim_protection"] == 60
+
+
+def test_override_rejects_unknown_role_or_type():
+    with pytest.raises(ValueError):
+        rs.apply_overrides(_ov_scores(), _ov(role="vibes"), "2026-12-07")
+    with pytest.raises(ValueError):
+        rs.apply_overrides(_ov_scores(), _ov(override_type="add"), "2026-12-07")
+
+
+def test_override_file_has_the_agreed_columns(tmp_path):
+    from src.data_ingestion import PROJECT_ROOT
+    real = rs.read_overrides(PROJECT_ROOT / "data" / "manual" / "role_overrides.csv")
+    assert list(real.columns) == rs.OVERRIDE_COLUMNS
+    assert len(rs.read_overrides(tmp_path / "none.csv")) == 0
+    (tmp_path / "bad.csv").write_text("player_id,role\n1,creation\n")
+    with pytest.raises(ValueError):
+        rs.read_overrides(tmp_path / "bad.csv")
+
+
+def test_functional_bigs_are_wings_who_defend_like_bigs():
+    out = pd.DataFrame({
+        "pos_group": ["big"] * 4 + ["wing", "wing", "wing", "guard"],
+        "def_evidence": ["Established"] * 6 + ["Insufficient", "Established"],
+        "x_contests_2pt_36": [6.0, 7.0, 8.0, 9.0, 7.0, 7.0, 9.0, 9.0],
+        "x_drb_pct": [18.0, 20.0, 22.0, 24.0, 20.0, 10.0, 25.0, 25.0]})
+    assert list(rs.functional_bigs(out)) == [False] * 4 + [True, False, False, False]

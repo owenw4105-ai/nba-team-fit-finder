@@ -42,7 +42,7 @@ else:
 bud = tf.budget(b)
 meta = tf.team_meta(team)
 team_ids = tf.team_ids()
-need_labels = {ui.short(n) for n in b.needs["need"]}
+need_labels = tf.need_tags(b.needs)
 
 # ---------------------------------------------------------------- header (both pages)
 qp = st.query_params
@@ -61,17 +61,30 @@ st.caption(f"Data as of {b.as_of}. Salaries from Spotrac, stats from NBA.com, in
 if page == "targets":
     # ---------------------------------------------------------------- needs
     st.html('<div class="ff"><h2>What they need</h2>' + ui.needs_block(b.needs) + "</div>")
-    with st.expander("All needs, with the reasoning"):
-        n1, n2 = st.columns(2)
-        for col, horizon, title in ((n1, "now", "Now (through the Feb 11 deadline)"),
-                                    (n2, "full_health", "Full health (playoffs)")):
-            with col:
-                st.markdown(f"**{title}**")
-                v = tf.needs_view(b.needs, horizon)
-                if len(v):
-                    st.dataframe(v, hide_index=True, width="stretch")
-                else:
-                    st.success("No gaps.")
+    cov = tf.coverage_table(team)
+    if len(cov):
+        with st.expander("All seven role families: coverage, league rank and who covers them"):
+            for tab, horizon in zip(st.tabs(["Right now", "When everyone is healthy"]),
+                                    ("now", "full_health")):
+                with tab:
+                    st.dataframe(tf.coverage_view(cov, horizon), hide_index=True,
+                                 width="stretch")
+            st.caption("Covered = minutes a night from players who do the job (role score "
+                       "65+ counts fully, 45 or less not at all; each player counted once "
+                       "per family, at his best role in it). Inside a family, each kind is "
+                       "shown on its own, so the parts can add up to more than the total.")
+    else:
+        with st.expander("All needs, with the reasoning"):
+            n1, n2 = st.columns(2)
+            for col, horizon, title in ((n1, "now", "Now (through the Feb 11 deadline)"),
+                                        (n2, "full_health", "Full health (playoffs)")):
+                with col:
+                    st.markdown(f"**{title}**")
+                    v = tf.needs_view(b.needs, horizon)
+                    if len(v):
+                        st.dataframe(v, hide_index=True, width="stretch")
+                    else:
+                        st.success("No gaps.")
     # ---------------------------------------------------------------- targets
     tab_now, tab_up = st.tabs(["Help now", "Upside bets"])
 

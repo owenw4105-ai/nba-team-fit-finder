@@ -180,6 +180,13 @@ def css(team_slug: str, fonts: str = FONTS) -> str:
 .ff .need .bar span {{ display:block; height:100%; background:var(--team); }}
 .ff .need .when {{ font-size:13px; opacity:.7; text-align:right; }}
 .ff .need .who {{ grid-column:1 / -1; font-size:13px; opacity:.7; margin-top:-3px; }}
+.ff .need.moderate .bar span {{ opacity:.45; }}
+.ff .needs .need {{ grid-template-columns:minmax(150px,1.3fr) 1fr minmax(150px,1fr); }}
+.ff .tierb {{ font-size:11.5px; font-weight:600; padding:1px 7px; border-radius:9px;
+  margin-left:6px; white-space:nowrap; display:inline-block; background:rgba(180,35,24,.12); color:#B42318; }}
+.ff .tierb.moderate {{ background:rgba(128,128,128,.18); color:inherit; opacity:.8; }}
+.ff .lowconf {{ font-size:11px; margin-left:6px; opacity:.65; font-style:italic; }}
+.ff .keyline {{ font-size:12.5px; opacity:.75; margin-top:10px; }}
 .ff .cards {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr));
   gap:14px; }}
 .ff .card {{ display:grid; grid-template-columns:118px 1fr; background:var(--paper);
@@ -252,7 +259,61 @@ def team_band(slug: str, name: str, record: str, posture: str, team_id, stats: l
     return band
 
 
+def coverage_needs_block(needs: pd.DataFrame) -> str:
+    """h7b needs: per horizon, the role families where the team is short (need) or
+    weaker than most (moderate), with coverage against the adequacy level and league
+    rank."""
+    def col(h: pd.DataFrame, title: str) -> str:
+        if not len(h):
+            return f'<div><h3>{title}</h3><div class="need">No needs</div></div>'
+        rows = []
+        for _, r in h.iterrows():
+            cov, ok = float(r["coverage"]), float(r["adequate_mpg"])
+            width = max(4, min(100, 100 * cov / ok)) if ok > 0 else 100
+            tier = r["tier"]
+            badge = ("Need" if tier == "need" else "Weaker")
+            when = "until back" if str(r.get("short_term_only")).lower() == "true" else ""
+            rows.append(
+                f'<div class="need {"moderate" if tier != "need" else ""}">'
+                f'<div><b>{esc(r["need"])}</b> <span class="tierb {esc(tier)}">'
+                f'{badge}</span>'
+                + ('<span class="lowconf" title="Need flags in this family change most when '
+                   'the adequate level moves 20%: treat as a weaker signal">lower confidence'
+                   '</span>' if _text(r.get("confidence")) == "lower" else "")
+                + '</div>'
+                f'<div class="bar" title="{cov:.0f} of {ok:.0f} adequate minutes a night">'
+                f'<span style="width:{width:.0f}%"></span></div>'
+                f'<div class="when">{_ordinal_n(r["league_rank"])} of {int(r["teams"])}, '
+                f'{cov:.0f} / {ok:.0f} mpg{", " + when if when else ""}</div>'
+                f'<div class="who">{esc(_text(r.get("from_players"))) or _NOBODY}'
+                + (f' · {esc(r["specialist_note"])}' if _text(r.get("specialist_note"))
+                   else "") + "</div></div>")
+        return f'<div><h3>{title}</h3>{"".join(rows)}</div>'
+
+    def pick(h):
+        g = needs[needs["horizon"] == h].copy()
+        g["_o"] = (g["tier"] != "need").astype(int)
+        return g.sort_values(["_o", "league_rank"], ascending=[True, False])
+    return (f'<div class="needs">{col(pick("now"), "Right now, through the Feb 11 deadline")}'
+            f'{col(pick("full_health"), "When everyone is healthy")}</div>'
+            '<div class="keyline">Coverage = minutes a night from players who do the job '
+            '(role score 65+ counts fully, 45 or less not at all) against an adequate '
+            'level. Need = bottom quarter of the league and below adequate.</div>')
+
+
+_NOBODY = "No rotation player does this job (nobody scores above 45)"
+
+
+def _ordinal_n(n) -> str:
+    n = int(n)
+    suf = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suf}"
+
+
 def needs_block(needs: pd.DataFrame, top: int = 6) -> str:
+    if "tier" in needs.columns:
+        return coverage_needs_block(needs)
+
     def col(h: pd.DataFrame, title: str) -> str:
         if not len(h):
             return f'<div><h3>{title}</h3><div class="need">No gaps</div></div>'

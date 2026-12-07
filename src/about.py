@@ -12,13 +12,18 @@ its reason next to it.
 1. **Budget.** The team's payroll against the tax line and the aprons, its trade
    exceptions, roster spots, and which of its own players it can trade (core players are
    off the table; a few are "prefer to keep").
-2. **Needs.** Who is out injured and for how long, and which roles the top-9 rotation is
-   missing (creators, shooters, rim protection and so on).
+2. **Needs.** Every player gets 0-100 role scores (creation, shooting, rim protection and
+   so on: how much of the job he does times how well, over three seasons). A team's
+   coverage in each of seven role families is the minutes a night it gets from players
+   who do that job, with injured players' minutes taken out. A **need** is a family where
+   the team is in the league's bottom quarter *and* below an adequate level (for example
+   a rim protector for half the game, two shooters on the floor all game).
 3. **Realistic.** A player counts only if he can be traded now, his team would plausibly
    move him, the price isn't a real asset, and there's a legal way to take his salary in
    (matching salaries, a trade exception, or a two-way slot). This season's rookies and
    recent top-10 picks on good teams are treated as unlikely.
-4. **Ranked.** 60% need fit, 30% quality (role skill percentile and PIE), 10% cost and
+4. **Ranked.** 60% need fit (how much of the coverage gap the player closes in the
+   minutes he'd likely play), 30% quality (role skill percentile and PIE), 10% cost and
    availability. The sliders on the Targets page change these weights.
 
 ### How deals are built

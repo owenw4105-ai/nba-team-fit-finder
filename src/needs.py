@@ -1,5 +1,12 @@
 """What a team (OKC first) is missing, in two horizons (build step 4). Rules, not a model.
 
+**Since h7b (2026-12-07) the needs files come from role coverage** (``src.coverage``:
+0-100 role scores x expected minutes, ranked against the league, with an adequacy floor).
+The head-count checklist and vacated-minutes logic below are kept for the team tables
+(expected minutes, injury status) and for reference; ``main`` no longer writes them.
+
+Earlier design (h6 and before):
+
 Approach agreed with Owen (2026-12-06): **replace what was lost, plus a basic checklist.**
 (Comparing role counts with good teams was tried and rejected: good and bad teams' top-9
 role mixes are nearly the same; good teams just have better players in them.)
@@ -237,6 +244,10 @@ def build_league(season, salaries, roles, current, last, injuries: pd.DataFrame 
             pd.concat(all_tables, ignore_index=True))
 
 
+def coverage_output_path(season: str) -> Path:
+    return PROCESSED_DIR / f"coverage_{season}.csv"
+
+
 def league_output_path(season: str) -> Path:
     return PROCESSED_DIR / f"needs_{season}.csv"
 
@@ -245,7 +256,39 @@ def output_path(prefix: str, season: str) -> Path:
     return PROCESSED_DIR / f"needs_{prefix}_{season}.csv"
 
 
+def load_league(season: str, last_season: str):
+    """(team tables with injury status, role scores) for every team."""
+    rd = lambda n: pd.read_csv(PROCESSED_DIR / n)  # noqa: E731
+    inj_path = PROCESSED_DIR / f"injuries_{season}.csv"
+    injuries = pd.read_csv(inj_path) if inj_path.exists() else None
+    if injuries is None:
+        print("NOTE: no injuries file (python -m src.injuries --build): nobody is out")
+    manual = {slug: pd.read_csv(MANUAL_DIR / f"{p}_availability.csv")
+              for slug, p in MANUAL_AVAILABILITY.items()
+              if (MANUAL_DIR / f"{p}_availability.csv").exists()}
+    _, tables = build_league(season, rd(f"salaries_{season}.csv"), rd(f"roles_{season}.csv"),
+                             rd(f"players_{season}_to_date.csv"),
+                             rd(f"league_players_{last_season}.csv"), injuries, manual,
+                             alias_map())
+    rs_path = PROCESSED_DIR / f"role_scores_{season}.csv"
+    if not rs_path.exists():
+        raise SystemExit("Missing role scores: run python -m src.role_scores first")
+    return tables, pd.read_csv(rs_path)
+
+
+def print_team(cov: pd.DataFrame, slug: str) -> None:
+    from src.coverage import reason
+    for h, title in (("now", "RIGHT NOW"), ("full_health", "FULL HEALTH")):
+        g = cov[(cov["team_slug"] == slug) & (cov["horizon"] == h)]
+        print(f"\n{title}")
+        for _, r in g.iterrows():
+            print(f"  {r['label']:<18} {r['tier']:<16} {reason(r)}")
+
+
 def main(argv: list[str] | None = None) -> None:
+    """Needs from role coverage (h7b, ``src.coverage``) for every team; with ``--all``
+    the league files, otherwise one team's file (OKC by default)."""
+    from src import coverage as cv
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--team", default="oklahoma-city-thunder")
     ap.add_argument("--prefix", default="okc")
@@ -253,65 +296,32 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--last-season", default="2025-26")
     ap.add_argument("--all", action="store_true", help="every team (market map)")
     args = ap.parse_args(argv)
-    rd = lambda n: pd.read_csv(PROCESSED_DIR / n)  # noqa: E731
+    tables, rs = load_league(args.season, args.last_season)
+    cov = cv.league_coverage(tables, rs)
+    needs = cv.needs_rows(cov)
     if args.all:
-        inj_path = PROCESSED_DIR / f"injuries_{args.season}.csv"
-        injuries = pd.read_csv(inj_path) if inj_path.exists() else None
-        if injuries is None:
-            print("NOTE: no injuries file (python -m src.injuries --build): nobody is out")
-        manual = {slug: pd.read_csv(MANUAL_DIR / f"{p}_availability.csv")
-                  for slug, p in MANUAL_AVAILABILITY.items()
-                  if (MANUAL_DIR / f"{p}_availability.csv").exists()}
-        needs, tables = build_league(args.season, rd(f"salaries_{args.season}.csv"),
-                                     rd(f"roles_{args.season}.csv"),
-                                     rd(f"players_{args.season}_to_date.csv"),
-                                     rd(f"league_players_{args.last_season}.csv"),
-                                     injuries, manual, alias_map())
+        cov.to_csv(coverage_output_path(args.season), index=False)
         needs.to_csv(league_output_path(args.season), index=False)
         out = tables[tables["status"] != "available"]
         print(f"Players out (not day-to-day or a short absence): {len(out)} on "
               f"{out['team_slug'].nunique()} teams")
-        now = needs[needs["horizon"] == "now"]
+        print("\nTeams per tier, right now:")
+        print(cv.tier_counts(cov, "now").to_string())
+        now = needs[(needs["horizon"] == "now") & (needs["tier"] == "need")]
+        print("\nNeeds right now:")
         for slug, g in now.groupby("team_slug"):
-            top = g.head(3)
             print(f"  {slug}: " + "; ".join(
-                f"{r['need']}" + (" [until return]" if r["short_term_only"] else "")
-                for _, r in top.iterrows()))
+                r["need"] + (" [until return]" if r["short_term_only"] else "")
+                for _, r in g.iterrows()))
         quiet = sorted(set(tables["team_slug"]) - set(now["team_slug"]))
         if quiet:
-            print("  no current needs: " + ", ".join(quiet))
-        print(f"\nWrote {league_output_path(args.season).relative_to(PROJECT_ROOT)}")
+            print("  no needs: " + ", ".join(quiet))
+        print(f"\nWrote {coverage_output_path(args.season).relative_to(PROJECT_ROOT)}")
+        print(f"Wrote {league_output_path(args.season).relative_to(PROJECT_ROOT)}")
         return
-    inj_path = PROCESSED_DIR / f"injuries_{args.season}.csv"
-    ap_path = MANUAL_DIR / f"{args.prefix}_availability.csv"
-    if args.team in MANUAL_AVAILABILITY or not inj_path.exists():
-        avail = pd.read_csv(ap_path) if ap_path.exists() else None
-        print(f"Injuries: hand-set file {ap_path.name}" if avail is not None
-              else "Injuries: none listed")
-    else:
-        t0 = team_table(args.team, rd(f"salaries_{args.season}.csv"),
-                        rd(f"roles_{args.season}.csv"),
-                        rd(f"players_{args.season}_to_date.csv"),
-                        rd(f"league_players_{args.last_season}.csv"), args.season)
-        avail = injury_availability(pd.read_csv(inj_path), args.team, t0, alias_map())
-        print(f"Injuries: ESPN ({inj_path.name}): "
-              + (", ".join(f"{n} {s}" for n, s in zip(avail["player_name"], avail["status"]))
-                 or "nobody out"))
-    needs, t = build(args.team, args.season, rd(f"salaries_{args.season}.csv"),
-                     rd(f"roles_{args.season}.csv"),
-                     rd(f"players_{args.season}_to_date.csv"),
-                     rd(f"league_players_{args.last_season}.csv"), avail)
-    needs.to_csv(output_path(args.prefix, args.season), index=False)
-    for h in ("now", "full_health"):
-        rot = rotation(t, h)
-        print(f"\n{h.replace('_', ' ').upper()} - top {ROTATION_SIZE}: "
-              + ", ".join(f"{n} ({m:.0f})" for n, m in zip(rot["player_name"],
-                                                            rot["expected_mpg"])))
-        if not (needs["horizon"] == h).any():
-            print("  - no gaps")
-        for _, r in needs[needs["horizon"] == h].iterrows():
-            tag = " [until return]" if r["short_term_only"] else ""
-            print(f"  - {r['need']}{tag}: {r['reason']}")
+    mine = needs[needs["team_slug"] == args.team].drop(columns=["team_slug"])
+    mine.to_csv(output_path(args.prefix, args.season), index=False)
+    print_team(cov, args.team)
     print(f"\nWrote {output_path(args.prefix, args.season).relative_to(PROJECT_ROOT)}")
 
 

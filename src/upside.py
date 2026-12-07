@@ -155,22 +155,32 @@ def output_path(prefix: str, season: str) -> Path:
     return PROCESSED_DIR / f"upside_{prefix}_{season}.csv"
 
 
+def vacated_minutes(team: str, season: str, last: str) -> tuple[float, float]:
+    """(big, perimeter) minutes of the team's players out right now (ESPN), for the size
+    tiebreak. h7b: from the team table, since the needs file no longer lists them."""
+    from src.league_targets import vacated_split
+    from src.needs import alias_map, injury_availability, team_table, apply_availability
+    rd = lambda n: pd.read_csv(PROCESSED_DIR / n)  # noqa: E731
+    inj = PROCESSED_DIR / f"injuries_{season}.csv"
+    roles = rd(f"roles_{season}.csv")
+    t = team_table(team, rd(f"salaries_{season}.csv"), roles,
+                   rd(f"players_{season}_to_date.csv"), rd(f"league_players_{last}.csv"),
+                   season)
+    avail = (injury_availability(pd.read_csv(inj), team, t, alias_map())
+             if inj.exists() else None)
+    return vacated_split(apply_availability(t, avail), roles)
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--prefix", default="okc")
+    ap.add_argument("--team", default="oklahoma-city-thunder")
     ap.add_argument("--season", default="2026-27")
     ap.add_argument("--last-season", default="2025-26")
     ap.add_argument("--top", type=int, default=15)
     args = ap.parse_args(argv)
     rd = lambda n: pd.read_csv(PROCESSED_DIR / n)  # noqa: E731
-    needs_path = PROCESSED_DIR / f"needs_{args.prefix}_{args.season}.csv"
-    big_min = per_min = 0.0
-    if needs_path.exists():
-        n = pd.read_csv(needs_path)
-        now = n[(n["horizon"] == "now") & (n["kind"] == "vacated minutes")
-                & (n["side"] == "offense")]
-        bigs = now["need"].isin(["Stretch big", "Roll / lob big", "Post hub"])
-        big_min, per_min = now.loc[bigs, "minutes"].sum(), now.loc[~bigs, "minutes"].sum()
+    big_min, per_min = vacated_minutes(args.team, args.season, args.last_season)
     out = rank(rd(f"availability_{args.prefix}_{args.season}.csv"),
                rd(f"player_index_{args.season}.csv"),
                rd(f"league_players_{args.last_season}.csv"),
