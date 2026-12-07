@@ -51,11 +51,24 @@ def test_page_runs_without_a_player_open():
     assert not at.exception, at.exception
     assert [t.label for t in at.tabs] == ["Help now", "Upside bets"]
     html = " ".join(h.proto.body for h in at.get("html"))
-    assert 'class="tile"' in html and "list=roster" in html and 'class="strip"' in html
-    assert len(at.metric) == 3          # cap details (the header numbers are HTML)
-    cards = " ".join(h.proto.body for h in at.get("html"))
+    assert 'class="tile"' not in html and 'class="cardlink"' in html     # Targets page
+    assert '<summary>Switch team</summary>' in html and 'class="pages"' in html
     assert 'class="cardlink" href="?team=oklahoma-city-thunder&amp;list=targets&amp;player=' \
-        in cards
+        in html
+
+
+@pytest.mark.skipif(not tf.league_ready(), reason="run python -m src.league_targets first")
+def test_team_page():
+    at = AppTest.from_file(PAGE, default_timeout=120)
+    at.query_params.update({"team": "utah-jazz", "page": "team", "price": "12"})
+    at.run()
+    assert not at.exception, at.exception
+    assert not [t.label for t in at.tabs]                # no target tabs on this page
+    assert len(at.metric) == 3                           # cap details live here now
+    html = " ".join(h.proto.body for h in at.get("html"))
+    assert 'class="tile"' in html and 'class="strip"' in html and "Draft picks" in html
+    assert "list=roster" in html and "page=team" in html and "price=12" in html
+    assert at.query_params["page"] in ("team", ["team"])
 
 
 def test_app_without_data_says_what_to_build(monkeypatch):
@@ -95,11 +108,12 @@ def test_weight_sliders_rerank_the_targets():
     assert not at.exception, at.exception
     labels = [s.label for s in at.slider]
     assert "Need fit" in labels and "Cost: likely to move" in labels
-    before = at.dataframe[2].value["Player"].tolist()
+    table = lambda: next(d for d in at.dataframe if "Moved last deadline" in d.value)  # noqa: E731
+    before = table().value["Player"].tolist()
     need = next(s for s in at.slider if s.label == "Need fit")
     need.set_value(0).run()
     assert not at.exception, at.exception
-    after = at.dataframe[2].value["Player"].tolist()
+    after = table().value["Player"].tolist()
     assert sorted(before) == sorted(after) and before != after
 
 
@@ -447,3 +461,20 @@ def test_standings_window_stays_inside_the_conference():
     assert tf.standings_window(st_, "t0")["team_slug"].tolist() == ["t0", "t1", "t2", "t3", "t4"]
     assert tf.standings_window(st_, "t14")["conference_rank"].tolist() == [11, 12, 13, 14, 15]
     assert not len(tf.standings_window(st_, "nope"))
+
+
+def test_pages_and_url_filters():
+    assert tf.pick_page("team") == "team" and tf.pick_page(["team"]) == "team"
+    assert tf.pick_page("junk") == "targets" and tf.pick_page(None) == "targets"
+    assert tf.url_filters({"team": "x", "price": "2", "w": "1-2", "player": "5"}) == \
+        {"price": "2", "w": "1-2"}
+
+
+@pytest.mark.skipif(not LEAGUE, reason="run python -m src.league_targets first")
+def test_targets_from_url_matches_the_page_filters():
+    t = tf.load_team("oklahoma-city-thunder").targets
+    assert len(tf.targets_from_url(t, {})) == len(t)
+    cheap = tf.targets_from_url(t, {"maxsal": "5"})
+    assert len(cheap) and (cheap["cap_hit"] <= 5e6).all()
+    only2 = tf.targets_from_url(t, {"price": "2"})
+    assert set(s[0] for s in only2["price_tier"]) == {"2"}

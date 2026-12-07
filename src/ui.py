@@ -234,7 +234,7 @@ def css(team_slug: str, fonts: str = FONTS) -> str:
 # --- pieces ---------------------------------------------------------------------------------
 
 def team_band(slug: str, name: str, record: str, posture: str, team_id, stats: list,
-              extra: list | None = None) -> str:
+              extra: list | None = None, switch: str = "") -> str:
     """stats: [(value text, label), ...] shown on the right. extra: [(value, label), ...]
     added after the record in small type (conference rank, last 10, streak...)."""
     label = {"buyer": "Contender", "seller": "Seller", "middle": "Middle"}.get(posture, posture)
@@ -242,12 +242,18 @@ def team_band(slug: str, name: str, record: str, posture: str, team_id, stats: l
             '</div>' if team_id else "<div></div>")
     st = "".join(f'<div><div class="num">{esc(v)}</div><div class="lab">{esc(lab)}</div></div>'
                  for v, lab in stats)
-    return (f'<div class="band">{logo}<div><h1>{esc(name)}</h1>'
+    band = (f'<div class="band">{logo}<div><h1>{esc(name)}</h1>'
             f'<div class="sub">{esc(record)}<span class="badge">{esc(label)}</span>'
             + "".join(f'<span class="more"><b>{esc(v)}</b> {esc(lab)}</span>'
                       for v, lab in (extra or []))
             + '</div></div>'
             f'<div class="stats">{st}</div></div>')
+    if not switch:
+        return band
+    # The team picker lives in a <details> under the band: closed by default, opened by
+    # the "Switch team" button in the band's corner. No script needed.
+    return (f'<div class="head">{band}<details class="switch"><summary>Switch team</summary>'
+            f'<div class="drop">{switch}</div></details></div>')
 
 
 def needs_block(needs: pd.DataFrame, top: int = 6) -> str:
@@ -479,6 +485,24 @@ POSTURE_LABEL = {"buyer": "Contender", "middle": "Middle", "seller": "Seller"}
 
 TEAM_CSS = """<style>
 .stMainBlockContainer, .block-container { padding-top:3rem !important; }
+.ff .head { position:relative; }
+.ff details.switch > summary { list-style:none; position:absolute; top:12px; right:16px;
+  z-index:2; cursor:pointer; color:#fff; font:600 13px/1 'Source Sans 3',sans-serif;
+  padding:6px 12px; border-radius:999px; background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.35); }
+.ff details.switch > summary::-webkit-details-marker { display:none; }
+.ff details.switch > summary::after { content:" ▾"; }
+.ff details.switch[open] > summary::after { content:" ▴"; }
+.ff details.switch > summary:hover, .ff details.switch > summary:focus-visible {
+  background:rgba(255,255,255,.3); outline:none; }
+.ff details.switch .drop { padding:14px 0 4px; }
+.ff .head .band .stats { margin-top:22px; }
+.ff nav.pages { display:flex; gap:4px; margin:14px 0 4px; border-bottom:1px solid var(--line); }
+.ff nav.pages a { padding:8px 16px; color:inherit; text-decoration:none; opacity:.6;
+  font:600 20px/1 'Barlow Condensed',sans-serif; border-bottom:3px solid transparent;
+  margin-bottom:-1px; }
+.ff nav.pages a:hover { opacity:1; }
+.ff nav.pages a.on { opacity:1; border-bottom-color:var(--team); }
 .ff .picker { display:grid; grid-template-columns:44px 1fr; gap:2px 10px; align-items:center;
   margin:0 0 12px; }
 .ff .picker .conf { font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:16px;
@@ -868,3 +892,14 @@ def standings_strip(window: pd.DataFrame, current: str) -> str:
                      f'</span>{esc(r["abbr"])} {esc(r["record"])}'
                      + (f' <span class="gb">{gb_txt}</span>' if gb_txt else "") + "</a>")
     return f'<nav class="strip" aria-label="Standings nearby">{"".join(cells)}</nav>'
+
+
+def page_nav(team: str, page: str, state: dict) -> str:
+    """'Targets | Team' under the banner; links keep the team and the filters."""
+    from urllib.parse import urlencode
+    items = []
+    for key, label in (("targets", "Targets"), ("team", "Team")):
+        q = {"team": team, **({"page": key} if key != "targets" else {}), **state}
+        on = ' class="on" aria-current="page"' if key == page else ""
+        items.append(f'<a href="?{esc(urlencode(q))}" target="_self"{on}>{label}</a>')
+    return f'<nav class="pages" aria-label="Pages">{"".join(items)}</nav>'

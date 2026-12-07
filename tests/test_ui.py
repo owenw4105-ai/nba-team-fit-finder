@@ -197,3 +197,15 @@ def test_standings_strip():
     h = ui.standings_strip(w, "utah-jazz")
     assert h.count("<a ") == 3 and 'href="?team=utah-jazz" target="_self" class="on"' in h
     assert "1.5 GB" in h and "–" in h and ui.standings_strip(pd.DataFrame(), "x") == ""
+
+
+def test_band_with_switch_and_page_nav():
+    plain = ui.team_band("utah-jazz", "Utah Jazz", "5-18", "seller", 1610612762, [("1", "x")])
+    assert "<details" not in plain
+    h = ui.team_band("utah-jazz", "Utah Jazz", "5-18", "seller", 1610612762, [("1", "x")],
+                     switch="<nav>grid</nav>")
+    assert h.startswith('<div class="head"><div class="band">')
+    assert '<details class="switch"><summary>Switch team</summary><div class="drop"><nav>grid' in h
+    n = ui.page_nav("utah-jazz", "team", {"price": "2"})
+    assert 'href="?team=utah-jazz&amp;price=2" target="_self">Targets' in n
+    assert 'href="?team=utah-jazz&amp;page=team&amp;price=2" target="_self" class="on"' in n

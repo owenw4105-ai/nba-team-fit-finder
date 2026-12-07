@@ -803,3 +803,48 @@ def standings_window(st: pd.DataFrame, team: str, around: int = 2) -> pd.DataFra
     i = int(c.index[c["team_slug"] == team][0])
     lo = max(0, min(i - around, len(c) - (2 * around + 1)))
     return c.iloc[lo:lo + 2 * around + 1].reset_index(drop=True)
+
+
+# --- pages (h3c): ?page=targets (default) | team ----------------------------------------
+
+PAGES = ("targets", "team")
+FILTER_KEYS = ("price", "how", "maxsal", "w")
+
+
+def pick_page(value) -> str:
+    if isinstance(value, list):
+        value = value[0] if value else None
+    return value if value in PAGES else "targets"
+
+
+def url_filters(qp) -> dict:
+    """The filter/weight fields already in the URL, passed along unchanged."""
+    return {k: qp[k] for k in FILTER_KEYS if k in qp}
+
+
+def default_weights() -> list[int]:
+    from src.targets import COST_MIX, QUALITY_MIX, WEIGHTS
+    return [int(WEIGHTS["need"] * 100), int(WEIGHTS["quality"] * 100),
+            int(WEIGHTS["cost"] * 100), int(QUALITY_MIX["skill"] * 100),
+            round(COST_MIX["price"] * 100), round(COST_MIX["tax"] * 100),
+            round(COST_MIX["move"] * 100)]
+
+
+def targets_from_url(targets: pd.DataFrame, qp) -> pd.DataFrame:
+    """The ranked, filtered target list the Targets page would show for these URL settings
+    (used when a targets pop-up is opened while another page is showing)."""
+    t = targets.copy()
+    if not len(t):
+        return t
+    if can_rescore(t):
+        w = decode_weights(qp.get("w"), default_weights())
+        t = rescore(t, {"need": w[0], "quality": w[1], "cost": w[2]},
+                    {"skill": w[3], "pie": 100 - w[3]},
+                    {"price": w[4], "tax": w[5], "move": w[6]})
+    tiers = sorted(t["price_tier"].dropna().unique())
+    routes = sorted(t["route"].dropna().unique())
+    top = float(round(t["cap_hit"].max() / 1e6 + 0.5))
+    keep = (t["price_tier"].isin(decode_price(qp.get("price"), tiers))
+            & t["route"].isin(decode_how(qp.get("how"), routes))
+            & (t["cap_hit"] <= decode_maxsal(qp.get("maxsal"), top, top) * 1e6))
+    return t[keep]
