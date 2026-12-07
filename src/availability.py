@@ -33,7 +33,7 @@ from __future__ import annotations
 import argparse
 import itertools
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
 
@@ -60,6 +60,11 @@ ROUTE_TPE = "picks only (trade exception)"
 ROUTE_MATCH = "salary matching"
 ROUTE_TWO_WAY = "two-way slot"
 ROUTE_NONE = "no route under the budget line"
+
+# Step 4 (c8): the team's own players, from data/manual/<team>_keep_tiers.csv
+KEEP_UNTOUCHABLE, KEEP_PREFER, KEEP_AVAILABLE = "untouchable", "prefer_keep", "available"
+TRADE_DEADLINE = date(2027, 2, 11)   # 2026-27 deadline as used in the app
+MAX_PACKAGE = 3                      # most players OKC would send in one deal
 
 RULES = {
     # team posture from win %
@@ -93,6 +98,11 @@ class Budget:
     outgoing: tuple[tuple[str, int, date | None], ...]   # name, cap hit, tradable from
     budget_line: int                                      # hard line on apron salary
     two_way_open: int
+    # step c8: keep tier per outgoing player (missing = available) and the date a recently
+    # acquired player can first be combined with other salary
+    tiers: dict = field(default_factory=dict)
+    no_aggregate: dict = field(default_factory=dict)
+    minutes: dict = field(default_factory=dict)   # mpg this season: cost of losing him
 
 
 def _restriction_date(text) -> date | None:
@@ -114,7 +124,8 @@ def team_posture(win_pct: float, rules: dict = RULES) -> str:
 
 def load_budget(team_slug: str, salaries: pd.DataFrame, team_cap: pd.DataFrame,
                 cy: CapYear, prefix: str = "okc", manual_dir: Path = MANUAL_DIR,
-                hard_line: str = "second_apron") -> Budget:
+                hard_line: str = "second_apron",
+                current: pd.DataFrame | None = None) -> Budget:
     t = team_cap.set_index("team_slug").loc[team_slug]
     cap = TeamCap(team_slug, int(t["cap_allocations"]), int(t["tax_salaries"]),
                   int(t["apron_salaries"]), int(t["standard_players"]))
@@ -125,18 +136,43 @@ def load_budget(team_slug: str, salaries: pd.DataFrame, team_cap: pd.DataFrame,
             tpes.append(TradeException(int(r["amount"]),
                                        date.fromisoformat(str(r["created"])[:10]),
                                        str(r["label"])))
-    out = []
-    p = manual_dir / f"{prefix}_outgoing_salary.csv"
-    if p.exists():
-        mine = salaries[(salaries["team_slug"] == team_slug) & (salaries["section"] == "active")
-                        & (salaries["season"] == cy.season)].set_index("player_name")
-        for name in pd.read_csv(p)["player_name"]:
-            if name in mine.index and pd.notna(mine.loc[name, "cap_hit"]):
-                out.append((name, int(mine.loc[name, "cap_hit"]),
-                            _restriction_date(mine.loc[name, "trade_restriction"])))
+    out, tiers, no_agg = [], {}, {}
+    mine = salaries[(salaries["team_slug"] == team_slug) & (salaries["section"] == "active")
+                    & (salaries["season"] == cy.season)].set_index("player_name")
+    keep = manual_dir / f"{prefix}_keep_tiers.csv"
+    if keep.exists():           # step c8: every non-untouchable player can go in a package
+        k = pd.read_csv(keep)
+        bad = set(k["tier"]) - {KEEP_UNTOUCHABLE, KEEP_PREFER, KEEP_AVAILABLE}
+        if bad:
+            raise ValueError(f"{keep.name}: unknown tier(s) {sorted(bad)}")
+        for _, r in k[k["tier"] != KEEP_UNTOUCHABLE].iterrows():
+            name = r["player_name"]
+            if name not in mine.index or pd.isna(mine.loc[name, "cap_hit"]):
+                continue
+            restriction = mine.loc[name, "trade_restriction"]
+            if "Poison pill" in str(restriction or ""):
+                continue
+            out.append((name, int(mine.loc[name, "cap_hit"]), _restriction_date(restriction)))
+            tiers[name] = r["tier"]
+            if pd.notna(r.get("no_aggregate_until")) and str(r["no_aggregate_until"]).strip():
+                no_agg[name] = date.fromisoformat(str(r["no_aggregate_until"])[:10])
+    else:                       # older setup: a plain list of players OKC would send out
+        p = manual_dir / f"{prefix}_outgoing_salary.csv"
+        if p.exists():
+            for name in pd.read_csv(p)["player_name"]:
+                if name in mine.index and pd.notna(mine.loc[name, "cap_hit"]):
+                    out.append((name, int(mine.loc[name, "cap_hit"]),
+                                _restriction_date(mine.loc[name, "trade_restriction"])))
     line = {"second_apron": cy.second_apron, "first_apron": cy.first_apron}[hard_line]
     two_way_open = max(0, 3 - int(t["two_way_players"]))
-    return Budget(team_slug, cap, tuple(tpes), tuple(out), line, two_way_open)
+    minutes = {}
+    if current is not None and len(current):
+        mpg = current.drop_duplicates("player_id").set_index("player_id")["mpg"]
+        for name, _, _ in out:
+            pid = mine.loc[name, "nba_player_id"] if name in mine.index else None
+            minutes[name] = float(mpg.get(pid, 0.0)) if pd.notna(pid) else 0.0
+    return Budget(team_slug, cap, tuple(tpes), tuple(out), line, two_way_open, tiers, no_agg,
+                  {k: (0.0 if pd.isna(v) else v) for k, v in minutes.items()})
 
 
 def player_table(salaries: pd.DataFrame, current: pd.DataFrame, last: pd.DataFrame,
@@ -274,41 +310,77 @@ def availability_status(r: pd.Series, rules: dict, draft_year_now: int) -> str:
     return AVAILABLE
 
 
-def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date) -> dict:
-    """Cheapest legal route that keeps the team under its budget line."""
+def _package_text(names, when: date, as_of: date) -> str:
+    return " + ".join(names) + (f" (from {when:%b} {when.day})" if when > as_of else "")
+
+
+def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
+              deadline: date = TRADE_DEADLINE) -> dict:
+    """Best legal way for the team to take on this player, plus the other legal packages.
+
+    Packages (step c8) come from the team's own non-untouchable players. Preference:
+    fewest prefer-to-keep players, then the fewest of *their* minutes (an injured prospect
+    before a rotation vet: sending Caruso to fill Caruso's role makes no sense), then fewest
+    players, then smallest tax bill. A package that only becomes legal later (trade
+    restriction, or the 2-month no-aggregation rule for a recently acquired player) counts
+    if it's possible before the trade deadline; if the best package has to wait, the best
+    one possible *now* is shown next to it.
+    """
     hit = int(r["cap_hit"]) if pd.notna(r["cap_hit"]) else 0
+    base = {"uses_keep": "", "available_from": "", "n_packages": 0, "other_packages": "",
+            "now_option": ""}
     if r["status"] == "two_way":
         ok = b.two_way_open > 0
-        return {"route": ROUTE_TWO_WAY if ok else ROUTE_NONE, "send_out": "",
+        return {**base, "route": ROUTE_TWO_WAY if ok else ROUTE_NONE, "send_out": "",
                 "tax_change": 0.0, "roster_note": "" if ok else "two-way slots full (3/3)",
                 "route_note": "two-way contracts don't count against the cap"}
-    options = []
+    options = []   # (keep names, k, tax, route, send names, chk, label, when)
     for tpe in sorted(b.exceptions, key=lambda t: t.amount):
         chk = check_trade(b.cap, [], [hit], cy, tpe=tpe)
         if chk.legal and b.cap.apron_salary + hit <= b.budget_line:
-            options.append((0, chk.tax_change, ROUTE_TPE, "", chk, tpe.label))
+            options.append(((), 0, chk.tax_change, ROUTE_TPE, (), chk, tpe.label, as_of))
             break
-    usable = [(n, s) for n, s, d in b.outgoing if d is None or d <= as_of]
-    later = [(n, d) for n, s, d in b.outgoing if d is not None and d > as_of]
-    for k in (1, 2, 3):
-        for combo in itertools.combinations(usable, k):
-            chk = check_trade(b.cap, [s for _, s in combo], [hit], cy)
-            post = b.cap.apron_salary + hit - sum(s for _, s in combo)
-            if chk.legal and post <= b.budget_line:
-                options.append((k, chk.tax_change, ROUTE_MATCH,
-                                " + ".join(n for n, _ in combo), chk, ""))
+    for k in range(1, MAX_PACKAGE + 1):
+        for combo in itertools.combinations(b.outgoing, k):
+            when = max([as_of] + [d for _, _, d in combo if d is not None])
+            if k > 1:
+                when = max([when] + [b.no_aggregate[n] for n, _, _ in combo
+                                     if n in b.no_aggregate])
+            if when > deadline:
+                continue
+            sal = [s for _, s, _ in combo]
+            chk = check_trade(b.cap, sal, [hit], cy)
+            if chk.legal and b.cap.apron_salary + hit - sum(sal) <= b.budget_line:
+                names = tuple(n for n, _, _ in combo)
+                keep = tuple(n for n in names if b.tiers.get(n) == KEEP_PREFER)
+                options.append((keep, k, chk.tax_change, ROUTE_MATCH, names, chk, "", when))
     if not options:
-        note = (f"${hit:,} won't fit under the budget line with picks or the listed "
-                "outgoing players")
-        if later:
-            note += "; more options after " + ", ".join(f"{n} ({d:%b %d})" for n, d in later)
-        return {"route": ROUTE_NONE, "send_out": "", "tax_change": float("nan"),
-                "roster_note": "", "route_note": note}
-    k, tax, route, send, chk, label = min(options, key=lambda o: (o[0], o[1]))
+        return {**base, "route": ROUTE_NONE, "send_out": "", "tax_change": float("nan"),
+                "roster_note": "",
+                "route_note": f"${hit:,} won't fit under the budget line with a trade "
+                              "exception or a legal package before the deadline"}
+
+    def key(o):
+        return (len(o[0]), round(sum(b.minutes.get(n, 0.0) for n in o[0]), 1), o[1], o[2])
+    options.sort(key=key)
+    best = options[0]
+    now = [o for o in options if o[7] <= as_of]
+    now_alt = now[0] if best[7] > as_of and now else None
+    keep, k, tax, route, names, chk, label, when = best
     roster = (f"must waive/trade {chk.roster_spots_needed} to open a roster spot"
               if chk.roster_spots_needed else "")
-    return {"route": route, "send_out": send, "tax_change": round(tax),
-            "roster_note": roster, "route_note": label}
+    others = [_package_text(o[4], o[7], as_of) for o in options
+              if o is not best and o[3] == ROUTE_MATCH][:4]
+    return {"route": route, "send_out": _package_text(names, when, as_of) if names else "",
+            "tax_change": round(tax), "roster_note": roster, "route_note": label,
+            "uses_keep": " + ".join(keep),
+            "available_from": when.isoformat() if when > as_of else "",
+            "n_packages": len([o for o in options if o[3] == ROUTE_MATCH]),
+            "other_packages": "; ".join(others),
+            "now_option": ("possible now: " + ("trade exception" if not now_alt[4] else
+                                               "send " + " + ".join(now_alt[4]))
+                           + (f" (needs prefer-to-keep: {' + '.join(now_alt[0])})"
+                              if now_alt[0] else "")) if now_alt else ""}
 
 
 def build(team_slug: str, season: str, salaries, team_cap, current, last, standings,
@@ -352,7 +424,8 @@ def build(team_slug: str, season: str, salaries, team_cap, current, last, standi
             "draft_year", "draft_number", "availability", "move_likelihood",
             "price_tier", "tier_reasons",
             "tradable_now", "tradable_from", "trade_restriction", "route", "send_out",
-            "tax_change", "roster_note", "route_note", "realistic"]
+            "tax_change", "roster_note", "route_note", "uses_keep", "available_from",
+            "n_packages", "other_packages", "now_option", "realistic"]
     df["as_of"] = as_of.isoformat()
     return (df[cols + ["as_of"]].sort_values(["realistic", "price_tier", "mpg_last"],
                                              ascending=[False, True, False], kind="mergesort")
@@ -388,7 +461,7 @@ def main(argv: list[str] | None = None) -> None:
             print(f"NOTE: no {name} file; that availability check is skipped")
     as_of = date.fromisoformat(str(current["as_of"].iloc[0]))
     budget = load_budget(args.team, salaries, team_cap, cy, args.prefix,
-                         hard_line=args.budget_line)
+                         hard_line=args.budget_line, current=current)
     out = build(args.team, args.season, salaries, team_cap, current, last, standings,
                 budget, as_of, player_index=player_index, deadline_moves=moves)
     path = output_path(args.prefix, args.season)

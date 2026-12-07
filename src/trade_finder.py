@@ -2,7 +2,8 @@
 steps 1-6 and shapes them for display. No scoring happens here; this only reads.
 
 Files (all under ``data/processed/``): team_cap, availability, needs, targets, upside,
-roles, plus ``data/manual/<team>_trade_exceptions.csv`` and ``<team>_outgoing_salary.csv``.
+roles, plus ``data/manual/<team>_trade_exceptions.csv``, ``<team>_keep_tiers.csv`` (step c8;
+older setups: ``<team>_outgoing_salary.csv``) and ``<team>_draft_picks.csv``.
 """
 from __future__ import annotations
 
@@ -29,8 +30,9 @@ class Bundle:
     upside: pd.DataFrame
     roles: pd.DataFrame
     exceptions: pd.DataFrame
-    outgoing: pd.DataFrame
+    outgoing: pd.DataFrame          # keep tiers (or the older outgoing list)
     as_of: str
+    picks: pd.DataFrame | None = None
 
 
 def missing_files(prefix="okc", season="2026-27", folder: Path = PROCESSED_DIR) -> list[str]:
@@ -44,10 +46,56 @@ def load(team="oklahoma-city-thunder", prefix="okc", season="2026-27",
     tc = rd("team_cap_{s}.csv").set_index("team_slug").loc[team]
     av = rd("availability_{p}_{s}.csv")
     opt = lambda n: pd.read_csv(manual / n) if (manual / n).exists() else pd.DataFrame()  # noqa: E731
+    keep = opt(f"{prefix}_keep_tiers.csv")
+    if not len(keep):
+        keep = opt(f"{prefix}_outgoing_salary.csv").assign(tier="available")
     return Bundle(tc, av, rd("needs_{p}_{s}.csv"), rd("targets_{p}_{s}.csv"),
                   rd("upside_{p}_{s}.csv"), rd("roles_{s}.csv"),
-                  opt(f"{prefix}_trade_exceptions.csv"), opt(f"{prefix}_outgoing_salary.csv"),
-                  str(av["as_of"].iloc[0]) if "as_of" in av and len(av) else "unknown")
+                  opt(f"{prefix}_trade_exceptions.csv"), keep,
+                  str(av["as_of"].iloc[0]) if "as_of" in av and len(av) else "unknown",
+                  opt(f"{prefix}_draft_picks.csv"))
+
+
+TIER_LABELS = {"untouchable": "Untouchable", "prefer_keep": "Prefer to keep",
+               "available": "Available"}
+
+
+def keep_tiers_text(keep: pd.DataFrame) -> dict[str, str]:
+    """{'Untouchable': 'SGA, ...', ...} in tier order, for the budget section."""
+    out = {}
+    if not len(keep) or "tier" not in keep:
+        return out
+    for tier, label in TIER_LABELS.items():
+        names = keep.loc[keep["tier"] == tier, "player_name"].tolist()
+        if names:
+            out[label] = ", ".join(names)
+    return out
+
+
+def tradable_picks(picks: pd.DataFrame | None, season: str = "2026-27") -> dict:
+    """Owned picks a team can trade now: seven drafts ahead at most (CBA). Conditional picks
+    are counted separately; protections and the rule against trading firsts in back-to-back
+    future drafts are not checked here."""
+    if picks is None or not len(picks):
+        return {}
+    first_year, last_year = int(season[:4]) + 1, int(season[:4]) + 7
+    p = picks[(picks["year"] >= first_year) & (picks["year"] <= last_year)]
+    out = {}
+    for rnd, label in ((1, "firsts"), (2, "seconds")):
+        r = p[p["round"] == rnd]
+        out[label] = int((r["status"] == "owned").sum())
+        out[f"conditional {label}"] = int((r["status"] == "conditional").sum())
+    return out
+
+
+def how_text(route, send_out, uses_keep="", now_option="") -> str:
+    """'salary matching: send A + B (from Dec 15) · needs prefer-to-keep: X · possible now...'"""
+    s = str(route) + (f": send {send_out}" if isinstance(send_out, str) and send_out else "")
+    if isinstance(uses_keep, str) and uses_keep:
+        s += f" · needs prefer-to-keep: {uses_keep}"
+    if isinstance(now_option, str) and now_option:
+        s += f" · {now_option}"
+    return s
 
 
 def budget(b: Bundle, season="2026-27") -> dict:
@@ -119,8 +167,10 @@ def targets_view(t: pd.DataFrame) -> pd.DataFrame:
         "Price": t["price_tier"].str[2:],
         "Moved last deadline": t.get("move_likelihood", pd.Series(float("nan"), index=t.index))
         .map(lambda x: "" if pd.isna(x) else f"{x:.0%} of similar players"),
-        "How": t["route"]
-        + t["send_out"].fillna("").map(lambda s: f": send {s}" if s else ""),
+        "How": [how_text(*x) for x in zip(
+            t["route"], t["send_out"],
+            t.get("uses_keep", pd.Series("", index=t.index)),
+            t.get("now_option", pd.Series("", index=t.index)))],
         "Tax": t["tax_change"].map(tax_text), "Fills": t["fills"].fillna(""),
         "Quality": [quality_text(q, txt) for q, txt in
                     zip(t["quality_pct"], t.get("skill_text", pd.Series("", index=t.index)))],
@@ -153,9 +203,14 @@ def player_detail(b: Bundle, name: str) -> dict:
         "contract": f"{money(a['cap_hit'])} this season; {int(a['future_years_with_salary'])} "
                     f"more season(s) under contract; next season: {a['next_season_status'] or '—'}",
         "price": f"{a['price_tier'][2:]}: {a['tier_reasons']}",
-        "route": a["route"] + (f" (send {a['send_out']})" if isinstance(a["send_out"], str)
-                               and a["send_out"] else "")
+        "route": how_text(a["route"], a["send_out"], a.get("uses_keep", ""),
+                          a.get("now_option", ""))
         + (f"; {a['route_note']}" if isinstance(a["route_note"], str) and a["route_note"] else ""),
+        "packages": (f"{int(a['n_packages'])} legal package(s) before the deadline"
+                     + (f"; others: {a['other_packages']}"
+                        if isinstance(a.get("other_packages"), str) and a["other_packages"]
+                        else "")) if pd.notna(a.get("n_packages")) and a.get("n_packages")
+        else "",
         "tax": tax_text(a["tax_change"]),
         "roster": a["roster_note"] if isinstance(a["roster_note"], str) else "",
         "minutes": f"{a['mpg_now']:.1f} mpg this season" if pd.notna(a["mpg_now"]) else "no minutes this season",

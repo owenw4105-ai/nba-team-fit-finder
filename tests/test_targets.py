@@ -167,3 +167,22 @@ def test_score_targets_without_likelihood_drops_it_from_cost():
     c = _components().assign(move_score=float("nan"))
     out = T.score_targets(c)
     assert out.loc[0, "cost_score"] == pytest.approx((0.65 + 0.5) / 2)
+
+
+
+def test_prefer_to_keep_player_in_package_halves_price_score():
+    avail = _avail([
+        {"player_name": "Clean", "nba_player_id": 1, "cap_hit": 2e6, "pie_last": 9.0,
+         "price_tier": T.TIER_SEVERAL, "tax_change": 8e6, "uses_keep": ""},
+        {"player_name": "Costly", "nba_player_id": 2, "cap_hit": 2e6, "pie_last": 9.0,
+         "price_tier": T.TIER_SEVERAL, "tax_change": 8e6, "uses_keep": "Thomas Sorber"}])
+    roles = pd.DataFrame({"player_id": [1, 2], "off_primary": ["Spot-up spacer"] * 2,
+                          "off_secondary": ["", ""], "def_primary": [POA, POA],
+                          "f_is_big": [0, 0]})
+    team = pd.DataFrame({"player_name": ["W"], "nba_player_id": [99], "status": ["out_long"],
+                         "expected_mpg": [30.0]})
+    league = pd.DataFrame({"minutes": [600, 700, 800, 900], "pie": [6.0, 9.0, 12.0, 15.0]})
+    out = T.rank(avail, roles, NEEDS, team, league).set_index("player_name")
+    assert out.loc["Costly", "price_score"] == pytest.approx(
+        out.loc["Clean", "price_score"] * T.KEEP_FACTOR)
+    assert out.loc["Clean", "score"] > out.loc["Costly", "score"]

@@ -110,3 +110,22 @@ def test_rescore_sorts_by_new_score():
                      {"price": 1, "tax": 1, "move": 1})
     assert list(out["player_name"]) == ["B", "A"]
     assert not tf.can_rescore(t.drop(columns="move_score"))
+
+
+def test_keep_tiers_text_and_how_text():
+    k = pd.DataFrame({"player_name": ["A", "B", "C"],
+                      "tier": ["available", "untouchable", "prefer_keep"]})
+    assert tf.keep_tiers_text(k) == {"Untouchable": "B", "Prefer to keep": "C",
+                                     "Available": "A"}
+    assert tf.how_text("salary matching", "A + B (from Dec 15)", "B", "possible now: x") == \
+        "salary matching: send A + B (from Dec 15) · needs prefer-to-keep: B · possible now: x"
+    assert tf.how_text("picks only (trade exception)", float("nan")) == \
+        "picks only (trade exception)"
+
+
+def test_tradable_picks_counts_owned_and_conditional_within_seven_drafts():
+    p = pd.DataFrame({"year": [2027, 2028, 2029, 2034, 2027], "round": [2, 2, 1, 2, 1],
+                      "status": ["owned", "conditional", "owned", "owned", "owned_elsewhere"]})
+    assert tf.tradable_picks(p) == {"firsts": 1, "conditional firsts": 0, "seconds": 1,
+                                    "conditional seconds": 1}
+    assert tf.tradable_picks(None) == {}

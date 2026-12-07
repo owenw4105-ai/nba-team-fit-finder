@@ -48,6 +48,7 @@ from src.needs import NOT_A_ROLE
 
 WEIGHTS = {"need": 0.6, "quality": 0.3, "cost": 0.1}
 QUALITY_MIX = {"skill": 0.7, "pie": 0.3}
+KEEP_FACTOR = 0.5           # price score multiplier per prefer-to-keep player in the package
 SECONDARY_CREDIT = 0.6
 POSITION_CREDIT = 0.5
 CHECKLIST_MINUTES = 15.0
@@ -196,6 +197,11 @@ def score_targets(a: pd.DataFrame, weights: dict | None = None,
 def rank(availability, roles, needs, team_table, league_last,
          skills: pd.DataFrame | None = None) -> pd.DataFrame:
     a = availability[availability["realistic"]].copy()
+    for c in ("uses_keep", "available_from", "other_packages", "now_option"):
+        if c not in a:
+            a[c] = ""
+    if "n_packages" not in a:
+        a["n_packages"] = float("nan")
     r = roles.drop_duplicates("player_id").set_index("player_id")
     for c in ("off_primary", "off_secondary", "def_primary"):
         a[c] = a["nba_player_id"].map(r[c]).fillna("")
@@ -221,6 +227,11 @@ def rank(availability, roles, needs, team_table, league_last,
     tax = a["tax_change"].clip(lower=0)
     a["tax_score"] = 1 - (tax / tax.max()) if tax.max() > 0 else 1.0
     a["price_score"] = a["price_tier"].map(TIER_COST).fillna(0)
+    # step c8: a package that needs a prefer-to-keep player costs more (halved per player)
+    keep_n = a.get("uses_keep", pd.Series("", index=a.index)).fillna("").map(
+        lambda s: len([x for x in str(s).split(" + ") if x]))
+    a["keep_players"] = keep_n
+    a["price_score"] = a["price_score"] * KEEP_FACTOR ** keep_n
     if "move_likelihood" in a and a["move_likelihood"].notna().any():
         lk = a["move_likelihood"]
         a["move_score"] = (lk / lk.max()).fillna(0)
@@ -235,6 +246,7 @@ def rank(availability, roles, needs, team_table, league_last,
                                        a["off_primary"] + " / " + a["off_secondary"])
     cols = ["player_name", "team_slug", "team_record", "age", "position", "role",
             "def_primary", "cap_hit", "price_tier", "move_likelihood", "route", "send_out",
+            "uses_keep", "available_from", "n_packages", "other_packages", "now_option",
             "tax_change",
             "need_fit", "lasting_need_fit", "fills", "quality_pct", "skill_pct", "skill_text",
             "pie_pct", "pie_last", "mpg_now", "mpg_last", "need_score", "price_score",
@@ -281,6 +293,8 @@ def main(argv: list[str] | None = None) -> None:
              + ("" if pd.isna(r["pie_pct"]) else f", PIE {r['pie_pct']:.0%}") + ")")
         via = r["route"] + (f" (send {r['send_out']})" if isinstance(r["send_out"], str)
                             and r["send_out"] else "")
+        if isinstance(r["uses_keep"], str) and r["uses_keep"]:
+            via += f" [needs prefer-to-keep: {r['uses_keep']}]"
         print(f"{i + 1:>2}. {r['player_name']} ({r['team_slug']}, ${r['cap_hit'] / 1e6:.1f}M) "
               f"{r['role']} | {r['def_primary']}\n    fills: {r['fills']} | {q} | "
               f"{r['price_tier']} | {via} | {_tax(r['tax_change'])}")

@@ -150,10 +150,17 @@ def test_matching_uses_listed_outgoing_players_and_respects_trade_dates():
            ("Nikola Topic", 5_429_760, None))
     r = av.okc_route(row(cap_hit=5_000_000), budget(outgoing=out), CY, AS_OF)
     assert r["route"] == av.ROUTE_MATCH and r["send_out"] == "Nikola Topic"
+    # step c8: a package that becomes legal before the deadline counts, with its date
     r = av.okc_route(row(cap_hit=10_000_000), budget(outgoing=out), CY, AS_OF)
-    assert r["route"] == av.ROUTE_NONE and "Kenrich Williams (Dec 15)" in r["route_note"]
+    assert r["route"] == av.ROUTE_MATCH
+    assert r["send_out"] == "Kenrich Williams + Nikola Topic (from Dec 15)"
+    assert r["available_from"] == "2026-12-15" and r["now_option"] == ""
     r = av.okc_route(row(cap_hit=10_000_000), budget(outgoing=out), CY, date(2026, 12, 16))
     assert r["route"] == av.ROUTE_MATCH and r["send_out"] == "Kenrich Williams + Nikola Topic"
+    # after the deadline nothing counts
+    late = (("Kenrich Williams", 5_000_000, date(2027, 3, 1)), ("Nikola Topic", 5_429_760, None))
+    r = av.okc_route(row(cap_hit=10_000_000), budget(outgoing=late), CY, AS_OF)
+    assert r["route"] == av.ROUTE_NONE
 
 
 def test_clifford_route_before_the_trade():
@@ -184,8 +191,15 @@ def test_real_okc_budget_and_output():
     salaries, team_cap, current, standings, last = map(rd, REAL)
     b = av.load_budget("oklahoma-city-thunder", salaries, team_cap, CY)
     assert b.budget_line - b.cap.apron_salary == 3_537_479
-    assert {n for n, _, _ in b.outgoing} == {"Kenrich Williams", "Nikola Topic",
-                                             "Thomas Sorber"}
+    names = {n for n, _, _ in b.outgoing}
+    if (av.MANUAL_DIR / "okc_keep_tiers.csv").exists():      # step c8
+        assert {"Kenrich Williams", "Nikola Topic", "Thomas Sorber", "Nique Clifford"} <= names
+        assert not names & {"Shai Gilgeous-Alexander", "Chet Holmgren", "Jared McCain",
+                            "Cason Wallace"}
+        assert b.tiers["Thomas Sorber"] == av.KEEP_PREFER
+        assert b.no_aggregate["Nique Clifford"] == date(2027, 1, 8)
+    else:
+        assert names == {"Kenrich Williams", "Nikola Topic", "Thomas Sorber"}
     out = av.build("oklahoma-city-thunder", "2026-27", salaries, team_cap, current, last,
                    standings, b, AS_OF)
     assert not (out["team_slug"] == "oklahoma-city-thunder").any()
@@ -195,3 +209,74 @@ def test_real_okc_budget_and_output():
     assert (real["route"] != av.ROUTE_NONE).all() and real["tradable_now"].all()
     # nobody realistic pushes OKC over the second apron
     assert not real["route_note"].str.contains("won't fit").any()
+
+
+# --- packages and keep tiers (step c8) ---------------------------------------------------------
+
+def keep_budget(outgoing, tiers=None, no_agg=None, minutes=None, tpes=()):
+    return av.Budget("okc", OKC_NOW, tpes, outgoing, CY.second_apron, 0,
+                     tiers or {}, no_agg or {}, minutes or {})
+
+
+def test_package_avoids_prefer_to_keep_players_when_possible():
+    out = (("Caruso", 19_550_160, None), ("Topic", 5_429_760, None),
+           ("Clifford", 3_263_400, None))
+    tiers = {"Caruso": av.KEEP_PREFER, "Topic": av.KEEP_AVAILABLE,
+             "Clifford": av.KEEP_AVAILABLE}
+    r = av.okc_route(row(cap_hit=8_000_000), keep_budget(out, tiers), CY, AS_OF)
+    assert r["send_out"] == "Topic + Clifford" and r["uses_keep"] == ""
+    assert r["n_packages"] >= 2 and "Caruso" in r["other_packages"]
+
+
+def test_keep_player_with_fewest_minutes_goes_first():
+    out = (("Caruso", 9_000_000, None), ("Sorber", 9_000_000, None))
+    tiers = {"Caruso": av.KEEP_PREFER, "Sorber": av.KEEP_PREFER}
+    r = av.okc_route(row(cap_hit=8_000_000),
+                     keep_budget(out, tiers, minutes={"Caruso": 21.0, "Sorber": 0.0}),
+                     CY, AS_OF)
+    assert r["send_out"] == "Sorber" and r["uses_keep"] == "Sorber"
+
+
+def test_recently_acquired_player_cannot_be_aggregated_until_date():
+    out = (("Topic", 5_429_760, None), ("Clifford", 3_263_400, None))
+    b = keep_budget(out, no_agg={"Clifford": date(2027, 1, 8)})
+    r = av.okc_route(row(cap_hit=8_000_000), b, CY, AS_OF)
+    assert r["send_out"] == "Topic + Clifford (from Jan 8)"
+    r = av.okc_route(row(cap_hit=3_000_000), b, CY, AS_OF)     # one-for-one is fine now
+    assert r["available_from"] == ""
+
+
+def test_waiting_package_shows_what_is_possible_now():
+    out = (("Kenrich", 5_000_000, date(2026, 12, 15)), ("Topic", 5_429_760, None),
+           ("Sorber", 4_887_720, None))
+    tiers = {"Sorber": av.KEEP_PREFER}
+    r = av.okc_route(row(cap_hit=9_000_000), keep_budget(out, tiers), CY, AS_OF)
+    assert r["send_out"] == "Kenrich + Topic (from Dec 15)"
+    assert r["now_option"] == ("possible now: send Topic + Sorber "
+                               "(needs prefer-to-keep: Sorber)")
+
+
+def test_load_budget_reads_keep_tiers(tmp_path):
+    (tmp_path / "okc_keep_tiers.csv").write_text(
+        "player_name,tier,no_aggregate_until,note\n"
+        "Star,untouchable,,\nVet,prefer_keep,,\nKid,available,2027-01-08,\n"
+        "Pill,available,,\n", encoding="utf-8")
+    sal = pd.DataFrame({
+        "team_slug": ["okc"] * 4, "section": ["active"] * 4, "season": ["2026-27"] * 4,
+        "player_name": ["Star", "Vet", "Kid", "Pill"], "cap_hit": [40e6, 9e6, 3e6, 7e6],
+        "nba_player_id": [1, 2, 3, 4],
+        "trade_restriction": [None, "Can't trade until Dec 15, 2026", None,
+                              "Poison pill until Jul 1, 2027"]})
+    tc = pd.DataFrame({"team_slug": ["okc"], "cap_allocations": [219e6],
+                       "tax_salaries": [217e6], "apron_salaries": [218e6],
+                       "standard_players": [15], "two_way_players": [3]})
+    cur = pd.DataFrame({"player_id": [2, 3], "mpg": [20.0, 8.0]})
+    b = av.load_budget("okc", sal, tc, CY, "okc", manual_dir=tmp_path, current=cur)
+    assert [n for n, _, _ in b.outgoing] == ["Vet", "Kid"]        # no untouchable, no pill
+    assert b.outgoing[0][2] == date(2026, 12, 15)
+    assert b.tiers == {"Vet": av.KEEP_PREFER, "Kid": av.KEEP_AVAILABLE}
+    assert b.no_aggregate == {"Kid": date(2027, 1, 8)} and b.minutes["Vet"] == 20.0
+    (tmp_path / "okc_keep_tiers.csv").write_text(
+        "player_name,tier,no_aggregate_until,note\nVet,maybe,,\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="maybe"):
+        av.load_budget("okc", sal, tc, CY, "okc", manual_dir=tmp_path)

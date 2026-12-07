@@ -31,13 +31,20 @@ c[1].metric("Over 1st apron", tf.money(bud["over_first_apron"]),
             help="Above the first apron: incoming salary can be at most 100% of outgoing.")
 c[2].metric("Projected tax bill", tf.money(bud["tax_bill"]))
 c[3].metric("Tax per extra $1M", tf.money(bud["tax_per_extra_million"]))
-with st.expander(f"Roster {bud['roster']} · trade exceptions · players OKC would send out"):
+with st.expander(f"Roster {bud['roster']} · trade exceptions · keep tiers · picks"):
     if len(b.exceptions):
         st.dataframe(b.exceptions[["label", "amount", "expires", "notes"]],
                      hide_index=True, width="stretch")
-    if len(b.outgoing):
-        st.write("Would send out as matching salary: "
-                 + ", ".join(b.outgoing["player_name"]))
+    for label, names in tf.keep_tiers_text(b.outgoing).items():
+        st.markdown(f"**{label}:** {names}")
+    st.caption("Packages use available players first; a deal that needs a prefer-to-keep "
+               "player is marked and ranks lower. Untouchables are never used. Edit "
+               "data/manual/okc_keep_tiers.csv to change a tier.")
+    picks = tf.tradable_picks(b.picks)
+    if picks:
+        st.markdown(f"**Tradable picks (next 7 drafts):** {picks['firsts']} firsts "
+                    f"(+{picks['conditional firsts']} conditional), {picks['seconds']} seconds "
+                    f"(+{picks['conditional seconds']} conditional)")
     st.caption("A trade exception only helps up to the second-apron room above: absorbing "
                "more pushes OKC over the line.")
 
@@ -118,7 +125,8 @@ with tab_detail:
                     f"**Tradable now:** {d['tradable']}")
         st.markdown(f"**Price:** {d['price']}")
         st.markdown(f"**How OKC gets him:** {d['route']}  \n**Luxury tax:** {d['tax']}"
-                    + (f"  \n**Roster:** {d['roster']}" if d["roster"] else ""))
+                    + (f"  \n**Roster:** {d['roster']}" if d["roster"] else "")
+                    + (f"  \n**Packages:** {d['packages']}" if d.get("packages") else ""))
         st.markdown(f"**Minutes:** {d['minutes']}"
                     + (f" ({d['minutes_last']})" if d["minutes_last"] else ""))
         st.markdown(f"**Offense:** {d['offense']}  \n**Defense (activity):** {d['defense']}")
