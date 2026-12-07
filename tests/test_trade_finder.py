@@ -6,6 +6,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from src import trade_finder as tf
+from src.data_ingestion import PROCESSED_DIR
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = str(ROOT / "app.py")
@@ -347,6 +348,51 @@ def test_percentile_rows_flip_lower_is_better():
     assert rows["tov_pct"]["pct"] == 88                  # fewest turnovers = best
     assert rows["ast_pct"]["value"] == "30%" and rows["tov_pct"]["group"] == "Offense"
     assert tf.percentile_rows(99, sk) == [] and tf.percentile_rows(float("nan"), sk) == []
+
+
+def test_percentile_rows_within_position_and_min_attempts():
+    """h7a: a big is compared with bigs by default (Capela's blocks), and a shooting
+    percentage on a handful of attempts gets no percentile."""
+    sk = pd.DataFrame({"player_id": [1, 2, 3, 4, 5, 6],
+                       "m_blk_per100": [3.0, 3.5, 4.0, 0.5, 0.4, 0.3],
+                       "m_cs3_pct": [0.50, 0.30, 0.35, 0.38, 0.36, 0.40],
+                       "a_cs3_pct": [4, 200, 200, 300, 300, 10]})
+    groups = pd.Series({1: "big", 2: "big", 3: "big", 4: "guard", 5: "guard", 6: "guard"})
+    within = {r["metric"]: r for r in tf.percentile_rows(1, sk, groups=groups)}
+    every = {r["metric"]: r for r in tf.percentile_rows(1, sk, groups=groups, within=False)}
+    assert within["blk_per100"]["pct"] == 17 and within["blk_per100"]["ref"] == "bigs"
+    assert every["blk_per100"]["pct"] == 58 and every["blk_per100"]["ref"] == "all players"
+    assert within["cs3_pct"]["pct"] is None and within["cs3_pct"]["small"] == 4
+    assert within["cs3_pct"]["value"] == "50.0%"
+    guard = {r["metric"]: r for r in tf.percentile_rows(4, sk, groups=groups)}
+    assert guard["cs3_pct"]["n"] == 2                  # player 6 (10 att.) left out
+    assert guard["cs3_pct"]["pct"] == 75
+    old = {r["metric"]: r for r in tf.percentile_rows(1, sk)}   # no groups: all players
+    assert old["blk_per100"]["ref"] == "all players"
+
+
+def test_roles_line_and_evidence_note():
+    from src.role_scores import ROLES
+    r = pd.Series({k: float("nan") for k in ROLES} | {
+        "rim_protection": 88.0, "rebounding": 70.0, "mobile_big": 50.0,
+        "off_evidence": "Provisional", "off_mostly_prior": True,
+        "def_evidence": "Established", "def_mostly_prior": False})
+    assert tf.roles_line(r) == "Rim protection 88"      # rebounding isn't a headline role
+    assert tf.evidence_note(r) == "offense: provisional (mostly 2024-25)"
+    assert tf.roles_line(None) == "" and tf.evidence_note(None) == ""
+    rs = pd.DataFrame([r.to_dict() | {"player_id": 7, "pos_group": "big"}])
+    assert tf.role_score_row(rs, 7.0)["rim_protection"] == 88
+    assert tf.role_score_row(rs, 8) is None and tf.role_score_row(rs, float("nan")) is None
+    assert tf.position_groups(rs).to_dict() == {7: "big"}
+    assert tf.position_groups(pd.DataFrame()) is None
+
+
+@pytest.mark.skipif(not (PROCESSED_DIR / "role_scores_2026-27.csv").exists(),
+                    reason="run python -m src.role_scores first")
+def test_roster_view_has_role_lines():
+    r = tf.roster_view("indiana-pacers")
+    assert {"roles_line", "roles_note"} <= set(r.columns)
+    assert (r["roles_line"] != "").sum() >= 8
 
 
 def test_season_lines():

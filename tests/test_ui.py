@@ -154,6 +154,22 @@ def test_percentile_bars():
     assert "No skill data" in ui.percentile_bars([])
 
 
+def test_percentile_bars_small_sample_and_roles():
+    rows = [{"group": "Offense", "metric": "cs3_pct", "label": "C&S 3P%", "value": "50.0%",
+             "pct": None, "small": 4, "n": 200},
+            {"group": "Offense", "metric": "ast_pct", "label": "AST%", "value": "30%",
+             "pct": 88, "n": 300, "ref": "guards"}]
+    h = ui.percentile_bars(rows)
+    assert 'class="pr small"' in h and "4 att." in h and "too few to rank" in h
+    assert "better than 88% of 300 guards" in h
+    roles = [{"group": "Defense roles", "metric": "rim_protection", "label": "Rim protection",
+              "value": "Strong", "pct": 88, "n": None, "ref": "bigs"}]
+    h = ui.role_bars(roles, "offense: provisional")
+    assert ">Defense roles<" in h and "Rim protection: 88 of 100 (Strong), vs bigs" in h
+    assert "Sample: offense: provisional." in h
+    assert "No role scores" in ui.role_bars([])
+
+
 def test_trade_preview_html():
     p = {"apron": (200e6, 201e6), "tax_bill": (5e6, 5e6), "room_second_apron": (10e6, 9e6),
          "roster": (15, 14),
@@ -190,6 +206,12 @@ def test_roster_tile_and_panel():
                         picks_html="<table></table>", picks_note="9 firsts")
     assert ">Rotation <small>" in p and ">Two-way<" in p and ">Bench" not in p
     assert "9 firsts" in p and "<table></table>" in p
+    assert 'class="ln roles"' not in h                  # no role line without scores
+    h = ui.roster_tile(r.copy().to_dict() | {"roles_line": "Creation 97 · Connecting 76",
+                                             "roles_note": "defense: provisional"},
+                       "#", "")
+    assert '>Creation 97 · Connecting 76<span class="thin"' in h
+    assert "Strongest role scores (0-100); defense: provisional" in h
 
 
 def test_standings_strip():

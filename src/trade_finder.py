@@ -473,6 +473,10 @@ def roster_view(team: str, season="2026-27", folder: Path = PROCESSED_DIR,
         out["mpg"] = out["player_id"].map(cur["mpg"]).round(1)
         for c in ("pts", "reb", "ast"):
             out[c] = pd.NA
+    rs = role_scores(season, folder)
+    rows = [role_score_row(rs, pid) for pid in out["player_id"]]
+    out["roles_line"] = [roles_line(r) for r in rows]
+    out["roles_note"] = [evidence_note(r) for r in rows]
     out = out.sort_values(["two_way", "mpg", "cap_hit"], ascending=[True, False, False],
                           na_position="last").reset_index(drop=True)
     return out
@@ -581,12 +585,19 @@ def skills(season="2026-27", folder: Path = PROCESSED_DIR) -> pd.DataFrame:
 
 
 def percentile_rows(player_id, sk: pd.DataFrame, minutes: pd.Series | None = None,
-                    min_minutes: int = MIN_MINUTES) -> list[dict]:
+                    min_minutes: int = MIN_MINUTES, groups: pd.Series | None = None,
+                    within: bool = True) -> list[dict]:
     """One row per skill metric the player has: group, label, value text and percentile
     (0-100, where 100 is best: metrics where lower is better are flipped). The comparison
     group is every player with `min_minutes`+ minutes this season (all players if
-    `minutes` is None). The player himself is always ranked, even under the cutoff."""
-    from src.skills import METRICS
+    `minutes` is None), and with `within` only his position group (guard / wing / big,
+    from `groups`). The player himself is always ranked, even under the cutoff.
+
+    Shooting and efficiency numbers need a minimum number of attempts
+    (``src.skills.ATTEMPTS``): under it the row keeps the value but has no percentile
+    (``pct`` None, ``small`` = attempts), and such players are left out of everyone
+    else's comparison group for that number."""
+    from src.skills import ATTEMPTS, METRICS
     if not len(sk) or pd.isna(player_id):
         return []
     me = sk[sk["player_id"] == int(player_id)]
@@ -595,7 +606,13 @@ def percentile_rows(player_id, sk: pd.DataFrame, minutes: pd.Series | None = Non
     me = me.iloc[0]
     pool = sk
     if minutes is not None:
-        pool = sk[sk["player_id"].map(minutes).fillna(0) >= min_minutes]
+        pool = pool[pool["player_id"].map(minutes).fillna(0) >= min_minutes]
+    ref = "all players"
+    if within and groups is not None:
+        mine = groups.get(int(player_id))
+        if isinstance(mine, str):
+            pool = pool[pool["player_id"].map(groups) == mine]
+            ref = f"{mine}s"
     rows = []
     for group, keys in SKILL_GROUPS.items():
         for k in keys:
@@ -603,16 +620,66 @@ def percentile_rows(player_id, sk: pd.DataFrame, minutes: pd.Series | None = Non
             if col not in sk or pd.isna(me.get(col)):
                 continue
             label, fmt, higher = METRICS[k]
-            vals = pd.to_numeric(pool[col], errors="coerce").dropna()
+            need, att_col = ATTEMPTS.get(k), f"a_{k}"
+            p = pool
+            if need and att_col in sk:
+                p = pool[pd.to_numeric(pool[att_col], errors="coerce").fillna(0) >= need]
+            vals = pd.to_numeric(p[col], errors="coerce").dropna()
             v = float(me[col])
             if not len(vals):
                 continue
-            below = (vals < v).sum() + 0.5 * (vals == v).sum()
-            pct = 100 * below / len(vals)
-            rows.append({"group": group, "metric": k, "label": label,
-                         "value": fmt.format(v),
-                         "pct": round(pct if higher else 100 - pct), "n": int(len(vals))})
+            mine_att = pd.to_numeric(pd.Series([me.get(att_col)]), errors="coerce").iloc[0]
+            row = {"group": group, "metric": k, "label": label, "value": fmt.format(v),
+                   "n": int(len(vals)), "ref": ref, "pct": None, "small": None}
+            if need and att_col in sk and (pd.isna(mine_att) or mine_att < need):
+                row["small"] = 0 if pd.isna(mine_att) else int(mine_att)
+            else:
+                below = (vals < v).sum() + 0.5 * (vals == v).sum()
+                pct = 100 * below / len(vals)
+                row["pct"] = round(pct if higher else 100 - pct)
+            rows.append(row)
     return rows
+
+
+def role_scores(season="2026-27", folder: Path = PROCESSED_DIR) -> pd.DataFrame:
+    """0-100 role scores (src.role_scores), or empty if not built yet."""
+    p = folder / f"role_scores_{season}.csv"
+    return pd.read_csv(p) if p.exists() else pd.DataFrame()
+
+
+def position_groups(rs: pd.DataFrame) -> pd.Series | None:
+    """player_id -> guard / wing / big, from the role-score file."""
+    if not len(rs) or "pos_group" not in rs:
+        return None
+    return rs.dropna(subset=["pos_group"]).set_index("player_id")["pos_group"]
+
+
+def role_score_row(rs: pd.DataFrame, player_id) -> pd.Series | None:
+    if not len(rs) or player_id is None or pd.isna(player_id):
+        return None
+    m = rs[rs["player_id"] == int(float(player_id))]
+    return m.iloc[0] if len(m) else None
+
+
+def roles_line(r: pd.Series | None, n: int = 2) -> str:
+    """'Creation 85 · Connecting 85' (his strongest roles), for roster tiles."""
+    from src.role_scores import top_roles
+    if r is None:
+        return ""
+    return " · ".join(f"{lab} {v}" for lab, v in top_roles(r, n=n))
+
+
+def evidence_note(r: pd.Series | None) -> str:
+    """'' when both sides are Established; otherwise a short note on the sample."""
+    if r is None:
+        return ""
+    parts = []
+    for side, name in (("off", "offense"), ("def", "defense")):
+        ev = r.get(f"{side}_evidence")
+        if isinstance(ev, str) and ev and ev != "Established":
+            older = bool(r.get(f"{side}_mostly_prior"))
+            parts.append(f"{name}: {ev.lower()}" + (" (mostly 2024-25)" if older else ""))
+    return "; ".join(parts)
 
 
 def season_lines(stats: pd.DataFrame, player_id) -> pd.DataFrame:

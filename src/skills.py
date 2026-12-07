@@ -100,14 +100,14 @@ def shrunk_rate(made: pd.Series, att: pd.Series, k: float) -> pd.Series:
 
 
 def blend(last: pd.DataFrame | None, cur: pd.DataFrame | None, cols: list[str],
-          key: str = "player_id") -> pd.DataFrame:
-    """Counts summed as last + W * current, one row per player."""
+          key: str = "player_id", w: float | None = None) -> pd.DataFrame:
+    """Counts summed as last + W * current (or ``w``), one row per player."""
     def pick(df, scale):
         if df is None or not len(df):
             return pd.DataFrame(columns=cols)
         d = df.drop_duplicates(key).set_index(key)[cols]
         return d.apply(pd.to_numeric, errors="coerce") * scale
-    out = pick(last, 1.0).add(pick(cur, W), fill_value=0)
+    out = pick(last, 1.0).add(pick(cur, W if w is None else w), fill_value=0)
     out.index = out.index.astype("int64")
     out.index.name = "player_id"
     return out
@@ -207,6 +207,39 @@ def build_metrics(d: dict) -> pd.DataFrame:
     return m[list(METRICS)]
 
 
+# Attempts behind each shooting / efficiency number (both seasons, unweighted), so the app
+# can grey out a percentage on a handful of attempts (h7a).
+ATTEMPTS = {"cs3_pct": 50, "ft_pct": 30, "pullup_efg": 50, "rim_diff": 50, "creation_ppp": 50,
+            "post_ppp": 25, "spot_ppp": 40, "movement_ppp": 25, "finish_ppp": 25,
+            "attack_ppp": 25, "drive_pts": 50}
+
+
+def attempts(d: dict) -> pd.DataFrame:
+    """a_<metric>: attempts / possessions / drives behind the metric, last + this season."""
+    def pt(types):
+        sub = lambda df: None if df is None else df[df["play_type"].isin(types)].groupby(  # noqa: E731
+            "player_id", as_index=False)[["poss"]].sum()
+        return blend(sub(d["pt_last"]), sub(d["pt_cur"]), ["poss"], w=1.0)["poss"]
+    a = pd.DataFrame({
+        "creation_ppp": pt(["isolation", "pnr_ball_handler"]), "post_ppp": pt(["post_up"]),
+        "spot_ppp": pt(["spot_up"]), "movement_ppp": pt(["off_screen", "handoff"]),
+        "finish_ppp": pt(["pnr_roll_man", "cut", "putback"]),
+        "attack_ppp": pt(["cut", "transition"])})
+    for metric, (last, cur, col) in {
+            "cs3_pct": ("cs_last", "cs_cur", "catch_shoot_fg3a"),
+            "drive_pts": ("dr_last", "dr_cur", "drives"),
+            "pullup_efg": ("pu_last", "pu_cur", "pullup_fga"),
+            "rim_diff": ("rim_last", "rim_cur", "rim_dfga")}.items():
+        a = a.join(blend(d.get(last), d.get(cur), [col], w=1.0)[col].rename(metric),
+                   how="outer")
+    lg = d["league_last"].drop_duplicates("player_id").set_index("player_id")["fta"]
+    bx = d["box_cur"].drop_duplicates("player_id").set_index("player_id")["fta"]
+    a = a.join(lg.add(bx, fill_value=0).rename("ft_pct"), how="outer")
+    a.index = a.index.astype("int64")
+    a.index.name = "player_id"
+    return a.add_prefix("a_")
+
+
 # --- scores ---------------------------------------------------------------------------------
 
 def role_members(roles: pd.DataFrame, side: str) -> dict[str, list[int]]:
@@ -267,7 +300,8 @@ def build(d: dict) -> pd.DataFrame:
                                                   if key and pid in metrics.index else "")
         rows.append(rec)
     out = pd.DataFrame(rows)
-    return out.merge(metrics.add_prefix("m_").reset_index(), on="player_id", how="left")
+    out = out.merge(metrics.add_prefix("m_").reset_index(), on="player_id", how="left")
+    return out.merge(attempts(d).reset_index(), on="player_id", how="left")
 
 
 # --- io -------------------------------------------------------------------------------------

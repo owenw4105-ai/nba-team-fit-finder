@@ -119,3 +119,12 @@ def test_build_end_to_end():
     assert "C&S 3P%" in out.loc["A", "off_primary_evidence"]
     assert pd.isna(out.loc["A", "def_primary_skill"])        # no standout role, no score
     assert out.loc["A", "m_rel_ts"] > 0 > out.loc["C", "m_rel_ts"]
+
+
+def test_attempts_behind_each_number():
+    """h7a: raw (unweighted) attempts so the app can grey out tiny samples."""
+    out = sk.build(_inputs()).set_index("player_name")
+    assert out.loc["A", "a_cs3_pct"] == 400 and out.loc["A", "a_drive_pts"] == 100
+    assert out.loc["A", "a_pullup_efg"] == 30 and out.loc["A", "a_rim_diff"] == 50
+    assert out.loc["A", "a_ft_pct"] > 22                      # last season + this season
+    assert set(sk.ATTEMPTS) <= set(sk.METRICS)

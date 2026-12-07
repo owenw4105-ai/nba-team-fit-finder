@@ -20,7 +20,7 @@ each table as nba_api parsed it, and a ``manifest.json``. Derived files:
 
 Usage (venv active):
 
-    python -m src.skill_ingestion --season 2025-26             # 2 requests
+    python -m src.skill_ingestion --season 2025-26             # 2 requests (2024-25 too)
     python -m src.skill_ingestion --season 2026-27             # 4 requests
     python -m src.skill_ingestion --season 2026-27 --from-raw  # rebuild, no network
 """
@@ -43,6 +43,7 @@ from src.data_ingestion import (PROCESSED_DIR, PROJECT_ROOT, RAW_DIR, SOURCE_LAB
 SEASON_TYPE = "Regular Season"
 MANIFEST = "manifest.json"
 SEASON_TABLES = {
+    "2024-25": ["pullup", "rim_defense"],      # h7a: prior season for the role scores
     "2025-26": ["pullup", "rim_defense"],
     "2026-27": ["box", "advanced", "pullup", "rim_defense"],
 }

@@ -14,11 +14,14 @@ health), then **fit and quality**. Every number in the app comes with its reason
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+source .venv/bin/activate
 pip install -r requirements.txt
 python -m pytest
-streamlit run app.py               # the Trade Finder (needs the files built by the steps below)
+streamlit run app.py
 ```
+
+- `source .venv/bin/activate`: Windows: .venv\Scripts\activate
+- `streamlit run app.py`: the Trade Finder (needs the files built by the steps below)
 
 ## Getting real data
 
@@ -67,9 +70,13 @@ Joins your list to the stats by NBA.com player ID and reports any name it can't 
 ## Tracking data (data only, not used by the model yet)
 
 ```bash
-python -m src.tracking_ingestion --season 2025-26             # 3 requests to NBA.com
-python -m src.tracking_ingestion --season 2025-26 --from-raw  # rebuild, no network
+python -m src.tracking_ingestion --season 2025-26
+python -m src.tracking_ingestion --season 2025-26 --from-raw
 ```
+
+- `python -m src.tracking_ingestion --season 2025-26`: 3 requests to NBA.com
+- `python -m src.tracking_ingestion --season 2025-26 --from-raw`: rebuild, no network
+
 Downloads catch-and-shoot, drives and hustle stats for the regular season. Each download gets
 its own dated folder under `data/raw/<season>/tracking/` (never overwritten) containing, per
 table, the response body exactly as NBA.com sent it (`<table>.response.json`) and the table
@@ -96,9 +103,13 @@ attempts, per-36 rates k = 100 minutes) are kept separate from the features and 
 ## Defensive matchups (data only, not used by the model yet)
 
 ```bash
-python -m src.matchup_ingestion --season 2025-26             # 1 request to NBA.com (~20 MB)
-python -m src.matchup_ingestion --season 2025-26 --from-raw  # rebuild, no network
+python -m src.matchup_ingestion --season 2025-26
+python -m src.matchup_ingestion --season 2025-26 --from-raw
 ```
+
+- `python -m src.matchup_ingestion --season 2025-26`: 1 request to NBA.com (~20 MB)
+- `python -m src.matchup_ingestion --season 2025-26 --from-raw`: rebuild, no network
+
 Downloads who-guarded-whom totals for the regular season in one league-wide request
 (`LeagueSeasonMatchups`, all filters blank). The raw download goes into its own dated folder
 under `data/raw/<season>/matchups/` (never overwritten): the response exactly as NBA.com sent
@@ -117,9 +128,13 @@ Salaries come from Spotrac team pages that you save from your browser
 Only"; Safari: File → Save As → "Page Source"). Nothing here downloads anything.
 
 ```bash
-python -m src.spotrac_ingestion --import ~/Downloads/*Multi-Year*.html   # copy into data/raw/spotrac/<today>/
-python -m src.spotrac_ingestion --build --season 2026-27                  # parse the newest folder
+python -m src.spotrac_ingestion --import ~/Downloads/*Multi-Year*.html
+python -m src.spotrac_ingestion --build --season 2026-27
 ```
+
+- `python -m src.spotrac_ingestion --import ~/Downloads/*Multi-Year*.html`: copy into data/raw/spotrac/<today>/
+- `python -m src.spotrac_ingestion --build --season 2026-27`: parse the newest folder
+
 `--import` copies each page unchanged to `data/raw/spotrac/<date>/<team>.html` (local, not
 in git) with a `manifest.json` of SHA-256 hashes. `--build` writes
 `data/processed/salaries_2026-27.csv` (one row per player, section and season: cap hit,
@@ -177,9 +192,13 @@ is printed and saved to `data/refresh_log/<date>.txt`.
 ## This season so far (data only)
 
 ```bash
-python -m src.current_season --season 2026-27             # 2 requests to NBA.com
-python -m src.current_season --season 2026-27 --from-raw  # rebuild, no network
+python -m src.current_season --season 2026-27
+python -m src.current_season --season 2026-27 --from-raw
 ```
+
+- `python -m src.current_season --season 2026-27`: 2 requests to NBA.com
+- `python -m src.current_season --season 2026-27 --from-raw`: rebuild, no network
+
 Downloads 2026-27 season-to-date player games/minutes and the standings into a dated raw
 folder (`data/raw/2026-27/current/<date>/`, never overwritten, with a manifest) and writes
 `data/processed/players_2026-27_to_date.csv` and `data/processed/standings_2026-27.csv`
@@ -208,8 +227,11 @@ confirmed) and the players Owen would send out as matching salary
 ## Availability: who could OKC realistically get? (not used by the app yet)
 
 ```bash
-python -m src.availability            # writes data/processed/availability_okc_2026-27.csv
+python -m src.availability
 ```
+
+- `python -m src.availability`: writes data/processed/availability_okc_2026-27.csv
+
 For every player on another team: whether he can be traded today (Spotrac trade
 restrictions), the cheapest legal way for OKC to take him on **without going over the
 second apron** (picks only into a trade exception, or salary matching with the players in
@@ -223,10 +245,15 @@ a model. `--budget-line first_apron` tightens the line.
 ## Play types (data only, for player roles)
 
 ```bash
-python -m src.playtype_ingestion --season 2025-26             # 11 requests to NBA.com
-python -m src.playtype_ingestion --season 2026-27             # 11 requests
-python -m src.playtype_ingestion --season 2025-26 --from-raw  # rebuild, no network
+python -m src.playtype_ingestion --season 2025-26
+python -m src.playtype_ingestion --season 2026-27
+python -m src.playtype_ingestion --season 2025-26 --from-raw
 ```
+
+- `python -m src.playtype_ingestion --season 2025-26`: 11 requests to NBA.com
+- `python -m src.playtype_ingestion --season 2026-27`: 11 requests
+- `python -m src.playtype_ingestion --season 2025-26 --from-raw`: rebuild, no network
+
 Offensive possessions per player for each NBA.com play type (isolation, transition,
 pick-and-roll ball handler and roll man, post-up, spot-up, handoff, cut, off screen,
 putback, misc). Raw downloads go to dated folders under `data/raw/<season>/playtypes/`
@@ -237,8 +264,11 @@ come from the existing `python -m src.tracking_ingestion --season 2026-27`.
 ## Player roles (not used by the app yet)
 
 ```bash
-python -m src.roles        # writes data/processed/roles_2026-27.csv
+python -m src.roles
 ```
+
+- `python -m src.roles`: writes data/processed/roles_2026-27.csv
+
 Every player gets a primary and secondary **offensive role** (primary creator, offensive hub,
 secondary creator, post hub, movement shooter, spot-up spacer, stretch big, roll/lob big,
 slasher/cutter, connector) from how his possessions are used (play types), usage, assist
@@ -253,11 +283,44 @@ grows with its sample. Players with under 150 blended play-type possessions (or 
 minutes for defense) are marked "Not enough data". Rules and thresholds are in
 `src/roles.py`, with the evidence for each label written out in the output.
 
+## Role scores, 0-100 (h7a: shown in the app, not used for needs or rankings yet)
+
+```bash
+python -m src.role_scores
+```
+
+Writes `data/processed/role_scores_2026-27.csv`. The yes/no roles above miss players just
+under a cutoff and anyone with a thin sample this season; these scores keep that
+information. For each of 14 roles (creation, shooting, roll/stretch big, point-of-attack,
+rim protection, ...): **how much of the job he does x how well**, against the players who
+usually do it (bigs for rim protection, guards and wings for point-of-attack, everyone for
+creation and shooting). 80+ strong, 65-79 clear, 45-64 supporting.
+
+Three seasons are pooled, weighted 2 / 1 / 0.5 (this season, last, the one before) by
+sample, and small samples are pulled toward the position average. Each player gets an
+evidence label per side: Established, Provisional or Insufficient. The roster tiles show
+each player's strongest roles; the pop-up shows all of them, and its percentiles now
+compare a player with his position (guards / wings / bigs) by default.
+
+2024-25 is a one-time download (about 21 requests to NBA.com), for players who barely
+played last season:
+
+```bash
+python -m src.data_ingestion --season 2024-25 --skip-roster
+python -m src.playtype_ingestion --season 2024-25
+python -m src.tracking_ingestion --season 2024-25
+python -m src.skill_ingestion --season 2024-25
+python -m src.role_scores
+```
+
 ## OKC needs (not used by the app yet)
 
 ```bash
-python -m src.needs        # writes data/processed/needs_okc_2026-27.csv
+python -m src.needs
 ```
+
+- `python -m src.needs`: writes data/processed/needs_okc_2026-27.csv
+
 Two horizons: **now** (through the deadline, using the injury list in
 `data/manual/okc_availability.csv`) and **full health** (everyone back). Needs come from
 (1) **vacated minutes**: each unavailable player's normal minutes credited to his roles
@@ -270,8 +333,11 @@ have nearly the same role mix.
 ## OKC target ranking (not used by the app yet)
 
 ```bash
-python -m src.targets          # prints the top 15, writes data/processed/targets_okc_2026-27.csv
+python -m src.targets
 ```
+
+- `python -m src.targets`: prints the top 15, writes data/processed/targets_okc_2026-27.csv
+
 Budget first, then need, then quality. Only players the availability step marks
 **realistic** are ranked. Each gets a **need fit** (vacated minutes of OKC needs his roles
 cover, half-credit for size alone, "until return" needs tracked separately), a **quality**
@@ -282,9 +348,13 @@ score (price tier and tax bill). `score` = 60% need (half now, half lasting) + 3
 ## Player index (data only, for the upside list)
 
 ```bash
-python -m src.player_index --season 2026-27             # 1 request to NBA.com
-python -m src.player_index --season 2026-27 --from-raw  # rebuild, no network
+python -m src.player_index --season 2026-27
+python -m src.player_index --season 2026-27 --from-raw
 ```
+
+- `python -m src.player_index --season 2026-27`: 1 request to NBA.com
+- `python -m src.player_index --season 2026-27 --from-raw`: rebuild, no network
+
 Draft year/round/pick, height, weight, position and first season for every current player
 (rookies included). Raw download in a dated folder under `data/raw/2026-27/player_index/`;
 `data/processed/player_index_2026-27.csv` keeps undrafted players' draft fields blank.
@@ -292,8 +362,11 @@ Draft year/round/pick, height, weight, position and first season for every curre
 ## Upside bets (not used by the app yet)
 
 ```bash
-python -m src.upside       # prints the top 15, writes data/processed/upside_okc_2026-27.csv
+python -m src.upside
 ```
+
+- `python -m src.upside`: prints the top 15, writes data/processed/upside_okc_2026-27.csv
+
 A separate list from the "help now" ranking. The pool is young players (25 or under) who
 are **not getting minutes on bad teams**: on a seller (win % .400 or worse) and out of the
 rotation (under 15 mpg, minutes down 35%+, or no minutes). Contenders keep their young
@@ -314,9 +387,13 @@ reads the files built by the steps above; if any are missing it says which.
 ## Matchup context per defender (2025-26)
 
 ```bash
-python -m src.matchup_features --season 2025-26           # offline; needs the local pair file
-python -m src.matchup_features --season 2025-26 --check   # rebuild and compare, write nothing
+python -m src.matchup_features --season 2025-26
+python -m src.matchup_features --season 2025-26 --check
 ```
+
+- `python -m src.matchup_features --season 2025-26`: offline; needs the local pair file
+- `python -m src.matchup_features --season 2025-26 --check`: rebuild and compare, write nothing
+
 Builds `data/processed/matchup_defenders_<season>.csv` (one row per defender, committed) from the
 local `matchups_<season>.csv` pair file (not committed, from Step 2b). Measures: **assignment
 difficulty** as possession-weighted usage % and PIE of the players a defender guarded (kept

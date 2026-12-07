@@ -570,6 +570,8 @@ TEAM_CSS = """<style>
   text-align:center; border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.08); }
 .ff .pr .fill { position:absolute; left:0; top:0; bottom:0; border-radius:3px; opacity:.45; }
 .ff .pr .v { text-align:right; font-variant-numeric:tabular-nums; opacity:.8; }
+.ff .pr.small { opacity:.55; }
+.ff .pr .few { position:absolute; left:0; top:-7px; font-size:11.5px; }
 .ff .viewer { display:flex; align-items:baseline; gap:14px; }
 .ff .viewer .of { font-size:14px; opacity:.65; }
 .ff .ba { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
@@ -705,25 +707,43 @@ def pct_color(p: float) -> str:
     return "#" + "".join(f"{round(x + (y - x) * t):02X}" for x, y in zip(a, b))
 
 
-def percentile_bars(rows: list[dict]) -> str:
-    """Offense and Defense side by side: one bar per skill metric, the dot shows the
-    percentile among league players (100 = best; lower-is-better metrics are flipped)."""
-    if not rows:
-        return '<p class="why">No skill data for this player yet.</p>'
-    cols = []
-    for group in ("Offense", "Defense"):
-        g = [r for r in rows if r["group"] == group]
-        if not g:
-            continue
-        bars = "".join(
-            f'<div class="pr" title="{esc(r["label"])}: {esc(r["value"])}, better than '
-            f'{r["pct"]}% of {r["n"]} players"><div>{esc(r["label"])}</div>'
+def _pct_bar(r: dict) -> str:
+    """One percentile bar. No percentile (``pct`` None) = too few attempts: grey, no dot."""
+    if r.get("pct") is None:
+        n = r.get("small") or 0
+        return (f'<div class="pr small" title="{esc(r["label"])}: {esc(r["value"])} on '
+                f'{n} attempts, too few to rank"><div>{esc(r["label"])}</div>'
+                f'<div class="track"><span class="few">{n} att.</span></div>'
+                f'<div class="v">{esc(r["value"])}</div></div>')
+    who = r.get("ref") or "players"
+    tip = (f'{r["label"]}: {r["value"]}, better than {r["pct"]}% of {r["n"]} {who}'
+           if r.get("n") else f'{r["label"]}: {r["pct"]} of 100 ({r["value"]}), vs {who}')
+    return (f'<div class="pr" title="{esc(tip)}"><div>{esc(r["label"])}</div>'
             f'<div class="track"><span class="fill" style="width:{r["pct"]}%;'
             f'background:{pct_color(r["pct"])}"></span><span class="dot" style="left:'
             f'{r["pct"]}%;background:{pct_color(r["pct"])}">{r["pct"]}</span></div>'
-            f'<div class="v">{esc(r["value"])}</div></div>' for r in g)
-        cols.append(f"<div><h3>{group}</h3>{bars}</div>")
+            f'<div class="v">{esc(r["value"])}</div></div>')
+
+
+def percentile_bars(rows: list[dict], groups=("Offense", "Defense")) -> str:
+    """Two columns side by side (Offense and Defense by default): one bar per row, the dot
+    shows the percentile or score (100 = best; lower-is-better metrics are flipped)."""
+    if not rows:
+        return '<p class="why">No skill data for this player yet.</p>'
+    cols = []
+    for group in groups:
+        g = [r for r in rows if r["group"] == group]
+        if g:
+            cols.append(f"<div><h3>{esc(group)}</h3>{''.join(_pct_bar(r) for r in g)}</div>")
     return '<div class="pct">' + "".join(cols) + "</div>"
+
+
+def role_bars(rows: list[dict], note: str = "") -> str:
+    """The 0-100 role scores (src.role_scores), offense and defense side by side."""
+    if not rows:
+        return '<p class="why">No role scores for this player yet.</p>'
+    head = f'<p class="why">Sample: {esc(note)}.</p>' if note else ""
+    return head + percentile_bars(rows, ("Offense roles", "Defense roles"))
 
 
 def _mpg(x) -> str:
@@ -797,6 +817,8 @@ PANEL_CSS = """<style>
 .ff .tier.prefer_keep { background:#C98A00; }
 .ff .tier.available { background:transparent; box-shadow:inset 0 0 0 1.5px #1D6B3A; }
 .ff .tile .hurt { color:#B42318; font-size:12.5px; }
+.ff .tile .roles { color:var(--ink); white-space:normal; }
+.ff .tile .thin { margin-left:2px; opacity:.7; }
 .ff .tiles.small a.tile { grid-template-columns:40px minmax(0,1fr); padding:6px 8px; }
 .ff .tiles.small .face { width:40px; height:40px; }
 .ff .twoway { font-size:13.5px; }
@@ -834,6 +856,8 @@ def roster_tile(r, href: str, through: str) -> str:
     box = " ".join(f"<b>{_num1(r.get(k))}</b> {lab}" for k, lab in
                    (("pts", "pts"), ("reb", "reb"), ("ast", "ast")) if _num1(r.get(k)))
     mpg = _num1(r.get("mpg"))
+    roles, thin = _text(r.get("roles_line")), _text(r.get("roles_note"))
+    roles_tip = "Strongest role scores (0-100)" + (f"; {thin}" if thin else "")
     top = " · ".join(x for x in (_text(r.get("pos")), f"{mpg} mpg" if mpg else "no games")
                      if x)
     sal = money(r["cap_hit"]) if pd.notna(r.get("cap_hit")) else "two-way"
@@ -850,6 +874,9 @@ def roster_tile(r, href: str, through: str) -> str:
             f'<div><div class="nm" title="{esc(r["player_name"])}">{esc(r["player_name"])}</div>'
             f'<div class="ln">{esc(top)}</div>'
             + (f'<div class="ln">{box}</div>' if box else "")
+            + (f'<div class="ln roles" title="{esc(roles_tip)}">{esc(roles)}'
+               + ('<span class="thin" title="small sample">*</span>' if thin else "")
+               + "</div>" if roles else "")
             + f'<div class="ln">{tier_html}{esc(sal)}'
             + (f" · {esc(through)}" if through and through != "two-way" else "") + "</div>"
             + (f'<div class="hurt">{esc(hurt)}</div>' if hurt else "")

@@ -37,9 +37,10 @@ def rim(style="lt06"):
 def test_tables_for_matches_the_approved_requests():
     assert si.tables_for("2025-26") == ["pullup", "rim_defense"]
     assert si.tables_for("2026-27") == ["box", "advanced", "pullup", "rim_defense"]
-    assert sum(len(v) for v in si.SEASON_TABLES.values()) == 6
+    assert si.tables_for("2024-25") == ["pullup", "rim_defense"]   # approved 2026-12-07
+    assert sum(len(v) for v in si.SEASON_TABLES.values()) == 8
     with pytest.raises(ValueError):
-        si.tables_for("2024-25")
+        si.tables_for("2023-24")
 
 
 def test_transform_box():

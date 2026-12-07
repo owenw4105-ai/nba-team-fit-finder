@@ -15,6 +15,7 @@ def test_plan_offline_has_no_network_steps():
     mods = [s.module for s in steps]
     # dependencies: roles before skills; budgets before targets; picks before pick values
     assert mods.index("roles") < mods.index("skills") < mods.index("league_targets")
+    assert mods.index("skills") < mods.index("role_scores") < mods.index("season_stats")
     assert mods.index("trade_exceptions") < mods.index("league_budgets") < \
         mods.index("league_targets")
     assert mods.index("draft_picks") < mods.index("pick_values") < mods.index("league_targets")

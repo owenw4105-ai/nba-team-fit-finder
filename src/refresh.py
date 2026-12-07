@@ -70,6 +70,7 @@ def plan(download: bool, season: str = SEASON) -> list[Step]:
         Step("Draft picks (Spotrac)", "draft_picks", ["--build"] + s),
         Step("Roles", "roles", s),
         Step("Skill scores", "skills", []),
+        Step("Role scores (0-100)", "role_scores", s),
         Step("Needs, all teams", "needs", ["--all"] + s),
         Step("Needs, OKC", "needs", s),
         Step("Budgets and keep tiers", "league_budgets", s),

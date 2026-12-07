@@ -227,11 +227,42 @@ def roster_body(kind, pool, ids, pos, row, nav):
         st.caption(" · ".join(extra))
     p_pct, p_stats = st.tabs(["Percentiles", "Season stats"])
     with p_pct:
-        rows = tf.percentile_rows(row.get("nba_player_id"), tf.skills(), tf.minutes_now())
-        st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">' + ui.percentile_bars(rows)
-                + "</div>")
+        show_percentiles(row.get("nba_player_id"))
     with p_stats:
         show_season_stats(row.get("nba_player_id"))
+
+
+def show_percentiles(ppid):
+    """Role scores (0-100), then every skill number as a percentile; position by default."""
+    rs = tf.role_scores()
+    r = tf.role_score_row(rs, ppid)
+    if r is not None:
+        from src.role_scores import role_rows
+        st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">'
+                + ui.role_bars(role_rows(r), tf.evidence_note(r)) + "</div>")
+        st.caption("Role scores, 0-100: how much of the job he does times how well, against "
+                   "the players who usually do it (bigs for rim protection, guards and "
+                   "wings for point-of-attack, everyone for creation and shooting). "
+                   "80+ strong, 65-79 clear, 45-64 supporting. Three seasons, this one "
+                   "counting most; small samples are pulled toward the position average.")
+    groups = tf.position_groups(rs)
+    mine = groups.get(int(float(ppid))) if groups is not None and pd.notna(ppid) else None
+    within = True
+    if isinstance(mine, str):
+        pick = st.segmented_control("Compare with", [f"{mine.title()}s", "All players"],
+                                    default=f"{mine.title()}s", key=f"cmp_{ppid}")
+        within = pick != "All players"
+    rows = tf.percentile_rows(ppid, tf.skills(), tf.minutes_now(), groups=groups,
+                              within=within)
+    st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">' + ui.percentile_bars(rows)
+            + "</div>")
+    if rows:
+        who = f"{mine}s" if within and isinstance(mine, str) else "league players"
+        st.caption(f"Percentile among {who} with {tf.MIN_MINUTES}+ minutes this season; "
+                   "100 is best (for turnovers, points allowed and opponents' rim FG%, "
+                   "lower is better, so the scale is flipped). Shooting and efficiency "
+                   "numbers need enough attempts to be ranked: greyed rows don't have them. "
+                   "Hover a bar for the exact value.")
 
 
 def show_season_stats(ppid):
@@ -288,15 +319,7 @@ def player_body(kind: str):
         else:
             st.caption("No details for this player.")
     with p_pct:
-        rows = tf.percentile_rows(ppid, tf.skills(), tf.minutes_now())
-        st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">' + ui.percentile_bars(rows)
-                + "</div>")
-        if rows:
-            st.caption(f"Percentile among league players with {tf.MIN_MINUTES}+ minutes "
-                       "this season; 100 is best (for turnovers, points allowed and "
-                       "opponents' rim FG%, lower is better, so the scale is flipped). "
-                       "Play-type numbers are shrunk toward average on small samples. "
-                       "Hover a bar for the exact value.")
+        show_percentiles(ppid)
     with p_stats:
         show_season_stats(ppid)
     with p_trade:
