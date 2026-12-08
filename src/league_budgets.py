@@ -66,16 +66,29 @@ MANUAL_PREFIX = {"oklahoma-city-thunder": "okc"}   # teams with a hand-set keep-
 
 # --- keep tiers -----------------------------------------------------------------------------
 
+def core_reason(r: pd.Series, cy: CapYear, rules: dict = KEEP_RULES) -> str | None:
+    """Why a player is part of his team's core (big contract or top-3 minutes), else None."""
+    if pd.notna(r.get("cap_hit")) and r["cap_hit"] >= rules["core_cap_share"] * cy.salary_cap:
+        return f"core contract (${r['cap_hit'] / 1e6:.1f}M)"
+    if pd.notna(r.get("minutes_rank")) and r["minutes_rank"] <= rules["core_minutes_rank"]:
+        return f"top-{int(r['minutes_rank'])} in minutes this season"
+    return None
+
+
+def seller_core(r: pd.Series, cy: CapYear, rules: dict = KEEP_RULES) -> bool:
+    """h7g: a core player on a seller old enough to be moved (26+): the star pool for the
+    "Could sell" and "Big swings" views. Poison pills can't be traded at all."""
+    return (r.get("posture") == "seller" and core_reason(r, cy, rules) is not None
+            and pd.notna(r.get("age")) and int(r["age"]) > rules["seller_young_age"]
+            and "Poison pill" not in str(r.get("trade_restriction") or ""))
+
+
 def auto_tier(r: pd.Series, cy: CapYear, draft_year_now: int,
               rules: dict = KEEP_RULES) -> tuple[str, str]:
     """(tier, reason) for one player on his own team."""
     if "Poison pill" in str(r.get("trade_restriction") or ""):
         return KEEP_UNTOUCHABLE, "poison pill: can't be traded"
-    core = None
-    if pd.notna(r.get("cap_hit")) and r["cap_hit"] >= rules["core_cap_share"] * cy.salary_cap:
-        core = f"core contract (${r['cap_hit'] / 1e6:.1f}M)"
-    elif pd.notna(r.get("minutes_rank")) and r["minutes_rank"] <= rules["core_minutes_rank"]:
-        core = f"top-{int(r['minutes_rank'])} in minutes this season"
+    core = core_reason(r, cy, rules)
     if core and r.get("posture") == "seller" and pd.notna(r.get("age")):
         age = int(r["age"])
         if age >= rules["seller_veteran_age"]:
@@ -134,6 +147,9 @@ def keep_tiers(roster: pd.DataFrame, cy: CapYear, season: str,
     tiers = roster.apply(lambda r: auto_tier(r, cy, draft_year_now), axis=1)
     out["tier"] = [t for t, _ in tiers]
     out["reason"] = [w for _, w in tiers]
+    out["age"] = roster["age"] if "age" in roster else float("nan")
+    out["seller_core"] = (roster.apply(lambda r: seller_core(r, cy), axis=1)
+                          if len(roster) else False)
     out["source"] = "auto"
     out["no_aggregate_until"] = ""
     for slug, prefix in MANUAL_PREFIX.items():

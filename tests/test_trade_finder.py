@@ -75,7 +75,7 @@ def test_page_runs_without_a_player_open():
     at = AppTest.from_file(PAGE, default_timeout=120).run()
     assert not at.exception, at.exception
     labels = [t.label for t in at.tabs]
-    assert labels[-2:] == ["Help now", "Upside bets"]
+    assert labels[-3:] == ["Help now", "Big swings", "Upside bets"]      # h7g
     if tf.coverage_table("oklahoma-city-thunder").shape[0]:     # h7b coverage expander
         assert labels[:2] == ["Right now", "When everyone is healthy"]
     html = " ".join(h.proto.body for h in at.get("html"))

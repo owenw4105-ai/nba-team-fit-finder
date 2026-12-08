@@ -495,9 +495,19 @@ def _card(r, rank: int, team_ids: dict, tags: str, bar: str) -> str:
         f' <span class="keep">(costs {esc(short_name(keep))}, a keeper)</span>' if keep else ""}{
         f' <span class="keep">({esc(_text(r.get("waive_note")))})</span>'
         if _text(r.get("waive_note")) else ""}</div>
-{loses_row(r)}{bar}{demand_line(r)}
+{loses_row(r)}{star_row(r)}{bar}{demand_line(r)}
 {"".join(f'<div class="warn">{esc(w)}</div>' for w in warn)}
 </div></div>"""
+
+
+def star_row(r) -> str:
+    """h7g, Big swings cards: how available the seller makes him, and the price."""
+    tier = _text(r.get("star_tier"))
+    if not tier:
+        return ""
+    price = _text(r.get("star_price"))
+    return (f'<div class="row loses"><b>{esc(tier)}</b>'
+            + (f" · price: {esc(price)}" if price else "") + "</div>")
 
 
 def loses_row(r) -> str:

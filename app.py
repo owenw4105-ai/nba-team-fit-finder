@@ -41,6 +41,9 @@ else:
     b = tf.load()
 bud = tf.budget(b)
 meta = tf.team_meta(team)
+b_posture = meta.get("posture", "")
+all_swings = tf.league_swings()                       # h7g: sellers' core players
+swings = tf.swings_for(team, all_swings)
 team_ids = tf.team_ids()
 need_labels = tf.need_tags(b.needs)
 
@@ -91,7 +94,7 @@ if page == "targets":
                     else:
                         st.success("No gaps.")
     # ---------------------------------------------------------------- targets
-    tab_now, tab_up = st.tabs(["Help now", "Upside bets"])
+    tab_now, tab_big, tab_up = st.tabs(["Help now", "Big swings", "Upside bets"])
 
     with tab_now:
         from src.targets import COST_MIX, QUALITY_MIX, WEIGHTS
@@ -175,6 +178,27 @@ if page == "targets":
                            "need the same thing, often a cheap rim protector, and only one "
                            "team can get each player.")
 
+    with tab_big:
+        if b_posture == "seller":
+            st.info(f"{tf.team_name(team)} is selling, so it isn't shopping for stars. "
+                    "See who it could sell on the Team page.")
+        elif len(swings):
+            st.caption("Sellers' core players aged 26 and older who cover one of this team's "
+                       "thin spots, with a legal package (up to 4 players; rotation players "
+                       "and keepers can go in a deal this size). 30 and older: available "
+                       "(sellers moved 3 of 8 such players at the 2025-26 deadline). 26-29: "
+                       "a big offer only (none of 8 moved). Price is a real asset: firsts or "
+                       "young players. Click a card for the full view.")
+            st.html('<div class="ff">' + ui.cards(
+                swings, team_ids, need_labels, 8,
+                href=lambda r: tf.player_link(team, r.get("nba_player_id"), "swings",
+                                              url_state)) + "</div>")
+            with st.expander(f"All {len(swings)} players"):
+                st.dataframe(tf.targets_view(swings), hide_index=True, width="stretch")
+        else:
+            st.info("No seller's core player both fits a thin spot here and can be matched "
+                    "under this team's apron line.")
+
     with tab_up:
         st.caption("Young players not getting minutes on bad teams: on a seller (.400 or worse), "
                    "out of the rotation. Ranked 30% youth, 30% draft pedigree, 20% cheap years, "
@@ -209,6 +233,7 @@ qp.from_dict({"team": team, **({"page": page} if page != "targets" else {}), **u
 roster = tf.roster_view(team)
 roster_pool = roster.assign(nba_player_id=roster["player_id"]) if len(roster) else roster
 POOLS = {"targets": ("Targets", t), "upside": ("Upside bets", b.upside),
+         "swings": ("Big swings", swings),
          "roster": ("Roster", roster_pool)}
 
 
@@ -312,8 +337,8 @@ def player_body(kind: str):
                     f"{pos + 1} of {len(pool)} · {label.lower()}</div>",
                     unsafe_allow_html=True)
     nav[2].button("Next →", on_click=_move, args=(kind, ids, 1), width="stretch")
-    card = (ui.target_card(row, pos + 1, team_ids, need_labels) if kind == "targets"
-            else ui.upside_card(row, pos + 1, team_ids))
+    card = (ui.target_card(row, pos + 1, team_ids, need_labels)
+            if kind in ("targets", "swings") else ui.upside_card(row, pos + 1, team_ids))
     st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">' + card + "</div>")
     name, ppid = row["player_name"], row.get("nba_player_id")
     p_over, p_pct, p_stats, p_trade = st.tabs(
@@ -402,6 +427,15 @@ if page == "team":
             picks_html=picks_html, picks_note=picks_note) + "</div>")
     else:
         st.info("No contracts found for this team.")
+    sell = tf.could_sell_view(team, all_swings)
+    if len(sell):
+        st.html('<div class="ff"><h2>Could sell</h2></div>')
+        st.dataframe(sell, hide_index=True, width="stretch")
+        st.caption("Core players (big contract or top-3 minutes) aged 26 and older on a "
+                   "seller. 30 and older are available; 26-29 would take a big offer. "
+                   "'Teams it fits': contenders and middle teams where he covers a thin spot "
+                   "and a legal package exists. Descriptive, not a prediction: at the 2025-26 "
+                   "deadline sellers moved 3 of 8 core players aged 30+ and none younger.")
     with st.expander("Full roster table"):
         if len(roster):
             st.dataframe(tf.roster_table(roster), hide_index=True, width="stretch",
@@ -415,7 +449,9 @@ if page == "team":
         if len(standings):
             st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">'
                     + ui.standings_tables(standings, team) + "</div>")
-            st.caption("Posture: contender .600 or better, seller .400 or worse.")
+            st.caption("Posture: contender, middle or seller from games behind the play-in "
+                       "line, point differential and payroll (tax payers aren't sellers), "
+                       "plus a few set by hand (data/manual/team_posture.csv).")
         else:
             st.info("No standings file yet: run `python -m src.current_season`.")
 

@@ -34,6 +34,7 @@ from pathlib import Path
 import pandas as pd
 
 from src import availability as av
+from src import big_swings as bs
 from src import comparables as cp
 from src import package_fit as pf
 from src import targets as tg
@@ -45,7 +46,7 @@ from src.league_budgets import team_budget
 
 def paths(season: str) -> dict[str, Path]:
     return {k: PROCESSED_DIR / f"league_{k}_{season}.csv"
-            for k in ("availability", "targets", "upside")}
+            for k in ("availability", "targets", "upside", "swings")}
 
 
 def load_inputs(season: str, last: str) -> dict:
@@ -157,8 +158,11 @@ def build_team(slug: str, d: dict, tables: pd.DataFrame, season: str,
                  deadline_moves=d["deadline_moves"], owner_tiers=d["tiers"],
                  postures=d.get("postures"))
     a = mark_injured(a, hurt)
-    a = cp.add_packages(a, d.get("pick_values"), slug, d.get("deal_sides"))
     needs = d["needs"][d["needs"]["team_slug"] == slug]
+    posture = (d.get("postures") or {}).get(slug, "middle")
+    stars = bs.swings(slug, posture, a, budget, bs.star_pool(d["tiers"]), needs, d, as_of,
+                    season)                     # h7g: sellers' stars, before the filter
+    a = cp.add_packages(a, d.get("pick_values"), slug, d.get("deal_sides"))
     t = tables[tables["team_slug"] == slug]
     targets = tg.rank(a, d["roles"], needs, t, d["last"], d["skills"], d.get("role_scores"))
     big, per = vacated_split(t, d["roles"])
@@ -167,7 +171,8 @@ def build_team(slug: str, d: dict, tables: pd.DataFrame, season: str,
     # keep only players this team could realistically get: the app reads nothing else, and
     # all ~470 rows x 30 teams would make a 7 MB file
     a = a[a["realistic"]]
-    return (a.assign(buyer=slug), targets.assign(buyer=slug), upside.assign(buyer=slug))
+    return (a.assign(buyer=slug), targets.assign(buyer=slug), upside.assign(buyer=slug),
+            stars.assign(buyer=slug) if len(stars) else stars)
 
 
 def build_all(d: dict, season: str, teams: list[str] | None = None,
@@ -175,19 +180,22 @@ def build_all(d: dict, season: str, teams: list[str] | None = None,
     as_of = date.fromisoformat(str(d["current"]["as_of"].iloc[0]))
     tables = team_tables(d, season)
     teams = teams or sorted(d["team_cap"]["team_slug"])
-    out_a, out_t, out_u = [], [], []
+    out_a, out_t, out_u, out_s = [], [], [], []
     for slug in teams:
         start = time.time()
-        a, t, u = build_team(slug, d, tables, season, as_of)
+        a, t, u, s = build_team(slug, d, tables, season, as_of)
         out_a.append(a)
         out_t.append(t)
         out_u.append(u)
+        out_s.append(s)
         if verbose:
             top = ", ".join(t["player_name"].head(3))
             print(f"  {slug}: {int(a['realistic'].sum())} realistic, top: {top} "
                   f"({time.time() - start:.1f}s)")
+    swings = [s for s in out_s if len(s)]
     return (pd.concat(out_a, ignore_index=True), pd.concat(out_t, ignore_index=True),
-            pd.concat(out_u, ignore_index=True))
+            pd.concat(out_u, ignore_index=True),
+            pd.concat(swings, ignore_index=True) if swings else pd.DataFrame(columns=["buyer"]))
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -198,10 +206,11 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
     d = load_inputs(args.season, args.last_season)
     start = time.time()
-    a, t, u = build_all(d, args.season, args.team)
+    a, t, u, sw = build_all(d, args.season, args.team)
     p = paths(args.season)
     if args.team:      # update just these teams inside the existing files
-        for frame, key in ((a, "availability"), (t, "targets"), (u, "upside")):
+        for frame, key in ((a, "availability"), (t, "targets"), (u, "upside"),
+                           (sw, "swings")):
             if p[key].exists():
                 old = pd.read_csv(p[key])
                 frame = pd.concat([old[~old["buyer"].isin(args.team)], frame],
@@ -211,6 +220,7 @@ def main(argv: list[str] | None = None) -> None:
         a.to_csv(p["availability"], index=False)
         t.to_csv(p["targets"], index=False)
         u.to_csv(p["upside"], index=False)
+        sw.to_csv(p["swings"], index=False)
     print(f"\n{t['buyer'].nunique()} teams in {time.time() - start:.0f}s")
     for f in p.values():
         print(f"Wrote {f.relative_to(PROJECT_ROOT)}")

@@ -381,7 +381,7 @@ def waive_note(b: Budget, cut: tuple) -> str:
 
 
 def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
-              deadline: date = TRADE_DEADLINE) -> dict:
+              deadline: date = TRADE_DEADLINE, max_package: int = MAX_PACKAGE) -> dict:
     """Best legal way for the team to take on this player, plus the other legal packages.
 
     Packages (step c8) come from the team's own non-untouchable players. Preference:
@@ -429,7 +429,7 @@ def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
         if chk.legal and b.cap.apron_salary + hit <= b.budget_line:
             options.append(((), 0, chk.tax_change, ROUTE_TPE, (), chk, tpe.label, as_of))
             break
-    for k in range(1, MAX_PACKAGE + 1):
+    for k in range(1, max_package + 1):
         for combo in itertools.combinations(b.outgoing, k):
             when = max([as_of] + [d for _, _, d in combo if d is not None])
             if k > 1:

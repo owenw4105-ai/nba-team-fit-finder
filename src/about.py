@@ -52,6 +52,15 @@ pick), the card names him: *waive B. Thornton*. His salary stays on the books, a
 card says so. If nobody like that is on the roster, the builder sends a player out in the
 deal instead.
 
+### Big swings and "Could sell"
+The main lists only hold players a team could get cheaply. Sellers' core players aged 26
+and older (big contract or top-3 minutes) get their own lists: **Big swings** on a buyer's
+Targets page (those who cover a thin spot there and can be matched legally, with up to
+four players going out) and **Could sell** on the seller's Team page (which buyers each
+one fits). 30 and older are marked available, 26-29 a big offer only, following what
+sellers did at the 2025-26 deadline. The price is a real asset, firsts or young players;
+the app doesn't guess how many.
+
 ### How the needs were tested
 I ran the needs model, frozen, on what was known the day before the 2025-26 deadline
 (stats through Feb 4, 2026; rules and random seed fixed before the run) and compared it

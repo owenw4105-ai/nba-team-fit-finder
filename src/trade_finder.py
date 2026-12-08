@@ -1007,6 +1007,42 @@ TOP_N = 10
 TEAM_SPECIFIC_STRENGTH = 0.25   # score points off per 100% of teams chasing him (h4 check)
 
 
+def league_swings(season="2026-27", folder: Path = PROCESSED_DIR) -> pd.DataFrame:
+    """h7g: sellers' core players each buyer could go after (src.big_swings)."""
+    p = folder / f"league_swings_{season}.csv"
+    return pd.read_csv(p) if p.exists() else pd.DataFrame()
+
+
+def swings_for(team: str, all_swings: pd.DataFrame) -> pd.DataFrame:
+    if not len(all_swings) or "buyer" not in all_swings:
+        return pd.DataFrame()
+    s = all_swings[all_swings["buyer"] == team]
+    return s.sort_values("score", ascending=False).reset_index(drop=True)
+
+
+def could_sell_view(team: str, all_swings: pd.DataFrame, season="2026-27",
+                    folder: Path = PROCESSED_DIR) -> pd.DataFrame:
+    """h7g, a seller's Team page: its core players 26+, and the buyers each one fits."""
+    from src.big_swings import could_sell
+    p = folder / f"keep_tiers_{season}.csv"
+    if not p.exists():
+        return pd.DataFrame()
+    c = could_sell(team, pd.read_csv(p), all_swings)
+    if not len(c):
+        return c
+    abbr = lambda t: _abbr(t) or t  # noqa: E731
+    return pd.DataFrame({
+        "Player": c["player_name"],
+        "Age": c["age"].astype("Int64"),
+        "Salary": c["cap_hit"].map(money),
+        "MPG": c["mpg"].round(1),
+        "Status": c["status"],
+        "Teams it fits": c["fits"],
+        "Best fits": c["buyers"].map(lambda b: ", ".join(abbr(x) for x in b[:6])
+                                     + (f" +{len(b) - 6}" if len(b) > 6 else "")),
+        "Why he's in the pool": c["why"]})
+
+
 def league_targets(season="2026-27", folder: Path = PROCESSED_DIR) -> pd.DataFrame:
     p = folder / f"league_targets_{season}.csv"
     return pd.read_csv(p) if p.exists() else pd.DataFrame()
