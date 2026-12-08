@@ -60,8 +60,9 @@ st.caption(f"Data as of {b.as_of}. Salaries from Spotrac, stats from NBA.com, in
 
 if page == "targets":
     # ---------------------------------------------------------------- needs
-    st.html('<div class="ff"><h2>Where the rotation is thin</h2>' + ui.needs_block(b.needs)
-            + "</div>")
+    tstats = tf.team_stats_row(team)
+    st.html('<div class="ff"><h2>Where the rotation is thin</h2>'
+            + ui.needs_block(b.needs, team_stats=tstats) + "</div>")
     st.caption("Thin spots in the rotation, not predictions of trades: tested against the "
                "2025-26 deadline, these did no better than chance at anticipating who bought "
                "whom (see How it works).")
@@ -71,7 +72,7 @@ if page == "targets":
             for tab, horizon in zip(st.tabs(["Right now", "When everyone is healthy"]),
                                     ("now", "full_health")):
                 with tab:
-                    st.dataframe(tf.coverage_view(cov, horizon), hide_index=True,
+                    st.dataframe(tf.coverage_view(cov, horizon, tstats), hide_index=True,
                                  width="stretch")
             st.caption("Covered = minutes a night from players who do the job (role score "
                        "65+ counts fully, 45 or less not at all; each player counted once "

@@ -25,9 +25,10 @@ def test_plan_with_download_fetches_first():
     steps = refresh.plan(download=True)
     net = [s.module for s in steps if s.network]
     assert net == ["current_season", "player_index", "skill_ingestion", "playtype_ingestion",
-                   "tracking_ingestion"]
-    assert all(s.network for s in steps[:5]) and not any(s.network for s in steps[5:])
-    assert all("--from-raw" not in s.argv for s in steps)
+                   "tracking_ingestion", "team_stats"]
+    assert all(s.network for s in steps[:6]) and not any(s.network for s in steps[6:])
+    # only team stats rebuilds from its saved download offline (it skips if there is none)
+    assert [s.module for s in steps if "--from-raw" in s.argv] == ["team_stats"]
 
 
 def test_run_all_stops_at_the_first_failure():
@@ -123,6 +124,6 @@ def test_ages_from_dated_names(tmp_path):
 def test_dry_run_makes_no_requests(capsys):
     refresh.main(["--dry-run", "--download"])
     out = capsys.readouterr().out
-    assert "<- NBA.com" in out and "NBA.com requests: about 21" in out
+    assert "<- NBA.com" in out and "NBA.com requests: about 25" in out
     refresh.main(["--dry-run"])
     assert "NBA.com requests: none" in capsys.readouterr().out

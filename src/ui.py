@@ -185,6 +185,7 @@ def css(team_slug: str, fonts: str = FONTS) -> str:
 .ff .tierb {{ font-size:11.5px; font-weight:600; padding:1px 7px; border-radius:9px;
   margin-left:6px; white-space:nowrap; display:inline-block; background:rgba(180,35,24,.12); color:#B42318; }}
 .ff .tierb.moderate {{ background:rgba(128,128,128,.18); color:inherit; opacity:.8; }}
+.ff .need .teamstat {{ opacity:.85; font-style:italic; }}
 .ff .lowconf {{ font-size:11px; margin-left:6px; opacity:.65; font-style:italic; }}
 .ff .keyline {{ font-size:12.5px; opacity:.75; margin-top:10px; }}
 .ff .cards {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr));
@@ -259,7 +260,7 @@ def team_band(slug: str, name: str, record: str, posture: str, team_id, stats: l
     return band
 
 
-def coverage_needs_block(needs: pd.DataFrame) -> str:
+def coverage_needs_block(needs: pd.DataFrame, team_stats: dict | None = None) -> str:
     """h7b needs: per horizon, the role families where the team is short (need) or
     weaker than most (moderate), with coverage against the adequacy level and league
     rank."""
@@ -287,7 +288,8 @@ def coverage_needs_block(needs: pd.DataFrame) -> str:
                 f'{cov:.0f} / {ok:.0f} mpg{", " + when if when else ""}</div>'
                 f'<div class="who">{esc(_text(r.get("from_players"))) or _NOBODY}'
                 + (f' · {esc(r["specialist_note"])}' if _text(r.get("specialist_note"))
-                   else "") + "</div></div>")
+                   else "") + "</div>" + _team_stat_line(team_stats, r.get("family"))
+                + "</div>")
         return f'<div><h3>{title}</h3>{"".join(rows)}</div>'
 
     def pick(h):
@@ -310,9 +312,19 @@ def _ordinal_n(n) -> str:
     return f"{n}{suf}"
 
 
-def needs_block(needs: pd.DataFrame, top: int = 6) -> str:
+def _team_stat_line(team_stats: dict | None, family) -> str:
+    """'Team: Opponents' FG% at the rim 68.1% (27th)' (h7d), or '' without team stats."""
+    if not team_stats or not isinstance(family, str):
+        return ""
+    from src.team_stats import evidence_text
+    text = evidence_text(team_stats, family)
+    return (f'<div class="who teamstat" title="What the team actually does: shown beside the '
+            f'need, never used to set it">Team: {esc(text)}</div>' if text else "")
+
+
+def needs_block(needs: pd.DataFrame, top: int = 6, team_stats: dict | None = None) -> str:
     if "tier" in needs.columns:
-        return coverage_needs_block(needs)
+        return coverage_needs_block(needs, team_stats)
 
     def col(h: pd.DataFrame, title: str) -> str:
         if not len(h):

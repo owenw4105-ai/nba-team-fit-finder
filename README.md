@@ -178,8 +178,9 @@ python -m src.refresh --download
 python -m src.refresh --dry-run
 ```
 The first rebuilds every output from what's already saved, with no network. The second
-first gets fresh NBA.com stats (about 21 requests: season-to-date minutes and standings,
-player index, box/advanced/pull-up/rim defense, play types, tracking), then rebuilds.
+first gets fresh NBA.com stats (about 25 requests: season-to-date minutes and standings,
+player index, box/advanced/pull-up/rim defense, play types, tracking, team stats), then
+rebuilds.
 The third lists the steps without running anything.
 
 Pages saved by hand (ESPN injuries, Spotrac trade exceptions and future picks) are picked
@@ -312,6 +313,22 @@ python -m src.tracking_ingestion --season 2024-25
 python -m src.skill_ingestion --season 2024-25
 python -m src.role_scores
 ```
+
+## Team stats beside the needs (h7d)
+
+```bash
+python -m src.team_stats
+```
+
+Four requests to NBA.com (team advanced, four factors, shot locations for and against).
+Writes `data/processed/team_stats_2026-27.csv`: what each team actually produces or
+allows, with its league rank. The app shows them next to each role family ("Team:
+Opponents' FG% at the rim 68.1% (27th)"). They are evidence beside the needs, never an
+input to them. The command also prints how well each team stat agrees with the coverage
+numbers across the 30 teams (rank correlation; +1 = fully agree). Disagreement is a
+finding to look into, not a reason to change a threshold. `python -m src.team_stats
+--from-raw` rebuilds from the saved download, and `python -m src.refresh --download`
+fetches them with everything else.
 
 ## Backtest: the 2025-26 deadline (h7c)
 

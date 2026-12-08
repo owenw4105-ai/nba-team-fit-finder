@@ -222,12 +222,24 @@ def coverage_table(team: str, season="2026-27", folder: Path = PROCESSED_DIR) ->
 
 
 from src.coverage import SITUATION_TEXT as SITUATION  # noqa: E402
+from src.team_stats import evidence_text  # noqa: E402
 
 TIER_TEXT_COV = {"need": "Need", "moderate": "Weaker than most", "ok": "Fine",
                  "not enough data": "Not enough data"}
 
 
-def coverage_view(cov: pd.DataFrame, horizon: str) -> pd.DataFrame:
+def team_stats_row(team: str, season="2026-27", folder: Path = PROCESSED_DIR) -> dict:
+    """The team's row of src.team_stats (h7d), or {} if not built yet."""
+    p = folder / f"team_stats_{season}.csv"
+    if not p.exists():
+        return {}
+    t = pd.read_csv(p)
+    m = t[t["team_slug"] == team]
+    return m.iloc[0].to_dict() if len(m) else {}
+
+
+def coverage_view(cov: pd.DataFrame, horizon: str, team_stats: dict | None = None
+                  ) -> pd.DataFrame:
     """All seven families for one horizon, in display columns, needs first."""
     c = cov[cov["horizon"] == horizon].copy()
     if not len(c):
@@ -248,7 +260,9 @@ def coverage_view(cov: pd.DataFrame, horizon: str) -> pd.DataFrame:
                                                               c["adequate_mpg"])],
         "Inside the family": [txt(b) + (f" ({txt(n)})" if txt(n) else "")
                               for b, n in zip(c["breakdown"], c["specialist_note"])],
-        "Who covers it": c["contributors"].map(txt)}).reset_index(drop=True)
+        "Who covers it": c["contributors"].map(txt),
+        **({"Team stat (league rank)": [evidence_text(team_stats, f) for f in c["family"]]}
+           if team_stats else {})}).reset_index(drop=True)
 
 
 def need_tags(needs: pd.DataFrame) -> set[str]:

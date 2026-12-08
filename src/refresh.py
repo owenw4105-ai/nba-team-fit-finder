@@ -1,7 +1,7 @@
 """One command to bring the app up to date (h5).
 
     python -m src.refresh                 rebuild everything from what's already saved
-    python -m src.refresh --download      first get fresh NBA.com stats (about 21 requests)
+    python -m src.refresh --download      first get fresh NBA.com stats (about 25 requests)
     python -m src.refresh --dry-run       list the steps, run nothing
 
 NBA.com downloads happen only with ``--download``. They are the requests already approved
@@ -62,6 +62,7 @@ def plan(download: bool, season: str = SEASON) -> list[Step]:
         Step("Box, advanced, pull-up, rim defense", "skill_ingestion", s, True),
         Step("Play types", "playtype_ingestion", s, True),
         Step("Tracking (catch-and-shoot, drives, hustle)", "tracking_ingestion", s, True),
+        Step("Team stats (beside the needs)", "team_stats", s, True),
     ]
     steps = (fetch if download else []) + [
         Step("Salaries (Spotrac)", "spotrac_ingestion", ["--build"] + s),
@@ -73,6 +74,8 @@ def plan(download: bool, season: str = SEASON) -> list[Step]:
         Step("Role scores (0-100)", "role_scores", s),
         Step("Needs, all teams", "needs", ["--all"] + s),
         Step("Needs, OKC", "needs", s),
+        Step("Team stats beside the needs (saved download)", "team_stats",
+             ["--from-raw"] + s),
         Step("Budgets and keep tiers", "league_budgets", s),
         Step("Pick values", "pick_values", s),
         Step("Targets and upside, all teams", "league_targets", s),
@@ -272,7 +275,7 @@ def report(results: list[Result], change_lines: list[str], warnings: list[str],
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--download", action="store_true",
-                    help="get fresh NBA.com stats first (about 21 requests)")
+                    help="get fresh NBA.com stats first (about 25 requests)")
     ap.add_argument("--dry-run", action="store_true", help="list the steps, run nothing")
     ap.add_argument("--season", default=SEASON)
     args = ap.parse_args(argv)
@@ -281,7 +284,7 @@ def main(argv: list[str] | None = None) -> None:
         for i, s in enumerate(steps, 1):
             print(f"{i:>2}. {s.name}: python -m src.{s.module} {' '.join(s.argv)}"
                   + ("   <- NBA.com" if s.network else ""))
-        print(f"\nNBA.com requests: {'about 21' if args.download else 'none'}")
+        print(f"\nNBA.com requests: {'about 25' if args.download else 'none'}")
         return
 
     print("Saved pages:")
