@@ -148,3 +148,11 @@ def test_situation_and_confidence():
     assert set(cv.assign_tiers(c)["confidence"]) == {"lower"}
     r = g.loc["t0"].to_dict() | {"contributors": "", "teams": 12}
     assert "no rotation player does this job" in cv.reason(r)
+
+
+def test_lower_confidence_families_carry_a_reason():
+    """h7e: finishing and creation join point-of-attack and perimeter D (h7d agreement
+    check); a label only."""
+    assert set(cv.LOWER_CONFIDENCE) == {"point_of_attack", "perimeter_d", "finishing",
+                                        "creation"}
+    assert all(isinstance(v, str) and v for v in cv.LOWER_CONFIDENCE.values())

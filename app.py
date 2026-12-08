@@ -350,6 +350,18 @@ def player_body(kind: str):
             st.markdown(f"**The deal:** {how}")
         if prev["fills"]:
             st.markdown("**Thin spots it covers:** " + ", ".join(ui.short(f) for f in prev["fills"]))
+        if ui.loses_row(row):
+            st.markdown(f"**What leaves with the package:** {ui._text(row.get('loses'))}")
+        changes = ui.coverage_change_lines(row)
+        if changes:
+            st.markdown("**Role coverage, right now → after the trade** (minutes a night):  \n"
+                        + "  \n".join(changes))
+            st.caption("Outgoing players take the minutes they play now; the new player "
+                       "brings his likely minutes (12-30). Nobody else's minutes move, so "
+                       "this is a rough before/after, not a rotation.")
+        warn = ui.thin_warning(row)
+        if warn:
+            st.warning(warn)
         st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">'
                 + ui.trade_preview(prev, tf.team_name(team), tf.team_name(row["team_slug"]))
                 + "</div>")

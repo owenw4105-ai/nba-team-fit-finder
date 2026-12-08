@@ -125,6 +125,9 @@ ROLES = {
     "active_hands": ("Active hands", "def", GROUPS,
                      {"deflections_36": .5, "stl_36": .5}, {"pts_vs_exp": 1}),
     "rebounding": ("Defensive rebounding", "def", GROUPS, {"drb_pct": 1}, {}),
+    # h7e: shown on the player view and in the "Loses" line, never part of a need family.
+    # Crashing the offensive glass is partly a team choice, so a team isn't "thin" without it
+    "off_rebounding": ("Offensive rebounding", "off", GROUPS, {"orb_pct": 1}, {}),
 }
 MIN_WEIGHT = 0.5             # a score needs components worth at least half the weights
 BANDS = ((80, "Strong"), (65, "Clear"), (45, "Supporting"), (0, "Limited"))
@@ -472,7 +475,7 @@ def apply_overrides(out: pd.DataFrame, overrides: pd.DataFrame, as_of: str) -> p
 
 # Shown in the pop-up but not on roster tiles: they describe players without being a job a
 # team builds around (Owen, 2026-12-06, on deflections), and nearly every big rebounds.
-NOT_HEADLINE = {"active_hands", "rebounding"}
+NOT_HEADLINE = {"active_hands", "rebounding", "off_rebounding"}
 
 
 def top_roles(row, n: int = 2, min_score: float = 65) -> list[tuple[str, int]]:

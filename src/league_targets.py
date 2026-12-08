@@ -26,6 +26,7 @@ Usage:  python -m src.league_targets            (all 30 teams; a minute or two)
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import time
 from datetime import date
 from pathlib import Path
@@ -34,6 +35,7 @@ import pandas as pd
 
 from src import availability as av
 from src import comparables as cp
+from src import package_fit as pf
 from src import targets as tg
 from src import upside as up
 from src.cap_config import cap_year
@@ -59,7 +61,8 @@ def load_inputs(season: str, last: str) -> dict:
          "skills": opt(f"skills_{season}.csv"),
          "role_scores": opt(f"role_scores_{season}.csv"),
          "injuries": opt(f"injuries_{season}.csv"),
-         "pick_values": opt(f"pick_values_{season}.csv")}
+         "pick_values": opt(f"pick_values_{season}.csv"),
+         "coverage": opt(f"coverage_{season}.csv")}
     d["deal_sides"] = comp_pool(last)
     return d
 
@@ -118,6 +121,10 @@ def build_team(slug: str, d: dict, tables: pd.DataFrame, season: str,
     cy = cap_year(season)
     budget = team_budget(slug, d["team_cap"], d["tiers"], d["exceptions"], cy, as_of,
                          years=av.contract_years(d["salaries"], season, slug))
+    if d.get("coverage") is not None:          # h7e: what each package costs in coverage
+        view = pf.build_view(slug, d["coverage"], tables[tables["team_slug"] == slug],
+                             d.get("role_scores"))
+        budget = dataclasses.replace(budget, coverage=view)
     hurt = injured(tables)
     a = av.build(slug, season, d["salaries"], d["team_cap"], d["current"], d["last"],
                  d["standings"], budget, as_of, player_index=d["player_index"],

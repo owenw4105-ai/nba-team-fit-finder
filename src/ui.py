@@ -186,6 +186,8 @@ def css(team_slug: str, fonts: str = FONTS) -> str:
   margin-left:6px; white-space:nowrap; display:inline-block; background:rgba(180,35,24,.12); color:#B42318; }}
 .ff .tierb.moderate {{ background:rgba(128,128,128,.18); color:inherit; opacity:.8; }}
 .ff .need .teamstat {{ opacity:.85; font-style:italic; }}
+.ff .row.loses {{ font-size:13px; color:var(--muted); }}
+.ff .row.loses b {{ color:var(--ink); }}
 .ff .lowconf {{ font-size:11px; margin-left:6px; opacity:.65; font-style:italic; }}
 .ff .keyline {{ font-size:12.5px; opacity:.75; margin-top:10px; }}
 .ff .cards {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr));
@@ -260,6 +262,13 @@ def team_band(slug: str, name: str, record: str, posture: str, team_id, stats: l
     return band
 
 
+def _lowconf_note(r) -> str:
+    """Hover text for the lower-confidence tag: the file's reason, else the older one."""
+    note = _text(r.get("confidence_note"))
+    return note or ("Need flags in this family change most when the adequate level moves "
+                    "20%: treat as a weaker signal")
+
+
 def coverage_needs_block(needs: pd.DataFrame, team_stats: dict | None = None) -> str:
     """h7b needs: per horizon, the role families where the team is short (need) or
     weaker than most (moderate), with coverage against the adequacy level and league
@@ -278,8 +287,7 @@ def coverage_needs_block(needs: pd.DataFrame, team_stats: dict | None = None) ->
                 f'<div class="need {"moderate" if tier != "need" else ""}">'
                 f'<div><b>{esc(r["need"])}</b> <span class="tierb {esc(tier)}">'
                 f'{badge}</span>'
-                + ('<span class="lowconf" title="Need flags in this family change most when '
-                   'the adequate level moves 20%: treat as a weaker signal">lower confidence'
+                + (f'<span class="lowconf" title="{esc(_lowconf_note(r))}">lower confidence'
                    '</span>' if _text(r.get("confidence")) == "lower" else "")
                 + '</div>'
                 f'<div class="bar" title="{cov:.0f} of {ok:.0f} adequate minutes a night">'
@@ -469,7 +477,7 @@ def _bar(value, text: str, title: str = "") -> str:
 def _card(r, rank: int, team_ids: dict, tags: str, bar: str) -> str:
     prim = colors(r["team_slug"])[1]
     keep = _text(r.get("uses_keep"))
-    warn = [w for w in (_injury(r), short_note(r)) if w]
+    warn = [w for w in (_injury(r), short_note(r), thin_warning(r)) if w]
     return f"""<div class="card" style="--seller:{prim};--seller-tint:{tint(prim, .14)}">
 {_shot(r)}
 <div class="body">{corner(r)}
@@ -478,9 +486,30 @@ def _card(r, rank: int, team_ids: dict, tags: str, bar: str) -> str:
 <div class="tags">{tags}</div>
 <div class="row"><b>How:</b> {esc(how_line(r))}{
         f' <span class="keep">(costs {esc(short_name(keep))}, a keeper)</span>' if keep else ""}</div>
-{bar}{demand_line(r)}
+{loses_row(r)}{bar}{demand_line(r)}
 {"".join(f'<div class="warn">{esc(w)}</div>' for w in warn)}
 </div></div>"""
+
+
+def loses_row(r) -> str:
+    """h7e: 'Loses: Steven Adams (finishing, size; offensive rebounding 100)'."""
+    loses = _text(r.get("loses"))
+    return f'<div class="row loses"><b>Loses:</b> {esc(loses)}</div>' if loses else ""
+
+
+def thin_warning(r) -> str:
+    """h7e: the chosen package opens or deepens a thin spot. Packages that don't are
+    preferred, so this one is shown only when every option without a keeper does too."""
+    thin = _text(r.get("leaves_thin"))
+    return (f"This package leaves {thin.replace('; ', ' and ')} a tier thinner"
+            if thin else "")
+
+
+def coverage_change_lines(r) -> list[str]:
+    """h7e, the trade tab: 'Rim protection 0 -> 19 mpg (need -> ok)', one per family that
+    moves 3+ minutes a night."""
+    txt = _text(r.get("coverage_change"))
+    return [x.replace(" -> ", " → ") for x in txt.split("; ")] if txt else []
 
 
 def demand_line(r, at_least: int = 3) -> str:

@@ -43,8 +43,25 @@ def test_expected_minutes_prefers_this_season_then_last():
     sal, roles, cur, last = team()
     t = nd.team_table("t", sal, roles, cur, last, SEASON).set_index("player_name")
     assert t.loc["Guard2", "expected_mpg"] == 28      # 20 games here: this season
-    assert t.loc["Wing3", "expected_mpg"] == 30       # 2 games: last season (injured)
+    # h7e: 2 of 8 games -> a quarter this season (2 mpg), three quarters last (30)
+    assert t.loc["Wing3", "expected_mpg"] == 23
     assert t.loc["Wing7", "expected_mpg"] == 20       # rookie: this season
+
+
+def test_injured_player_with_few_games_keeps_last_seasons_minutes():
+    sal, roles, cur, last = team()
+    t = nd.apply_availability(nd.team_table("t", sal, roles, cur, last, SEASON),
+                              avail([("Wing3", "out_long", "April")])).set_index("player_name")
+    assert t.loc["Wing3", "expected_mpg"] == 30       # out: his normal role, last season's
+    assert t.loc["Big4", "expected_mpg"] < 29         # playing: blended toward this season
+
+
+def test_healthy_backup_with_seven_games_is_mostly_this_season():
+    """Steven Adams, Dec 2026: 7 games at 13.7 mpg, 22.8 last season. Before h7e he got
+    22.8, which pushed Clint Capela out of Houston's 240 minutes."""
+    t = pd.DataFrame({"games_now": [7], "mpg_now": [13.7], "games_last": [32],
+                      "mpg_last": [22.8]})
+    assert round(float(nd.expected_minutes(t).iloc[0]), 1) == 14.8
 
 
 def test_vacated_minutes_by_role_and_short_term_flag():

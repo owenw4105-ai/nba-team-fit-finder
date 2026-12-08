@@ -268,3 +268,37 @@ def test_demand_line():
         'ranking)">Also a top-10 target for 17 other teams</div>')
     assert ui.demand_line(pd.Series({"demand_other": 2})) == ""
     assert ui.demand_line(pd.Series({})) == ""
+
+
+def test_loses_line_and_thin_warning_on_cards():
+    """h7e: what leaves with the package, and a warning when it opens a thin spot."""
+    r = pd.Series({"player_name": "Isaiah Stewart", "nba_player_id": 1, "team_slug": "detroit-pistons",
+                   "team_record": "14-8", "age": 25, "cap_hit": 15e6, "role": "Roll / lob big",
+                   "def_primary": "No standout activity", "price_tier": "3 several",
+                   "route": "salary matching", "send_out": "Steven Adams", "uses_keep": "",
+                   "quality_pct": 0.7, "skill_text": "", "fills": "", "injury": "",
+                   "loses": "Steven Adams (finishing, size; offensive rebounding 100)",
+                   "leaves_thin": "Finishing",
+                   "coverage_change": "Rim protection 0 -> 19 mpg (need -> ok); "
+                                      "Finishing 39 -> 26 mpg (moderate -> need)"})
+    h = ui.target_card(r, 1, {}, set())
+    assert "<b>Loses:</b> Steven Adams (finishing, size; offensive rebounding 100)" in h
+    assert "This package leaves Finishing a tier thinner" in h
+    assert ui.coverage_change_lines(r) == ["Rim protection 0 → 19 mpg (need → ok)",
+                                           "Finishing 39 → 26 mpg (moderate → need)"]
+    quiet = r.drop(["loses", "leaves_thin", "coverage_change"])
+    h = ui.target_card(quiet, 1, {}, set())
+    assert "Loses:" not in h and "thinner" not in h
+    assert ui.coverage_change_lines(quiet) == []
+
+
+def test_lower_confidence_tag_uses_the_files_reason():
+    n = pd.DataFrame([{"horizon": "now", "need": "Finishing", "family": "finishing",
+                       "tier": "need", "coverage": 20.0, "adequate_mpg": 36.0,
+                       "league_rank": 28, "teams": 30, "short_term_only": False,
+                       "from_players": "", "specialist_note": "", "confidence": "lower",
+                       "confidence_note": "Team stats don't back this family up"}])
+    h = ui.needs_block(n)
+    assert 'title="Team stats don&#x27;t back this family up"' in h or \
+        "Team stats don" in h
+    assert "lower confidence" in h

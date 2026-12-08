@@ -33,6 +33,13 @@ seconds in 13%, and a first in 13%. So most suggestions add no pick or a second,
 first only when the price calls for it. Each card is labelled Conventional, Aggressive or
 Stretch.
 
+Among the legal packages, the builder avoids ones that leave the buyer thinner somewhere
+else: it subtracts what the outgoing players cover (at the minutes they actually play),
+adds what the new player brings, and prefers packages where no role family drops a tier.
+Cards say who **leaves** and what he covers, including standout skills like offensive
+rebounding that aren't a need on their own, and warn when every option without a keeper
+still opens a thin spot.
+
 ### How the needs were tested
 I ran the needs model, frozen, on what was known the day before the 2025-26 deadline
 (stats through Feb 4, 2026; rules and random seed fixed before the run) and compared it
@@ -46,6 +53,11 @@ So the needs here describe **where a rotation is thin**, not who a team will tra
 Real trades also turn on salary matching, assets and what happens to be available. The
 model was not retuned after seeing this result. (Limits of the test: 38 trades, every team
 assumed healthy, point-of-attack defense left out for lack of date-limited data.)
+
+A second check compared each family with real team stats this season (for example rim
+protection against opponents' FG% at the rim). Rim protection and shooting line up with
+them; finishing and creation don't, so those two are marked **lower confidence** next to
+point-of-attack and perimeter defense. That's a label only: the needs didn't change.
 
 ### What I tested and dropped
 - **Pricing from similar past trades** didn't work: on 50 acquisitions from the 2025-26

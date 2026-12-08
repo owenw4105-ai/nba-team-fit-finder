@@ -193,6 +193,13 @@ def test_top_roles_and_rows():
     assert rs.top_roles(r) == [("Creation", 85), ("Connecting", 70)]
     assert rs.top_roles(pd.Series({"rebounding": 99.0, "spot_up": 50.0})) == [
         ("Spot-up shooting", 50)]
+    # h7e: offensive rebounding shows on the player view, never as a headline role
+    assert rs.top_roles(pd.Series({"off_rebounding": 100.0, "spot_up": 50.0})) == [
+        ("Spot-up shooting", 50)]
+    orb = rs.role_rows(pd.Series({"off_rebounding": 100.0}))
+    assert orb == [{"group": "Offense roles", "metric": "off_rebounding",
+                    "label": "Offensive rebounding", "value": "Strong", "pct": 100, "n": None,
+                    "ref": "all players"}]
     assert rs.top_roles(pd.Series({"spot_up": 30.0})) == [("Spot-up shooting", 30)]
     rows = rs.role_rows(r)
     assert [x["metric"] for x in rows if x["group"] == "Offense roles"] == [

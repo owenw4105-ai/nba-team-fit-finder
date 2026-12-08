@@ -58,9 +58,21 @@ TEAM_MINUTES = 240.0
 AVAILABILITY = {"available": 1.0, "out_short": 0.75, "out_long": 0.0}
 HORIZONS = ("now", "full_health")
 TIERS = ("need", "moderate", "ok", "not enough data")
-# Families whose need flags move most when adequacy moves +-20% (threshold report,
-# 2026-12-07): shown as lower-confidence signals.
-LOWER_CONFIDENCE = {"point_of_attack", "perimeter_d"}
+# Lower-confidence families, with the reason shown on hover. Point-of-attack and
+# perimeter D: their need flags move most when adequacy moves +-20% (threshold report,
+# 2026-12-07). Finishing and creation (h7e): team stats disagree with the coverage numbers
+# (h7d agreement check: FG% at the rim -0.21, assist rate -0.08). A label only: tiers and
+# targets don't change.
+LOWER_CONFIDENCE = {
+    "point_of_attack": "Need flags here change most when the adequate level moves 20%: "
+                       "treat as a weaker signal",
+    "perimeter_d": "Need flags here change most when the adequate level moves 20%: "
+                   "treat as a weaker signal",
+    "finishing": "Team stats don't back this family up (teams flagged thin finish at the "
+                 "rim better than average): treat as a weaker signal",
+    "creation": "Team stats don't back this family up (assist and turnover rates barely "
+                "match it): treat as a weaker signal",
+}
 SITUATION_TEXT = {
     "nobody": "No rotation player does this job (nobody scores above 45)",
     "short": "Some coverage, not enough minutes",
@@ -219,8 +231,33 @@ def assign_tiers(cov: pd.DataFrame) -> pd.DataFrame:
                                   np.where(g["coverage"] < 1, "nobody",
                                            np.where(below, "short", "")))
         g["confidence"] = "lower" if fam in LOWER_CONFIDENCE else ""
+        g["confidence_note"] = LOWER_CONFIDENCE.get(fam, "")
         out.append(g)
     return pd.concat(out, ignore_index=True)
+
+
+TIER_ORDER = {"ok": 0, "moderate": 1, "need": 2}
+
+
+def tier_cuts(cov: pd.DataFrame, horizon: str = "now") -> dict[str, tuple[float, float, float]]:
+    """family -> (need cut, moderate cut, adequate mpg) for one horizon, the same
+    thresholds ``assign_tiers`` used. For asking "which tier would this team be in with
+    X minutes covered?" without re-ranking the league (h7e package check)."""
+    out = {}
+    for fam, g in cov[cov["horizon"] == horizon].groupby("family", sort=False):
+        out[fam] = (float(g["coverage"].quantile(NEED_PCT)),
+                    float(g["coverage"].quantile(MODERATE_PCT)),
+                    float(g["adequate_mpg"].iloc[0]))
+    return out
+
+
+def tier_for(value: float, cuts: tuple[float, float, float]) -> str:
+    """need / moderate / ok for a coverage number against fixed league cuts (the
+    not-enough-data tier is left out: it depends on sample sizes, not on minutes)."""
+    cut_need, cut_mod, adequate = cuts
+    if value <= cut_need and value < adequate:
+        return "need"
+    return "moderate" if value <= cut_mod else "ok"
 
 
 def league_coverage(tables: pd.DataFrame, rs: pd.DataFrame) -> pd.DataFrame:
@@ -258,7 +295,7 @@ def needs_rows(cov: pd.DataFrame) -> pd.DataFrame:
     app reads (``need``, ``minutes`` = gap, ``short_term_only`` = a need now that is gone
     when everyone is healthy), plus the coverage numbers."""
     c = cov[cov["tier"].isin(["need", "moderate"])].copy()
-    for col in ("situation", "confidence"):
+    for col in ("situation", "confidence", "confidence_note"):
         if col not in c:
             c[col] = ""
     full = cov[cov["horizon"] == "full_health"].set_index(["team_slug", "family"])["tier"]
@@ -275,7 +312,7 @@ def needs_rows(cov: pd.DataFrame) -> pd.DataFrame:
     cols = ["team_slug", "horizon", "need", "family", "tier", "side", "kind", "minutes",
             "from_players", "short_term_only", "reason", "priority", "coverage",
             "adequate_mpg", "league_rank", "teams", "avg_score", "thin_share", "breakdown",
-            "specialist_note", "situation", "confidence"]
+            "specialist_note", "situation", "confidence", "confidence_note"]
     return (c.sort_values(["team_slug", "horizon", "priority"], ascending=[True, False, False],
                           kind="mergesort")[cols].reset_index(drop=True))
 

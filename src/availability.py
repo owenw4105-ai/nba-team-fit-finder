@@ -41,6 +41,8 @@ import pandas as pd
 
 from src.cap_config import CapYear, cap_year
 from src.cap_rules import TeamCap, TradeException, check_trade
+from src import coverage as cv
+from src import package_fit as pf
 from src.data_ingestion import PROCESSED_DIR, PROJECT_ROOT
 
 MANUAL_DIR = PROJECT_ROOT / "data" / "manual"
@@ -110,6 +112,8 @@ class Budget:
     minutes: dict = field(default_factory=dict)   # mpg this season: cost of losing him
     # step g1: seasons left after this one, so a shorter deal goes out first as salary filler
     years: dict = field(default_factory=dict)
+    # h7e: the buyer's role coverage (src.package_fit.CoverageView); None = don't check
+    coverage: object = None
 
 
 def _restriction_date(text) -> date | None:
@@ -346,7 +350,19 @@ def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
     """
     hit = int(r["cap_hit"]) if pd.notna(r["cap_hit"]) else 0
     base = {"uses_keep": "", "available_from": "", "n_packages": 0, "other_packages": "",
-            "now_option": ""}
+            "now_option": "", "loses": "", "leaves_thin": "", "coverage_change": ""}
+    view = b.coverage
+    gain = pf.target_gain(view, r) if view is not None else None
+    hurt_cache: dict = {}
+
+    def hurts(names) -> list[str]:
+        """h7e: families this package drops a tier (empty without a coverage view)."""
+        if view is None or not names:
+            return []
+        if names not in hurt_cache:
+            hurt_cache[names] = pf.hurt(view, names, gain)
+        return hurt_cache[names]
+
     if r["status"] == "two_way":
         ok = b.two_way_open > 0
         return {**base, "route": ROUTE_TWO_WAY if ok else ROUTE_NONE, "send_out": "",
@@ -378,10 +394,17 @@ def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
                 "route_note": f"${hit:,} won't fit under the budget line with a trade "
                               "exception or a legal package before the deadline"}
 
+    if view is not None:                       # h7e: one pass over every legal package
+        for names, fams in zip([o[4] for o in options],
+                               pf.hurt_counts(view, [o[4] for o in options], gain)):
+            hurt_cache[names] = fams
+
     def key(o):
         # step g1: among packages equal on protected players and size, send the smaller
-        # role (fewer minutes, in 5-mpg steps) and the shorter contracts first
-        return (len(o[0]), round(sum(b.minutes.get(n, 0.0) for n in o[0]), 1), o[1],
+        # role (fewer minutes, in 5-mpg steps) and the shorter contracts first.
+        # h7e: right after protected players, fewer families dropping a tier
+        return (len(o[0]), round(sum(b.minutes.get(n, 0.0) for n in o[0]), 1),
+                len(hurts(o[4])), o[1],
                 round(sum(b.minutes.get(n, 0.0) for n in o[4]) / 5),
                 sum(b.years.get(n, 0) for n in o[4]), o[2])
     options.sort(key=key)
@@ -393,7 +416,14 @@ def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
               if chk.roster_spots_needed else "")
     others = [_package_text(o[4], o[7], as_of) for o in options
               if o is not best and o[3] == ROUTE_MATCH][:4]
-    return {"route": route, "send_out": _package_text(names, when, as_of) if names else "",
+    fit = {"loses": "", "leaves_thin": "", "coverage_change": ""}
+    if view is not None:
+        thin = hurts(names)
+        fit = {"loses": pf.loses_text(view, names) if names else "",
+               "leaves_thin": "; ".join(cv.FAMILY_LABEL[f] for f in thin),
+               "coverage_change": pf.change_text(view, names, gain)}
+    return {**fit, "route": route,
+            "send_out": _package_text(names, when, as_of) if names else "",
             "tax_change": round(tax), "roster_note": roster, "route_note": label,
             "uses_keep": " + ".join(keep),
             "available_from": when.isoformat() if when > as_of else "",
@@ -457,7 +487,8 @@ def build(team_slug: str, season: str, salaries, team_cap, current, last, standi
             "price_tier", "tier_reasons",
             "tradable_now", "tradable_from", "trade_restriction", "route", "send_out",
             "tax_change", "roster_note", "route_note", "uses_keep", "available_from",
-            "n_packages", "other_packages", "now_option", "realistic"]
+            "n_packages", "other_packages", "now_option", "loses", "leaves_thin",
+            "coverage_change", "realistic"]
     df["as_of"] = as_of.isoformat()
     return (df[cols + ["as_of"]].sort_values(["realistic", "price_tier", "mpg_last"],
                                              ascending=[False, True, False], kind="mergesort")

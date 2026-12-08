@@ -77,13 +77,28 @@ CHECKLIST = {
 
 
 def expected_minutes(team_players: pd.DataFrame) -> pd.Series:
-    """Minutes per game in his role on this team: this season's if he has played enough
-    games here, else last season's (injured players), else whatever this season shows."""
-    now_ok = team_players["games_now"].fillna(0) >= MIN_GAMES_NOW
+    """Minutes per game in his role on this team.
+
+    * 8+ games this season (``MIN_GAMES_NOW``): this season's minutes.
+    * Fewer, with a real season last year (``MIN_GAMES_LAST``): a blend that moves from
+      last season to this one game by game, this season's share = games / 8 (h7e,
+      2026-12-07). Before h7e it was last season's alone until game 8, which gave
+      Steven Adams 23 mpg after 7 games at 14 and pushed Clint Capela out of Houston's
+      240 minutes. A pure switch to this season would go wrong the other way for stars
+      just back from injury (Kon Knueppel: 1 game at 6 mpg, 31 last season).
+    * Otherwise (rookies, no real season last year): whatever this season shows.
+
+    Players who are out get last season's minutes back in ``apply_availability``: for an
+    injured player a few games at partial minutes say little about his normal role."""
+    g = team_players["games_now"].fillna(0)
     last_ok = team_players["games_last"].fillna(0) >= MIN_GAMES_LAST
-    mpg = team_players["mpg_now"].where(now_ok)
-    mpg = mpg.fillna(team_players["mpg_last"].where(last_ok))
-    return mpg.fillna(team_players["mpg_now"]).fillna(0).clip(upper=MAX_MINUTES)
+    now = team_players["mpg_now"]
+    last = team_players["mpg_last"]
+    share = (g / MIN_GAMES_NOW).clip(upper=1.0)
+    blend = share * now.fillna(0) + (1 - share) * last
+    mpg = now.where(g >= MIN_GAMES_NOW)
+    mpg = mpg.fillna(blend.where(last_ok))
+    return mpg.fillna(now).fillna(0).clip(upper=MAX_MINUTES)
 
 
 def team_table(team_slug, salaries, roles, current, last, season) -> pd.DataFrame:
@@ -114,6 +129,12 @@ def apply_availability(t: pd.DataFrame, avail: pd.DataFrame | None) -> pd.DataFr
         t.loc[hit, "status"] = t.loc[hit, "player_name"].map(a["status"])
         t.loc[hit, "expected_return"] = t.loc[hit, "player_name"].map(
             a["expected_return"]).fillna("").astype(str)
+    if "games_now" in t:        # h7e: injured with few games -> last season's minutes
+        out = t["status"].isin(["out_short", "out_long"])
+        few = t["games_now"].fillna(0) < MIN_GAMES_NOW
+        last_ok = t["games_last"].fillna(0) >= MIN_GAMES_LAST
+        use = out & few & last_ok
+        t.loc[use, "expected_mpg"] = t.loc[use, "mpg_last"].clip(upper=MAX_MINUTES)
     return t
 
 
