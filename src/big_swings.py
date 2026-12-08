@@ -73,9 +73,31 @@ def swings(slug: str, posture: str, everyone: pd.DataFrame, budget: av.Budget,
                       for s, n in zip(t["team_slug"], t["player_name"])]
     t["star_reason"] = [tier["reason"].get((s, n), "")
                         for s, n in zip(t["team_slug"], t["player_name"])]
-    t["star_price"] = STAR_PRICE
+    t["star_price"] = STAR_PRICE + firsts_text(slug, d.get("pick_values"))
     t["sweetener"] = ""
     return t.reset_index(drop=True)
+
+
+def firsts_text(slug: str, pick_values: pd.DataFrame | None) -> str:
+    """h7h (Owen: "we could look into adding picks"): the buyer's tradable first-round picks,
+    so the price line says what it could actually offer (picks likely to convey: 50%+).
+    No pick count is guessed.
+    '; can trade 2028 OKC (swap), 2029, 2031 1sts' or '; no tradable firsts'."""
+    from src.ui import TEAM_COLORS
+    if pick_values is None or not len(pick_values):
+        return ""
+    abbr = TEAM_COLORS.get(slug, ("",))[0]
+    p = pick_values[(pick_values["holder"] == abbr) & (pick_values["round"] == 1)
+                    & pick_values["tradable"].astype(str).str.lower().eq("true")
+                    & (pd.to_numeric(pick_values["p_pick"], errors="coerce") >= 0.5)]
+    if not len(p):
+        return "; no tradable firsts (young players only)"
+    p = p.sort_values("year")
+    parts = [f"{int(y)}" + ("" if o == abbr else f" {o}")
+             + (" (swap)" if str(st).lower() == "swap" else "")
+             for y, o, st in zip(p["year"], p["original"], p.get("status", p["method"]))]
+    more = f" +{len(parts) - 5} more" if len(parts) > 5 else ""
+    return "; can trade " + ", ".join(parts[:5]) + more + " 1sts"
 
 
 def could_sell(team: str, tiers: pd.DataFrame, all_swings: pd.DataFrame,

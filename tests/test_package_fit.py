@@ -231,3 +231,53 @@ def test_waived_player_counts_in_the_package_check():
     assert r["waive"] == "Vet Min"
     assert r["loses"] == "Vet Min, waived (finishing)"
     assert r["leaves_thin"] == "Finishing"
+
+
+# --- the other team's roster and package size (h7h) ---------------------------------------
+
+APRON = TeamCap("hou", CY.first_apron + 1_000_000, CY.first_apron + 1_000_000,
+                CY.first_apron + 1_000_000, standard_roster=14)   # 100% salary matching
+
+
+def test_regular_packages_are_at_most_two_players():
+    assert av.MAX_PACKAGE == 2
+    out = (("A", 3_500_000, None), ("B", 3_500_000, None), ("C", 3_500_000, None))
+    b = dataclasses.replace(full_budget(out, {"A": 5.0, "B": 5.0, "C": 5.0}, tpes=()),
+                            cap=APRON)
+    r = av.okc_route(route_row(9_500_000), b, CY, AS_OF)          # needs all three
+    assert r["route"] == av.ROUTE_NONE
+    r = av.okc_route(route_row(9_500_000), b, CY, AS_OF, max_package=3)   # star deals
+    assert r["route"] == av.ROUTE_MATCH and r["send_out"].count("+") == 2
+
+
+def test_other_team_needs_room_for_the_extra_player():
+    out = (("Keeper", 9_000_000, None), ("Small A", 4_500_000, None),
+           ("Small B", 4_500_000, None), ("Mid", 9_000_000, None))
+    mins = {"Keeper": 20.0, "Small A": 5.0, "Small B": 5.0, "Mid": 25.0}
+    row = route_row(9_000_000)
+    row["team_slug"] = "uta"
+    base = dataclasses.replace(
+        full_budget(out[:3], mins, tpes=(), tiers={"Keeper": av.KEEP_PREFER}), cap=APRON)
+    r = av.okc_route(row, dataclasses.replace(base, other_rooms={"uta": (1, ())}), CY, AS_OF)
+    assert r["send_out"] == "Small A + Small B" and r["other_note"] == ""
+    r = av.okc_route(row, dataclasses.replace(base, other_rooms={"uta": (0, ("Camp Guy",))}),
+                     CY, AS_OF)
+    assert r["send_out"] == "Small A + Small B"
+    assert r["other_note"] == "they'd waive Camp Guy to make room"
+    r = av.okc_route(row, dataclasses.replace(base, other_rooms={"uta": (0, ())}), CY, AS_OF)
+    assert "cut a rotation player" in r["other_note"]          # only option: flagged
+    # with a 1-for-1 available, a 2-for-1 that Utah can't fit ranks below it
+    more = dataclasses.replace(base, outgoing=out, other_rooms={"uta": (0, ())})
+    r = av.okc_route(row, more, CY, AS_OF)
+    assert r["send_out"] == "Mid" and r["other_note"] == ""
+
+
+def test_roster_rooms_counts_open_spots_and_end_of_bench():
+    tc = pd.DataFrame({"team_slug": ["uta", "sac"], "standard_players": [14, 15]})
+    tiers = pd.DataFrame({"team_slug": ["uta", "sac", "sac", "sac"],
+                          "player_name": ["X", "Vet Min", "Starter", "Rookie"],
+                          "cap_hit": [2e6, 2.4e6, 20e6, 2.5e6], "mpg_now": [3.0, 4.0, 30.0, 2.0],
+                          "tier": [av.KEEP_AVAILABLE] * 4})
+    rooms = av.roster_rooms(tc, tiers, {}, {"sac": frozenset({"Rookie"})})
+    assert rooms["uta"] == (1, ("X",))
+    assert rooms["sac"] == (0, ("Vet Min",))

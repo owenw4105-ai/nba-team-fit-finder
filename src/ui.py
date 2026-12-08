@@ -484,7 +484,8 @@ def _bar(value, text: str, title: str = "") -> str:
 def _card(r, rank: int, team_ids: dict, tags: str, bar: str) -> str:
     prim = colors(r["team_slug"])[1]
     keep = _text(r.get("uses_keep"))
-    warn = [w for w in (_injury(r), short_note(r), thin_warning(r), roster_warning(r)) if w]
+    warn = [w for w in (_injury(r), short_note(r), thin_warning(r), roster_warning(r),
+                        other_roster_warning(r)) if w]
     return f"""<div class="card" style="--seller:{prim};--seller-tint:{tint(prim, .14)}">
 {_shot(r)}
 <div class="body">{corner(r)}
@@ -494,7 +495,7 @@ def _card(r, rank: int, team_ids: dict, tags: str, bar: str) -> str:
 <div class="row"><b>How:</b> {esc(how_line(r))}{
         f' <span class="keep">(costs {esc(short_name(keep))}, a keeper)</span>' if keep else ""}{
         f' <span class="keep">({esc(_text(r.get("waive_note")))})</span>'
-        if _text(r.get("waive_note")) else ""}</div>
+        if _text(r.get("waive_note")) else ""}{other_roster_line(r)}</div>
 {loses_row(r)}{star_row(r)}{bar}{demand_line(r)}
 {"".join(f'<div class="warn">{esc(w)}</div>' for w in warn)}
 </div></div>"""
@@ -522,6 +523,28 @@ def thin_warning(r) -> str:
     thin = _text(r.get("leaves_thin"))
     return (f"This package leaves {thin.replace('; ', ' and ')} a tier thinner"
             if thin else "")
+
+
+def other_roster_warning(r) -> str:
+    """h7h: the other team would have to cut a rotation player to take the extra bodies."""
+    note = _text(r.get("other_note"))
+    if "rotation player" not in note:
+        return ""
+    return f"{team_short(r.get('team_slug'))}: {note}"
+
+
+def other_roster_line(r) -> str:
+    """h7h: '(Utah would waive X to make room)' after the How line."""
+    note = _text(r.get("other_note"))
+    if not note or "rotation player" in note:
+        return ""
+    text = note.replace("they'd ", "would ", 1)
+    return f' <span class="keep">({esc(team_short(r.get("team_slug")))} {esc(text)})</span>'
+
+
+def team_short(slug) -> str:
+    """'UTA' from 'utah-jazz' (the slug itself if the team isn't known)."""
+    return (TEAM_COLORS.get(slug, ("",))[0] or str(slug)) if isinstance(slug, str) else "They"
 
 
 def roster_warning(r) -> str:

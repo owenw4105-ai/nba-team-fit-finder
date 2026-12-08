@@ -52,6 +52,11 @@ pick), the card names him: *waive B. Thornton*. His salary stays on the books, a
 card says so. If nobody like that is on the roster, the builder sends a player out in the
 deal instead.
 
+Packages send at most **two players** for one: at the 2025-26 deadline 39 of 54 trade sides
+sent one player and 11 sent two; the only bigger ones were star trades. The other team has
+to fit the extra player too (an open spot, or someone at the end of its bench to waive);
+packages it can't fit rank lower and are flagged.
+
 ### Big swings and "Could sell"
 The main lists only hold players a team could get cheaply. Sellers' core players aged 26
 and older (big contract or top-3 minutes) get their own lists: **Big swings** on a buyer's
@@ -59,7 +64,9 @@ Targets page (those who cover a thin spot there and can be matched legally, with
 four players going out) and **Could sell** on the seller's Team page (which buyers each
 one fits). 30 and older are marked available, 26-29 a big offer only, following what
 sellers did at the 2025-26 deadline. The price is a real asset, firsts or young players;
-the app doesn't guess how many.
+the app doesn't guess how many, but lists the buyer's tradable firsts that are likely to
+convey. Star deals can send up to four players; the seller usually sends players back in
+those, which the builder doesn't model yet, so many are flagged for its roster.
 
 ### How the needs were tested
 I ran the needs model, frozen, on what was known the day before the 2025-26 deadline

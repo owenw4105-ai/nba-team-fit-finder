@@ -65,3 +65,26 @@ def test_star_row_on_cards():
     assert ui.star_row(r) == ('<div class="row loses"><b>Available</b> · price: '
                               'real asset: firsts or young players</div>')
     assert ui.star_row({}) == ""
+
+
+def test_firsts_text_lists_tradable_firsts_likely_to_convey():
+    pv = pd.DataFrame({"holder": ["HOU", "HOU", "HOU", "HOU", "MIN"],
+                       "year": [2029, 2027, 2028, 2030, 2029], "round": [1, 1, 1, 2, 1],
+                       "original": ["HOU", "PHX", "DEN", "HOU", "MIN"],
+                       "status": ["owned", "owned", "owned", "owned", "owned"],
+                       "method": ["owned"] * 5, "p_pick": [1.0, 1.0, 0.02, 1.0, 0.1],
+                       "tradable": [True, True, True, True, True]})
+    assert bs.firsts_text("houston-rockets", pv) == "; can trade 2027 PHX, 2029 1sts"
+    assert bs.firsts_text("minnesota-timberwolves", pv) == \
+        "; no tradable firsts (young players only)"
+    assert bs.firsts_text("houston-rockets", None) == ""
+
+
+def test_other_roster_lines_on_cards():
+    r = {"team_slug": "utah-jazz", "other_note": "they'd waive Camp Guy to make room"}
+    assert ui.other_roster_line(r) == ' <span class="keep">(UTA would waive Camp Guy to make room)</span>'
+    assert ui.other_roster_warning(r) == ""
+    r = {"team_slug": "utah-jazz",
+         "other_note": "they'd have to cut a rotation player to fit the extra players"}
+    assert ui.other_roster_warning(r).startswith("UTA: they'd have to cut")
+    assert ui.other_roster_line(r) == ""

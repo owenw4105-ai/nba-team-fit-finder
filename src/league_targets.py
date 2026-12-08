@@ -85,6 +85,18 @@ def team_tables(d: dict, season: str) -> pd.DataFrame:
     return tables
 
 
+def other_rooms(d: dict, season: str) -> dict:
+    """h7h: every team's open roster spots and end-of-bench players (cached in ``d``)."""
+    if "rooms" not in d:
+        sal = d["salaries"]
+        cur = sal[(sal["season"] == season) & (sal["section"] == "active")]
+        no_waive = {slug: rookie_firsts(g, d.get("player_index"), season)
+                    for slug, g in cur.groupby("team_slug")}
+        d["rooms"] = av.roster_rooms(d["team_cap"], d["tiers"],
+                                     dict(zip(cur["player_name"], cur["status"])), no_waive)
+    return d["rooms"]
+
+
 ROOKIE_SCALE_YEARS = 4       # a first-round rookie deal runs four seasons
 
 
@@ -147,7 +159,8 @@ def build_team(slug: str, d: dict, tables: pd.DataFrame, season: str,
                & (sal["section"] == "active")]
     budget = dataclasses.replace(budget, contract_status=dict(zip(mine["player_name"],
                                                                   mine["status"])),
-                                 no_waive=rookie_firsts(mine, d.get("player_index"), season))
+                                 no_waive=rookie_firsts(mine, d.get("player_index"), season),
+                                 other_rooms=other_rooms(d, season))
     if d.get("coverage") is not None:          # h7e: what each package costs in coverage
         view = pf.build_view(slug, d["coverage"], tables[tables["team_slug"] == slug],
                              d.get("role_scores"))

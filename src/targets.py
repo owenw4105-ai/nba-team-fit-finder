@@ -290,8 +290,9 @@ def rank(availability, roles, needs, team_table, league_last,
             "pie_pct", "pie_last", "mpg_now", "mpg_last", "need_score", "price_score",
             "tax_score", "move_score", "cost_score", "score", "tier_reasons", "roster_note"]
     cols += [c for c in PACKAGE_COLUMNS if c in a]
-    cols += [c for c in ("loses", "leaves_thin", "coverage_change", "waive", "waive_note")
-             if c in a]                                                          # h7e, h7e2
+    cols += [c for c in ("loses", "leaves_thin", "coverage_change", "waive", "waive_note",
+                         "other_waive", "other_note")
+             if c in a]                                                    # h7e, h7e2, h7h
     return a.sort_values("score", ascending=False)[cols].reset_index(drop=True)
 
 

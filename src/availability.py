@@ -70,7 +70,11 @@ ROUTE_NONE = "no route under the budget line"
 # Step 4 (c8): the team's own players, from data/manual/<team>_keep_tiers.csv
 KEEP_UNTOUCHABLE, KEEP_PREFER, KEEP_AVAILABLE = "untouchable", "prefer_keep", "available"
 TRADE_DEADLINE = date(2027, 2, 11)   # 2026-27 deadline as used in the app
-MAX_PACKAGE = 3                      # most players OKC would send in one deal
+# Most players a team sends in one deal. h7h (Owen, 2026-12-08: "a team can't dump their
+# roster for one player"): at the 2025-26 deadline 39 of 54 trade sides sent one player,
+# 11 sent two, and the four that sent 3-4 were both star trades (JJJ, Anthony Davis), with
+# players going both ways. Star deals (src.big_swings) allow 4.
+MAX_PACKAGE = 2
 
 RULES = {
     # team posture from win %
@@ -120,6 +124,9 @@ class Budget:
     # h7e2: first-round picks still on their rookie deals: teams don't waive them to open
     # a roster spot (they'd trade them first)
     no_waive: frozenset = frozenset()
+    # h7h: the other teams' roster room: team_slug -> (open standard spots, names of
+    # end-of-bench players it could waive). A 2-for-1 puts an extra body on their roster
+    other_rooms: dict = field(default_factory=dict)
 
 
 def _restriction_date(text) -> date | None:
@@ -369,6 +376,29 @@ def waivers(b: Budget, sent: tuple, spots: int) -> tuple:
     return tuple(n for n, _ in pool[:spots])
 
 
+def roster_rooms(team_cap: pd.DataFrame, tiers: pd.DataFrame, statuses: dict,
+                 no_waive: dict | None = None, max_roster: int = 15) -> dict:
+    """h7h: team_slug -> (open standard spots, end-of-bench players it could waive), using
+    the same end-of-bench rule as ``waivers``. ``statuses``: player name -> contract
+    status; ``no_waive``: team_slug -> rookie first-rounders."""
+    rooms = {}
+    no_waive = no_waive or {}
+    for slug, g in tiers.groupby("team_slug"):
+        row = team_cap[team_cap["team_slug"] == slug]
+        open_spots = (max(0, max_roster - int(row["standard_players"].iloc[0]))
+                      if len(row) else 0)
+        b = Budget(slug, TeamCap(slug, 0, 0, 0, 0), (), tuple(
+            (n, int(c) if pd.notna(c) else 0, None)
+            for n, c, t in zip(g["player_name"], g["cap_hit"], g["tier"])
+            if t != KEEP_UNTOUCHABLE), 0, 0,
+            dict(zip(g["player_name"], g["tier"])), {},
+            {n: (0.0 if pd.isna(m) else float(m)) for n, m in zip(g["player_name"],
+                                                                g["mpg_now"])},
+            contract_status=statuses, no_waive=no_waive.get(slug, frozenset()))
+        rooms[slug] = (open_spots, waivers(b, (), len(g)))
+    return rooms
+
+
 def waive_note(b: Budget, cut: tuple) -> str:
     """'his $2.4M stays on the books' for guaranteed deals ('' for non-guaranteed ones)."""
     money = [c for n, c, _ in b.outgoing
@@ -396,7 +426,7 @@ def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
     hit = int(r["cap_hit"]) if pd.notna(r["cap_hit"]) else 0
     base = {"uses_keep": "", "available_from": "", "n_packages": 0, "other_packages": "",
             "now_option": "", "loses": "", "leaves_thin": "", "coverage_change": "",
-            "waive": "", "waive_note": ""}
+            "waive": "", "waive_note": "", "other_waive": "", "other_note": ""}
     view = b.coverage
     gain = pf.target_gain(view, r) if view is not None else None
     hurt_cache: dict = {}
@@ -407,6 +437,17 @@ def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
         if o[4] not in cut_cache:
             cut_cache[o[4]] = waivers(b, o[4], o[5].roster_spots_needed)
         return cut_cache[o[4]]
+
+    seller = r.get("team_slug")
+    open_spots, their_fringe = b.other_rooms.get(seller, (None, ()))
+
+    def their_cuts(o) -> tuple[tuple, bool]:
+        """h7h: who the other team waives to fit the extra players it takes in, and
+        whether that's impossible (nobody at the end of its bench)."""
+        if open_spots is None:
+            return (), False
+        need = max(0, len(o[4]) - 1 - open_spots)
+        return tuple(their_fringe[:need]), need > len(their_fringe)
 
     def hurts(o) -> list[str]:
         """h7e: families this option drops a tier, counting anyone waived (empty without
@@ -461,8 +502,10 @@ def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
         # h7e2: an option whose roster spot can only be opened by cutting a real player
         # (nobody at the end of the bench) goes after every option that doesn't need that
         blocked = len(cuts(o)) < o[5].roster_spots_needed
+        # h7h: same for the other team's roster when it takes more players than it sends
+        their_blocked = their_cuts(o)[1]
         return (len(o[0]), round(sum(b.minutes.get(n, 0.0) for n in o[0]), 1), blocked,
-                len(hurts(o)), o[1],
+                their_blocked, len(hurts(o)), o[1],
                 round(sum(b.minutes.get(n, 0.0) for n in o[4]) / 5),
                 sum(b.years.get(n, 0) for n in o[4]), o[2])
     options.sort(key=key)
@@ -489,6 +532,12 @@ def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
                "coverage_change": pf.change_text(view, gone, gain)}
     fit["waive"] = " + ".join(cut)
     fit["waive_note"] = waive_note(b, cut)
+    other_cut, other_blocked = their_cuts(best)
+    fit["other_waive"] = " + ".join(other_cut)
+    fit["other_note"] = ("they'd have to cut a rotation player to fit the extra players"
+                         if other_blocked else
+                         f"they'd waive {' + '.join(other_cut)} to make room" if other_cut
+                         else "")
     return {**fit, "route": route,
             "send_out": _package_text(names, when, as_of) if names else "",
             "tax_change": round(tax), "roster_note": roster, "route_note": label,
@@ -558,7 +607,8 @@ def build(team_slug: str, season: str, salaries, team_cap, current, last, standi
             "tradable_now", "tradable_from", "trade_restriction", "route", "send_out",
             "tax_change", "roster_note", "route_note", "uses_keep", "available_from",
             "n_packages", "other_packages", "now_option", "loses", "leaves_thin",
-            "coverage_change", "waive", "waive_note", "realistic"]
+            "coverage_change", "waive", "waive_note", "other_waive", "other_note",
+            "realistic"]
     df["as_of"] = as_of.isoformat()
     return (df[cols + ["as_of"]].sort_values(["realistic", "price_tier", "mpg_last"],
                                              ascending=[False, True, False], kind="mergesort")
