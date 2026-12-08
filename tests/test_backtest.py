@@ -93,3 +93,21 @@ def test_rates_without_blocks_still_work():
                                       "usg_pct": [20.0]}))
     feats = set(pd.concat(obs)["feature"]) if obs else set()
     assert "usg_pct" in feats and "blk_36" not in feats
+
+
+def test_explore_families_and_cut():
+    from src import backtest_explore as ex
+    assert ex._families("Shooting, Size (bigs)") == {"shooting", "size"}
+    assert ex._families(float("nan")) == set() and ex._families("") == set()
+    d = pd.DataFrame({"buyer": ["A", "B"], "player_fams": [{"shooting"}, set()],
+                      "need_fams": [{"shooting"}, set()], "weak_fams": [{"shooting"}, set()],
+                      "pool": [100, 100], "rank_need": [5, 50], "rank_pie": [30, 40]})
+    text = "\n".join(ex.cut(d, "test"))
+    assert "observed 1" in text and "top 25 need-fit 1, PIE 0" in text
+    assert ex.cut(d.iloc[0:0], "empty") == ["  empty: no acquisitions"]
+
+
+def test_about_page_reports_the_backtest():
+    from src.about import about_text
+    t = about_text("2026-12-07")
+    assert "5 of 38" in t and "p = 0.62" in t and "where a rotation is thin" in t

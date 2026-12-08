@@ -329,6 +329,12 @@ acquisitions. It writes `report.txt` and three CSVs to the same folder. The rule
 `src/backtest.py`. Point-of-attack D is left out (no date-limited matchup data) and every
 team is assessed at full health (no injury list from then).
 
+**First-run result (2026-12-07):** needs and need-fit ranking did no better than chance
+(5 of 38 need matches vs 5.1 in random shuffles, p = 0.62; no acquired player in the
+buyer's top 25). The model was not retuned. `python -m src.backtest_explore` adds two
+exploratory cuts (deals where the buyer sent picks; buyer posture) from the saved output,
+written to `explore.txt`: leads, not validation.
+
 ## Needs from role coverage (h7b)
 
 ```bash

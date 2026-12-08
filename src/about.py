@@ -33,6 +33,20 @@ seconds in 13%, and a first in 13%. So most suggestions add no pick or a second,
 first only when the price calls for it. Each card is labelled Conventional, Aggressive or
 Stretch.
 
+### How the needs were tested
+I ran the needs model, frozen, on what was known the day before the 2025-26 deadline
+(stats through Feb 4, 2026; rules and random seed fixed before the run) and compared it
+with the 38 real acquisitions:
+- **Did the player fill one of the buyer's needs?** 5 of 38, against 5.1 when the same
+  players are shuffled among the same buyers 1,000 times (p = 0.62).
+- **Did the acquired player rank high on the buyer's target list?** No: none in the top
+  25 of about 350, about the same as ranking by PIE alone or by chance.
+
+So the needs here describe **where a rotation is thin**, not who a team will trade for.
+Real trades also turn on salary matching, assets and what happens to be available. The
+model was not retuned after seeing this result. (Limits of the test: 38 trades, every team
+assumed healthy, point-of-attack defense left out for lack of date-limited data.)
+
 ### What I tested and dropped
 - **Pricing from similar past trades** didn't work: on 50 acquisitions from the 2025-26
   deadline its rank correlation with the real price was about 0.25, and it missed by more
@@ -48,7 +62,8 @@ Both are recorded rather than hidden; the deal-shape approach replaced them.
   the "Most in demand" list shows the leaders.
 - **Not modeled:** trade bonuses, base-year compensation, three-team trades, and what any
   front office privately wants.
-- **Predictions are frozen in January and scored after the Feb 11, 2027 deadline.**
+- **Predictions are frozen in January and scored after the Feb 11, 2027 deadline**, with
+  the same rules as the 2025-26 test above.
 
 ### Data
 Salaries, trade exceptions and future draft picks from Spotrac; stats and standings from

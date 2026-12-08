@@ -60,7 +60,11 @@ st.caption(f"Data as of {b.as_of}. Salaries from Spotrac, stats from NBA.com, in
 
 if page == "targets":
     # ---------------------------------------------------------------- needs
-    st.html('<div class="ff"><h2>What they need</h2>' + ui.needs_block(b.needs) + "</div>")
+    st.html('<div class="ff"><h2>Where the rotation is thin</h2>' + ui.needs_block(b.needs)
+            + "</div>")
+    st.caption("Thin spots in the rotation, not predictions of trades: tested against the "
+               "2025-26 deadline, these did no better than chance at anticipating who bought "
+               "whom (see How it works).")
     cov = tf.coverage_table(team)
     if len(cov):
         with st.expander("All seven role families: coverage, league rank and who covers them"):
@@ -344,7 +348,7 @@ def player_body(kind: str):
         if how:
             st.markdown(f"**The deal:** {how}")
         if prev["fills"]:
-            st.markdown("**Needs it fills:** " + ", ".join(ui.short(f) for f in prev["fills"]))
+            st.markdown("**Thin spots it covers:** " + ", ".join(ui.short(f) for f in prev["fills"]))
         st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">'
                 + ui.trade_preview(prev, tf.team_name(team), tf.team_name(row["team_slug"]))
                 + "</div>")

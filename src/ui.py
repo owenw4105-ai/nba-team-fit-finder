@@ -412,7 +412,7 @@ def fills_row(r) -> str:
     items = list(dict.fromkeys(short(x.replace(" (until return)", "")) for x in raw.split("; ")
                                if x and not x.startswith(("perimeter minutes", "big minutes"))))
     text = ", ".join(items) or "open minutes from injuries"
-    return f'<div class="row"><b>Fills:</b> {esc(text)}</div>'
+    return f'<div class="row"><b>Covers:</b> {esc(text)}</div>'
 
 
 def _shot(r) -> str:
