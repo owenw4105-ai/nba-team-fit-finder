@@ -370,7 +370,8 @@ def how_line(r) -> str:
     """'Send K. Williams + N. Topic + 2032 OKC 2nd, from Dec 15'"""
     picks = _text(r.get("send_picks"))
     if r.get("route") == "picks only (trade exception)":
-        return "Absorb into a trade exception" + (f", send {picks}" if picks else "")
+        return ("Absorb into a trade exception" + (f", send {picks}" if picks else "")
+                + _waive_part(r))
     if r.get("route") == "two-way slot":
         return "Two-way slot"
     send = _text(r.get("send_out"))
@@ -379,7 +380,13 @@ def how_line(r) -> str:
     s = "Send " + " + ".join([short_name(n) for n in names if n] + ([picks] if picks else []))
     if m:
         s += f", from {m.group(1)}"
-    return s
+    return s + _waive_part(r)
+
+
+def _waive_part(r) -> str:
+    """h7e2: '; waive B. Thornton' when the roster is full."""
+    waive = _text(r.get("waive"))
+    return ("; waive " + " + ".join(short_name(n) for n in waive.split(" + "))) if waive else ""
 
 
 def price_label(r) -> str:
@@ -477,7 +484,7 @@ def _bar(value, text: str, title: str = "") -> str:
 def _card(r, rank: int, team_ids: dict, tags: str, bar: str) -> str:
     prim = colors(r["team_slug"])[1]
     keep = _text(r.get("uses_keep"))
-    warn = [w for w in (_injury(r), short_note(r), thin_warning(r)) if w]
+    warn = [w for w in (_injury(r), short_note(r), thin_warning(r), roster_warning(r)) if w]
     return f"""<div class="card" style="--seller:{prim};--seller-tint:{tint(prim, .14)}">
 {_shot(r)}
 <div class="body">{corner(r)}
@@ -485,7 +492,9 @@ def _card(r, rank: int, team_ids: dict, tags: str, bar: str) -> str:
 {_meta(r, team_ids)}
 <div class="tags">{tags}</div>
 <div class="row"><b>How:</b> {esc(how_line(r))}{
-        f' <span class="keep">(costs {esc(short_name(keep))}, a keeper)</span>' if keep else ""}</div>
+        f' <span class="keep">(costs {esc(short_name(keep))}, a keeper)</span>' if keep else ""}{
+        f' <span class="keep">({esc(_text(r.get("waive_note")))})</span>'
+        if _text(r.get("waive_note")) else ""}</div>
 {loses_row(r)}{bar}{demand_line(r)}
 {"".join(f'<div class="warn">{esc(w)}</div>' for w in warn)}
 </div></div>"""
@@ -503,6 +512,13 @@ def thin_warning(r) -> str:
     thin = _text(r.get("leaves_thin"))
     return (f"This package leaves {thin.replace('; ', ' and ')} a tier thinner"
             if thin else "")
+
+
+def roster_warning(r) -> str:
+    """h7e2: the roster is full and only a rotation player could make room."""
+    note = _text(r.get("roster_note"))
+    return ("Roster is full and there's no end-of-bench player to waive"
+            if "no end-of-bench player" in note else "")
 
 
 def coverage_change_lines(r) -> list[str]:

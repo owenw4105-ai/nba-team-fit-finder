@@ -788,10 +788,13 @@ def trade_preview(b: Bundle, target, roster: pd.DataFrame, season="2026-27") -> 
     Returns before/after rosters (standard contracts, most minutes first), apron and tax
     salary, tax bill, room under the second apron, roster count, needs filled and picks."""
     cy = cap_year(season)
-    out = outgoing_names(target.get("send_out"))
+    traded = outgoing_names(target.get("send_out"))
+    waive = target.get("waive")              # h7e2: waived to open a roster spot; his
+    waived = outgoing_names(waive) if isinstance(waive, str) else []   # salary stays
+    out = traded + waived
     std = roster[~roster["two_way"]] if len(roster) else roster
     gone = std[std["player_name"].isin(out)]
-    out_salary = float(gone["cap_hit"].fillna(0).sum())
+    out_salary = float(std.loc[std["player_name"].isin(traded), "cap_hit"].fillna(0).sum())
     in_salary = float(target.get("cap_hit") or 0)
     apron0, tax0 = int(b.team_cap["apron_salaries"]), int(b.team_cap["tax_salaries"])
     apron1, tax1 = apron0 + in_salary - out_salary, tax0 + in_salary - out_salary

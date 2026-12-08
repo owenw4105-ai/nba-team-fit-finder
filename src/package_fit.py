@@ -152,18 +152,19 @@ def hurt(view: CoverageView, names, gain: np.ndarray) -> list[str]:
     return [f for f, w in zip(FAMILY_ORDER, worse) if w]
 
 
-def loses_text(view: CoverageView, names) -> str:
+def loses_text(view: CoverageView, names, waived=()) -> str:
     """'Steven Adams (finishing, size; offensive rebounding 100)'. Players who cover nothing
-    and have no standout skill are left out."""
+    and have no standout skill are left out; ``waived`` ones are marked (h7e2)."""
     parts = []
     for n in names:
+        label = f"{n}, waived" if n in waived else n
         v = view.players.get(n)
         fams = ([] if v is None else
                 [SHORT_LABEL[f] for f, x in
                  sorted(zip(FAMILY_ORDER, v), key=lambda t: -t[1]) if x >= LOSES_MIN_MPG])
         note = view.notes.get(n, "")
         if fams or note:
-            parts.append(f"{n} ({', '.join(fams)}{'; ' if fams and note else ''}{note})")
+            parts.append(f"{label} ({', '.join(fams)}{'; ' if fams and note else ''}{note})")
     return "; ".join(parts)
 
 

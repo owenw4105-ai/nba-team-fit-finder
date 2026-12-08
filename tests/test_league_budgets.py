@@ -92,7 +92,13 @@ def test_team_budget_line_exceptions_and_outgoing(monkeypatch):
                           AS_OF)
     assert over.budget_line == CY.second_apron + 5_000_000           # can't add salary
     r = av.okc_route(pd.Series({"cap_hit": 3_000_000, "status": "salary"}), b, CY, AS_OF)
-    assert r["route"] == av.ROUTE_TPE
+    # h7e2: the roster is full (15) and Vet plays 20 mpg, so nobody can be waived: the
+    # one-for-one beats absorbing him into the exception
+    assert r["route"] == av.ROUTE_MATCH and r["send_out"] == "Vet"
+    room = lb.team_budget("okc", team_cap(218_148_521).assign(standard_players=14), tiers,
+                          exceptions(), CY, AS_OF)
+    r = av.okc_route(pd.Series({"cap_hit": 3_000_000, "status": "salary"}), room, CY, AS_OF)
+    assert r["route"] == av.ROUTE_TPE and r["waive"] == ""
 
 
 def test_budgets_table_one_row_per_team(monkeypatch):

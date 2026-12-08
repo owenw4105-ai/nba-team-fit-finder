@@ -302,3 +302,16 @@ def test_lower_confidence_tag_uses_the_files_reason():
     assert 'title="Team stats don&#x27;t back this family up"' in h or \
         "Team stats don" in h
     assert "lower confidence" in h
+
+
+def test_how_line_and_card_show_the_waiver():
+    r = {"route": "picks only (trade exception)", "send_picks": "2031 HOU 2nd",
+         "waive": "Bruce Thornton"}
+    assert ui.how_line(r) == ("Absorb into a trade exception, send 2031 HOU 2nd; "
+                              "waive B. Thornton")
+    r = {"route": "salary matching", "send_out": "Steven Adams",
+         "waive": "Julian Phillips + Oscar Tshiebwe"}
+    assert ui.how_line(r) == "Send S. Adams; waive J. Phillips + O. Tshiebwe"
+    assert ui.roster_warning({"roster_note": "roster full: cut or trade a rotation player "
+                                             "(no end-of-bench player to waive)"})
+    assert ui.roster_warning({"roster_note": "roster full: waive X"}) == ""

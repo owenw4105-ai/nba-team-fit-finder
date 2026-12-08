@@ -463,6 +463,11 @@ def test_trade_preview_money_and_roster():
     exc_target["route"] = "picks only (trade exception)"
     exc = tf.trade_preview(_bundle_for_preview(), exc_target, roster)
     assert exc["roster"] == (3, 4) and exc["apron"][1] == 209_000_000
+    # h7e2: a waived player leaves the roster but his salary stays on the books
+    exc_target["waive"] = "Bench B"
+    w = tf.trade_preview(_bundle_for_preview(), exc_target, roster)
+    assert w["roster"] == (3, 3) and w["apron"][1] == 209_000_000
+    assert w["before"]["leaving"].tolist() == [False, False, True]
 
 
 def test_url_state_round_trip():

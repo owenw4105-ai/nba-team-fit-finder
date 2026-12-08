@@ -81,6 +81,23 @@ def team_tables(d: dict, season: str) -> pd.DataFrame:
     return tables
 
 
+ROOKIE_SCALE_YEARS = 4       # a first-round rookie deal runs four seasons
+
+
+def rookie_firsts(roster: pd.DataFrame, player_index: pd.DataFrame | None,
+                  season: str) -> frozenset:
+    """h7e2: names of first-round picks from the last four drafts (still on rookie deals),
+    who aren't waived to open a roster spot."""
+    if player_index is None or not len(player_index) or "draft_round" not in player_index:
+        return frozenset()
+    idx = player_index.drop_duplicates("player_id").set_index("player_id")
+    rnd = roster["nba_player_id"].map(idx["draft_round"])
+    yr = roster["nba_player_id"].map(idx["draft_year"])
+    first = (pd.to_numeric(rnd, errors="coerce") == 1) & \
+        (pd.to_numeric(yr, errors="coerce") > int(season[:4]) - ROOKIE_SCALE_YEARS)
+    return frozenset(roster.loc[first, "player_name"])
+
+
 def vacated_split(table: pd.DataFrame, roles: pd.DataFrame) -> tuple[float, float]:
     """(big minutes, perimeter minutes) of players out right now, for the upside
     tiebreak (h7b: from the team table, since the needs file no longer lists vacated
@@ -121,6 +138,12 @@ def build_team(slug: str, d: dict, tables: pd.DataFrame, season: str,
     cy = cap_year(season)
     budget = team_budget(slug, d["team_cap"], d["tiers"], d["exceptions"], cy, as_of,
                          years=av.contract_years(d["salaries"], season, slug))
+    sal = d["salaries"]                         # h7e2: who could be waived
+    mine = sal[(sal["team_slug"] == slug) & (sal["season"] == season)
+               & (sal["section"] == "active")]
+    budget = dataclasses.replace(budget, contract_status=dict(zip(mine["player_name"],
+                                                                  mine["status"])),
+                                 no_waive=rookie_firsts(mine, d.get("player_index"), season))
     if d.get("coverage") is not None:          # h7e: what each package costs in coverage
         view = pf.build_view(slug, d["coverage"], tables[tables["team_slug"] == slug],
                              d.get("role_scores"))

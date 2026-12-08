@@ -163,3 +163,71 @@ def test_build_view_uses_real_minutes_not_trimmed_ones():
     assert v.players["Rim Backup"][FAM.index("size")] == 13.2
     assert v.notes["Rim Backup"] == "offensive rebounding 99"
     assert pf.build_view("nobody", cov, table, rs) is None
+
+
+# --- full rosters (h7e2) ----------------------------------------------------------------------
+
+FULL = TeamCap("hou", 160_000_000, 170_000_000, 170_000_000, standard_roster=15)
+TPE = av.TradeException(10_000_000, date(2026, 7, 1), "TPE")
+
+
+def full_budget(outgoing, minutes, status=None, tiers=None, no_waive=frozenset(),
+                tpes=(TPE,), cov_view=None):
+    b = av.Budget("hou", FULL, tpes, outgoing, CY.second_apron, 0, tiers or {}, {}, minutes)
+    return dataclasses.replace(b, contract_status=status or {}, no_waive=no_waive,
+                               coverage=cov_view)
+
+
+def test_waiver_is_the_cheapest_end_of_bench_player():
+    out = (("Vet Min", 2_400_000, None), ("Non Guar", 2_400_000, None),
+           ("Rotation Min", 2_400_000, None), ("Big Deal", 13_000_000, None),
+           ("Rookie First", 2_500_000, None), ("Keeper", 2_000_000, None))
+    b = full_budget(out, {"Vet Min": 3.0, "Non Guar": 6.0, "Rotation Min": 18.0,
+                          "Big Deal": 2.0, "Rookie First": 1.0, "Keeper": 1.0},
+                    status={"Non Guar": "non_guaranteed"}, tiers={"Keeper": av.KEEP_PREFER},
+                    no_waive=frozenset({"Rookie First"}))
+    assert av.waivers(b, (), 1) == ("Non Guar",)            # free to cut goes first
+    assert av.waivers(b, ("Non Guar",), 1) == ("Vet Min",)  # then a minimum deal
+    # never a rotation player, a big guaranteed deal, a rookie first-rounder or a keeper
+    assert av.waivers(b, ("Non Guar", "Vet Min"), 1) == ()
+    assert av.waivers(b, (), 0) == ()
+
+
+def test_trade_exception_deal_names_the_waiver_and_dead_money():
+    out = (("Vet Min", 2_400_000, None), ("Filler", 9_000_000, None))
+    b = full_budget(out, {"Vet Min": 3.0, "Filler": 20.0})
+    r = av.okc_route(route_row(9_000_000), b, CY, AS_OF)
+    assert r["route"] == av.ROUTE_TPE and r["waive"] == "Vet Min"
+    assert r["roster_note"] == "roster full: waive Vet Min"
+    assert r["waive_note"] == "his $2.4M stays on the books"
+
+
+def test_non_guaranteed_waiver_has_no_dead_money_note():
+    out = (("Camp Guy", 0, None),)
+    b = full_budget(out, {"Camp Guy": 0.0}, status={"Camp Guy": "non_guaranteed"})
+    r = av.okc_route(route_row(9_000_000), b, CY, AS_OF)
+    assert r["waive"] == "Camp Guy" and r["waive_note"] == ""
+
+
+def test_full_roster_with_nobody_to_waive_prefers_sending_a_player():
+    out = (("Rotation Guy", 9_000_000, None),)
+    b = full_budget(out, {"Rotation Guy": 20.0})
+    r = av.okc_route(route_row(9_000_000), b, CY, AS_OF)
+    assert r["route"] == av.ROUTE_MATCH and r["send_out"] == "Rotation Guy"
+    assert r["waive"] == ""
+    # no package either: the trade-exception deal stays, flagged
+    b = full_budget((("Rotation Guy", 9_000_000, date(2027, 3, 1)),), {"Rotation Guy": 20.0})
+    r = av.okc_route(route_row(9_000_000), b, CY, AS_OF)
+    assert r["route"] == av.ROUTE_TPE
+    assert "no end-of-bench player" in r["roster_note"]
+
+
+def test_waived_player_counts_in_the_package_check():
+    players = dict(HOU_PLAYERS, **{"Vet Min": vec(finishing=13)})
+    v = view(HOU_BEFORE, players)
+    out = (("Vet Min", 2_400_000, None),)
+    b = full_budget(out, {"Vet Min": 9.0}, cov_view=v)
+    r = av.okc_route(route_row(9_000_000), b, CY, AS_OF)
+    assert r["waive"] == "Vet Min"
+    assert r["loses"] == "Vet Min, waived (finishing)"
+    assert r["leaves_thin"] == "Finishing"

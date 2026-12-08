@@ -40,6 +40,12 @@ Cards say who **leaves** and what he covers, including standout skills like offe
 rebounding that aren't a need on their own, and warn when every option without a keeper
 still opens a thin spot.
 
+A team with a full roster (15) has to open a spot. If an end-of-bench player can go (under
+10 minutes a night, on a non-guaranteed or about-minimum deal, not a recent first-round
+pick), the card names him: *waive B. Thornton*. His salary stays on the books, and the
+card says so. If nobody like that is on the roster, the builder sends a player out in the
+deal instead.
+
 ### How the needs were tested
 I ran the needs model, frozen, on what was known the day before the 2025-26 deadline
 (stats through Feb 4, 2026; rules and random seed fixed before the run) and compared it
