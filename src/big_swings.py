@@ -5,9 +5,9 @@ best players never show up there (Owen, 2026-12-08: "selling teams potentially m
 their best players, with the caveat being their age"). This module builds a separate list.
 
 * **Pool**: core players (big contract or top-3 minutes) on sellers, 26 or older, from the
-  keep-tiers file (``seller_core``, ``src.league_budgets``). 30+ are *available* (sellers
-  moved 3 of 8 such players at the 2025-26 deadline); 26-29 would take *a big offer*
-  (none of 8 moved). 25 and under stay untouchable and aren't here.
+  keep-tiers file (``seller_core``, ``src.league_budgets``). 30+ "could be moved" (sellers
+  moved 3 of 8 such players at the 2025-26 deadline); 26-29 are "hard to pry loose"
+  (none of 8 moved). Model assumptions, not reported availability. 25 and under stay untouchable and aren't here.
 * **Buyers**: contenders and middle teams (sellers don't buy stars).
 * **Deal**: the usual package builder (``src.availability.okc_route``) with up to
   ``MAX_STAR_PACKAGE`` players, since matching a $35-58M salary usually takes 3-4. A
@@ -32,7 +32,13 @@ from src.cap_config import cap_year
 
 MAX_STAR_PACKAGE = 4
 BUYER_POSTURES = ("buyer", "middle")
-STAR_LABEL = {av.KEEP_AVAILABLE: "Available", av.KEEP_PREFER: "Big offer only"}
+# h7i (Owen + ChatGPT, 2026-12-08): plain labels that don't claim more than we know; the
+# age rule and the evidence live in the tooltip (STAR_TIP) and on How it works
+STAR_LABEL = {av.KEEP_AVAILABLE: "Could be moved", av.KEEP_PREFER: "Hard to pry loose"}
+STAR_TIP = ("A model assumption, not reported availability: from the seller's posture, the "
+            "player's age (30+ could be moved, 26-29 hard to pry loose) and one deadline of "
+            "evidence (2025-26: sellers moved 3 of 8 core players aged 30+, none of 18 "
+            "younger).")
 STAR_PRICE = "real asset: firsts or young players"
 
 
@@ -126,6 +132,6 @@ def could_sell(team: str, tiers: pd.DataFrame, all_swings: pd.DataFrame,
             "buyers": list(s["buyer"]) if len(s) else [],
         })
     out = pd.DataFrame(rows)
-    order = {"Available": 0, "Big offer only": 1}
+    order = {STAR_LABEL[av.KEEP_AVAILABLE]: 0, STAR_LABEL[av.KEEP_PREFER]: 1}
     return out.sort_values(["status", "fits"], key=lambda c: c.map(order) if c.name == "status"
                            else -c).reset_index(drop=True)

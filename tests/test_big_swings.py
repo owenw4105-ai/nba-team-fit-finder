@@ -47,10 +47,10 @@ def test_could_sell_lists_buyers_and_status():
                        "buyer": ["houston-rockets", "san-antonio-spurs", "miami-heat"],
                        "score": [0.5, 0.7, 0.4]})
     c = bs.could_sell("was", tiers(), sw).set_index("player_name")
-    assert c.at["Anthony Davis", "status"] == "Available"
+    assert c.at["Anthony Davis", "status"] == "Could be moved"
     assert c.at["Anthony Davis", "fits"] == 2
     assert c.at["Anthony Davis", "buyers"] == ["san-antonio-spurs", "houston-rockets"]
-    assert c.at["Trae Young", "status"] == "Big offer only"
+    assert c.at["Trae Young", "status"] == "Hard to pry loose"
     assert list(c.index) == ["Anthony Davis", "Trae Young"]          # available first
     assert bs.could_sell("bos", tiers(), sw).empty
 
@@ -61,9 +61,10 @@ def test_sellers_dont_get_big_swings():
 
 
 def test_star_row_on_cards():
-    r = {"star_tier": "Available", "star_price": bs.STAR_PRICE}
-    assert ui.star_row(r) == ('<div class="row loses"><b>Available</b> · price: '
-                              'real asset: firsts or young players</div>')
+    r = {"star_tier": "Could be moved", "star_price": bs.STAR_PRICE}
+    h = ui.star_row(r)
+    assert ">Could be moved</b> · price: real asset: firsts or young players</div>" in h
+    assert "not reported availability" in h and "30+ could be moved" in h     # tooltip
     assert ui.star_row({}) == ""
 
 

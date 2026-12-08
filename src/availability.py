@@ -127,6 +127,8 @@ class Budget:
     # h7h: the other teams' roster room: team_slug -> (open standard spots, names of
     # end-of-bench players it could waive). A 2-for-1 puts an extra body on their roster
     other_rooms: dict = field(default_factory=dict)
+    # h7i: every team's rotation view (src.package_fit), for the other side of the deal
+    other_views: dict = field(default_factory=dict)
 
 
 def _restriction_date(text) -> date | None:
@@ -426,9 +428,10 @@ def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
     hit = int(r["cap_hit"]) if pd.notna(r["cap_hit"]) else 0
     base = {"uses_keep": "", "available_from": "", "n_packages": 0, "other_packages": "",
             "now_option": "", "loses": "", "leaves_thin": "", "coverage_change": "",
-            "waive": "", "waive_note": "", "other_waive": "", "other_note": ""}
+            "waive": "", "waive_note": "", "other_waive": "", "other_note": "",
+            "minutes_change": "", "seller_change": "", "seller_minutes": ""}
     view = b.coverage
-    gain = pf.target_gain(view, r) if view is not None else None
+    gain = pf.target_arrival(view, r) if view is not None else None   # h7i: an arrival
     hurt_cache: dict = {}
     cut_cache: dict = {}
 
@@ -523,13 +526,21 @@ def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
                   + "cut or trade a rotation player (no end-of-bench player to waive)")
     others = [_package_text(o[4], o[7], as_of) for o in options
               if o is not best and o[3] == ROUTE_MATCH][:4]
-    fit = {"loses": "", "leaves_thin": "", "coverage_change": ""}
+    fit = {"loses": "", "leaves_thin": "", "coverage_change": "", "minutes_change": "",
+           "seller_change": "", "seller_minutes": ""}
     if view is not None:
         thin = hurts(best)
         gone = names + cut
         fit = {"loses": pf.loses_text(view, gone, waived=cut) if gone else "",
                "leaves_thin": "; ".join(cv.FAMILY_LABEL[f] for f in thin),
-               "coverage_change": pf.change_text(view, gone, gain)}
+               "coverage_change": pf.change_text(view, gone, gain),
+               "minutes_change": pf.minutes_text(view, gone, gain)}
+        other = b.other_views.get(seller)
+        if other is not None:              # h7i: the other team's rotation after the deal
+            arrivals = pf.departures(view, names)
+            leaving = (r.get("player_name"),) + tuple(their_cuts(best)[0])
+            fit["seller_change"] = pf.change_text(other, leaving, arrivals)
+            fit["seller_minutes"] = pf.minutes_text(other, leaving, arrivals)
     fit["waive"] = " + ".join(cut)
     fit["waive_note"] = waive_note(b, cut)
     other_cut, other_blocked = their_cuts(best)
@@ -608,7 +619,7 @@ def build(team_slug: str, season: str, salaries, team_cap, current, last, standi
             "tax_change", "roster_note", "route_note", "uses_keep", "available_from",
             "n_packages", "other_packages", "now_option", "loses", "leaves_thin",
             "coverage_change", "waive", "waive_note", "other_waive", "other_note",
-            "realistic"]
+            "minutes_change", "seller_change", "seller_minutes", "realistic"]
     df["as_of"] = as_of.isoformat()
     return (df[cols + ["as_of"]].sort_values(["realistic", "price_tier", "mpg_last"],
                                              ascending=[False, True, False], kind="mergesort")

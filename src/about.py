@@ -57,13 +57,21 @@ sent one player and 11 sent two; the only bigger ones were star trades. The othe
 to fit the extra player too (an open spot, or someone at the end of its bench to waive);
 packages it can't fit rank lower and are flagged.
 
+### What happens to the minutes
+The "If this trade happens" tab estimates both teams' minutes after the deal: players
+leaving drop out, the new player gets his likely minutes, and the rest of the rotation
+gives up or picks up minutes, same position first, nobody above 34 or more than 8 over his
+own. The role coverage before and after on cards and in that tab uses those minutes. It's
+an estimate, not a coaching prediction, and it doesn't change the thin spots or rankings.
+
 ### Big swings and "Could sell"
 The main lists only hold players a team could get cheaply. Sellers' core players aged 26
 and older (big contract or top-3 minutes) get their own lists: **Big swings** on a buyer's
 Targets page (those who cover a thin spot there and can be matched legally, with up to
 four players going out) and **Could sell** on the seller's Team page (which buyers each
-one fits). 30 and older are marked available, 26-29 a big offer only, following what
-sellers did at the 2025-26 deadline. The price is a real asset, firsts or young players;
+one fits). 30 and older are marked "could be moved", 26-29 "hard to pry loose", following
+what sellers did at the 2025-26 deadline. Those are the model's assumptions, not reported
+availability. The price is a real asset, firsts or young players;
 the app doesn't guess how many, but lists the buyer's tradable firsts that are likely to
 convey. Star deals can send up to four players; the seller usually sends players back in
 those, which the builder doesn't model yet, so many are flagged for its roster.

@@ -185,10 +185,11 @@ if page == "targets":
         elif len(swings):
             st.caption("Sellers' core players aged 26 and older who cover one of this team's "
                        "thin spots, with a legal package (up to 4 players; rotation players "
-                       "and keepers can go in a deal this size). 30 and older: available "
-                       "(sellers moved 3 of 8 such players at the 2025-26 deadline). 26-29: "
-                       "a big offer only (none of 8 moved). Price is a real asset: firsts or "
-                       "young players. Click a card for the full view.")
+                       "and keepers can go in a deal this size). 'Could be moved' and 'Hard "
+                       "to pry loose' are the model's assumptions from the seller's posture "
+                       "and the player's age (hover the label), not reported availability. "
+                       "Price is a real asset: firsts or young players. Click a card for the "
+                       "full view.")
             st.html('<div class="ff">' + ui.cards(
                 swings, team_ids, need_labels, 8,
                 href=lambda r: tf.player_link(team, r.get("nba_player_id"), "swings",
@@ -377,22 +378,37 @@ def player_body(kind: str):
             st.markdown("**Thin spots it covers:** " + ", ".join(ui.short(f) for f in prev["fills"]))
         if ui.loses_row(row):
             st.markdown(f"**What leaves with the package:** {ui._text(row.get('loses'))}")
-        changes = ui.coverage_change_lines(row)
-        if changes:
-            st.markdown("**Role coverage, right now → after the trade** (minutes a night):  \n"
-                        + "  \n".join(changes))
-            st.caption("Outgoing players take the minutes they play now; the new player "
-                       "brings his likely minutes (12-30). Nobody else's minutes move, so "
-                       "this is a rough before/after, not a rotation.")
+        buyer_col, seller_col = st.columns(2)
+        with buyer_col:
+            st.markdown(f"**{tf.team_name(team)}**")
+            mins = ui.minutes_lines(row.get("minutes_change"))
+            if mins:
+                st.markdown("Minutes a night, now → after:  \n" + "  \n".join(mins))
+            changes = ui.coverage_change_lines(row)
+            if changes:
+                st.markdown("Role coverage, now → after:  \n" + "  \n".join(changes))
+        with seller_col:
+            st.markdown(f"**{tf.team_name(row['team_slug'])}**")
+            mins = ui.minutes_lines(row.get("seller_minutes"))
+            if mins:
+                st.markdown("Minutes a night, now → after:  \n" + "  \n".join(mins))
+            changes = ui.coverage_change_lines({"coverage_change": row.get("seller_change")})
+            if changes:
+                st.markdown("Role coverage, now → after:  \n" + "  \n".join(changes))
+        st.caption("Estimated minutes, not a coaching prediction. Players leaving drop out; "
+                   "the new player gets his likely minutes (12-30); the rest of the rotation "
+                   "gives up or picks up minutes, same position first, nobody above 34 or "
+                   "more than 8 over his own. Coverage = minutes x role credit; tiers use "
+                   "today's league cutoffs. These can differ a little from the thin spots "
+                   "above, which keep the needs step's minutes until the January freeze.")
         warn = ui.thin_warning(row)
         if warn:
             st.warning(warn)
         st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">'
                 + ui.trade_preview(prev, tf.team_name(team), tf.team_name(row["team_slug"]))
                 + "</div>")
-        st.caption("Money uses this season's salaries: incoming minus outgoing. Minutes are "
-                   "this season's, for both teams. This doesn't guess how minutes would be "
-                   "split after the trade.")
+        st.caption("Money uses this season's salaries: incoming minus outgoing. The roster "
+                   "tables show this season's minutes per game, as they are now.")
 
 
 _kind = qp.get("list", "targets")
@@ -432,7 +448,8 @@ if page == "team":
         st.html('<div class="ff"><h2>Could sell</h2></div>')
         st.dataframe(sell, hide_index=True, width="stretch")
         st.caption("Core players (big contract or top-3 minutes) aged 26 and older on a "
-                   "seller. 30 and older are available; 26-29 would take a big offer. "
+                   "seller. 'Could be moved' (30 and older) and 'Hard to pry loose' (26-29) are "
+                   "model assumptions, not reported availability. "
                    "'Teams it fits': contenders and middle teams where he covers a thin spot "
                    "and a legal package exists. Descriptive, not a prediction: at the 2025-26 "
                    "deadline sellers moved 3 of 8 core players aged 30+ and none younger.")

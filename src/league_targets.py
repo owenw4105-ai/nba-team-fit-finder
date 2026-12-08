@@ -85,6 +85,17 @@ def team_tables(d: dict, season: str) -> pd.DataFrame:
     return tables
 
 
+def team_views(d: dict, tables: pd.DataFrame) -> dict:
+    """h7i: team_slug -> rotation view (src.package_fit), built once per run."""
+    if "views" not in d:
+        d["views"] = {}
+        for slug, t in tables.groupby("team_slug"):
+            v = pf.build_view(slug, d["coverage"], t, d.get("role_scores"))
+            if v is not None:
+                d["views"][slug] = v
+    return d["views"]
+
+
 def other_rooms(d: dict, season: str) -> dict:
     """h7h: every team's open roster spots and end-of-bench players (cached in ``d``)."""
     if "rooms" not in d:
@@ -162,9 +173,8 @@ def build_team(slug: str, d: dict, tables: pd.DataFrame, season: str,
                                  no_waive=rookie_firsts(mine, d.get("player_index"), season),
                                  other_rooms=other_rooms(d, season))
     if d.get("coverage") is not None:          # h7e: what each package costs in coverage
-        view = pf.build_view(slug, d["coverage"], tables[tables["team_slug"] == slug],
-                             d.get("role_scores"))
-        budget = dataclasses.replace(budget, coverage=view)
+        views = team_views(d, tables)            # h7i: every team's rotation, both sides
+        budget = dataclasses.replace(budget, coverage=views.get(slug), other_views=views)
     hurt = injured(tables)
     a = av.build(slug, season, d["salaries"], d["team_cap"], d["current"], d["last"],
                  d["standings"], budget, as_of, player_index=d["player_index"],

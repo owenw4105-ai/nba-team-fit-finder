@@ -21,24 +21,45 @@ def vec(**kw) -> np.ndarray:
     return np.array([float(kw.get(f, 0.0)) for f in FAM])
 
 
-# league cuts per family: (need cut, moderate cut, adequate). Houston-like: rim protection
-# need below 10, finishing need at or below 30 (adequate 36), moderate up to 45.
-CUTS = {f: (10.0, 20.0, 24.0) for f in FAM}
-CUTS["finishing"] = (30.0, 45.0, 36.0)
-CUTS["size"] = (35.0, 45.0, 48.0)
+# league cuts per family: (need cut, moderate cut, adequate). Only finishing and rim
+# protection can be thin in these tests; every other family is always ok.
+ALWAYS_OK = (-1.0, -1.0, 0.0)
+CUTS = {f: ALWAYS_OK for f in FAM}
+CUTS["finishing"] = (5.0, 20.0, 36.0)
+CUTS["rim_protection"] = (5.0, 20.0, 24.0)
 
 
-def view(before, players, notes=None):
-    return pf.CoverageView(before, tuple(CUTS[f] for f in FAM), players, notes or {}, None)
+def team(bench, notes=None):
+    """A Houston-like 240-minute team: five starters (34, 34, 33, 33, 33) who cover the
+    safe families, a 34-mpg sixth man, and ``bench``: name -> (minutes, group, {family: credit})."""
+    rows = [("G1", 34, "guard", {"creation": 1, "shooting": 1}),
+            ("G2", 34, "guard", {"shooting": 1, "perimeter_d": 1}),
+            ("W1", 33, "wing", {"shooting": 1, "perimeter_d": 1}),
+            ("W2", 33, "wing", {"creation": 1}),
+            ("B1", 33, "big", {"size": 1}),
+            ("Sixth", 34, "wing", {"shooting": 1})]
+    rows += [(n, m, g, c) for n, (m, g, c) in bench.items()]
+    return pf.make_view([r[0] for r in rows], [vec(**r[3]) for r in rows],
+                        [r[1] for r in rows], [r[2] for r in rows],
+                        tuple(CUTS[f] for f in FAM), notes or {})
 
 
-HOU_BEFORE = vec(creation=100, shooting=110, finishing=40, point_of_attack=70,
-                 perimeter_d=120, rim_protection=0, size=110)
-HOU_PLAYERS = {
-    "Big Backup": vec(finishing=13, size=13),          # Adams-like: finisher, no rim D
-    "Rim Backup": vec(rim_protection=13, size=13),     # Capela-like
-    "Wing Filler": vec(shooting=12),                   # covers nothing thin
+HOU_BENCH = {
+    "Big Backup": (13, "big", {"finishing": 1, "size": 1}),      # Adams-like
+    "Rim Backup": (13, "big", {"rim_protection": 1, "size": 1}),  # Capela-like
+    "Wing Filler": (13, "wing", {"shooting": 1}),                # covers nothing thin
 }
+
+
+def view(notes=None, bench=None):
+    return team(bench or HOU_BENCH, notes)
+
+
+def arrival(minutes=18.0, group="big", **credit):
+    return ("New Guy", vec(**credit), minutes, group)
+
+
+NOBODY = ("Nobody", np.zeros(len(FAM)), 0.0, "")
 
 
 def test_tier_for_matches_assign_tiers():
@@ -53,36 +74,73 @@ def test_tier_for_matches_assign_tiers():
 
 
 def test_hurt_flags_a_family_that_drops_a_tier():
-    v = view(HOU_BEFORE, HOU_PLAYERS)
-    # losing the finisher: finishing 40 -> 27, moderate -> need
-    assert pf.hurt(v, ("Big Backup",), np.zeros(len(FAM))) == ["finishing"]
+    v = view()
+    assert v.base.sum() == 240 and v.tiers(v.before)[FAM.index("finishing")] == "moderate"
+    # losing the only finisher: finishing 13 -> 0, moderate -> need
+    assert pf.hurt(v, ("Big Backup",), arrival()) == ["finishing"]
     # unless the newcomer finishes too
-    assert pf.hurt(v, ("Big Backup",), vec(finishing=15)) == []
+    assert pf.hurt(v, ("Big Backup",), arrival(finishing=1)) == []
     # nothing thin about the filler; no package, nothing lost
-    assert pf.hurt(v, ("Wing Filler",), np.zeros(len(FAM))) == []
-    assert pf.hurt(v, (), np.zeros(len(FAM))) == []
+    assert pf.hurt(v, ("Wing Filler",), arrival(group="wing")) == []
+    assert pf.hurt(v, (), arrival()) == []
 
 
 def test_hurt_counts_matches_hurt():
-    v = view(HOU_BEFORE, HOU_PLAYERS)
+    v = view()
     packs = [("Big Backup",), ("Wing Filler",), ("Big Backup", "Rim Backup"), ()]
-    gain = vec(rim_protection=19)
-    assert pf.hurt_counts(v, packs, gain) == [pf.hurt(v, p, gain) for p in packs]
+    a = arrival(rim_protection=1)
+    assert pf.hurt_counts(v, packs, a) == [pf.hurt(v, p, a) for p in packs]
 
 
 def test_loses_text_names_families_and_standouts():
-    v = view(HOU_BEFORE, HOU_PLAYERS, {"Big Backup": "offensive rebounding 100"})
+    v = view({"Big Backup": "offensive rebounding 100"})
     txt = pf.loses_text(v, ("Big Backup", "Wing Filler"))
     assert txt == ("Big Backup (finishing, size; offensive rebounding 100); "
                    "Wing Filler (shooting)")
     assert pf.loses_text(v, ("Nobody",)) == ""
 
 
+def test_new_big_takes_backup_big_minutes_first():
+    """h7i: an 18-mpg big for a 13-mpg wing: the 5 extra minutes come from the backup
+    bigs (lowest minutes first), not from the wings or the starters."""
+    v = view()
+    m, m_in, _ = pf.scenario(v, ("Wing Filler",), [arrival(rim_protection=1)])
+    after = dict(zip(v.names, m))
+    assert m_in[0] == 18 and after["Wing Filler"] == 0
+    assert after["Big Backup"] + after["Rim Backup"] == 21      # 26 - 5
+    assert after["G1"] == 34 and after["Sixth"] == 34
+    assert m.sum() + m_in.sum() == 240
+    txt = pf.minutes_text(v, ("Wing Filler",), [arrival(rim_protection=1)])
+    assert txt.startswith("New Guy 0 -> 18 (new); Wing Filler 13 -> 0 (leaves)")
+
+
 def test_change_text_lists_families_that_move():
-    v = view(HOU_BEFORE, HOU_PLAYERS)
-    txt = pf.change_text(v, ("Big Backup",), vec(rim_protection=19, finishing=15, size=19))
-    assert "Rim protection 0 -> 19 mpg (need -> moderate)" in txt
-    assert "Size" in txt and "Finishing" not in txt      # finishing moves only 2
+    v = view()
+    txt = pf.change_text(v, ("Wing Filler",), arrival(rim_protection=1, size=1))
+    # the new big plays 18; Big Backup (lowest-minute big, listed first) gives up 5
+    assert "Rim protection 13 -> 31 mpg (moderate -> ok)" in txt
+    assert "Finishing 13 -> 8 mpg (moderate)" in txt
+
+
+def test_trade_of_non_playing_players_changes_nothing():
+    """ChatGPT's acceptance test (2026-12-08): a deal that moves only players who don't
+    play, or picks, leaves the rotation as it was."""
+    bench = dict(HOU_BENCH, **{"Camp Guy": (0, "wing", {"shooting": 1})})
+    v = view(bench=bench)
+    m, m_in, cov = pf.scenario(v, ("Camp Guy",), [NOBODY])
+    assert np.allclose(m, v.base) and np.allclose(cov, v.before)
+    m, _, cov = pf.scenario(v, (), [])                   # picks only
+    assert np.allclose(m, v.base) and np.allclose(cov, v.before)
+    assert pf.minutes_text(v, ("Camp Guy",), [NOBODY]) == ""
+    assert pf.change_text(v, ("Camp Guy",), [NOBODY]) == ""
+
+
+def test_seller_side_gets_the_departures():
+    buyer, seller = view(), view()
+    arrivals = pf.departures(buyer, ("Big Backup",))
+    assert arrivals[0][0] == "Big Backup" and arrivals[0][2] == 13
+    txt = pf.change_text(seller, ("Rim Backup",), arrivals)
+    assert "Rim protection 13 -> 0 mpg (moderate -> need)" in txt
 
 
 def test_standout_only_above_the_floor():
@@ -123,7 +181,7 @@ def test_without_coverage_the_order_is_unchanged():
 
 
 def test_package_that_opens_a_thin_spot_ranks_lower():
-    v = view(HOU_BEFORE, HOU_PLAYERS)
+    v = view()
     r = av.okc_route(route_row(15_000_000), hou_budget(v), CY, AS_OF)
     assert r["send_out"] == "Wing Filler"         # sending the finisher would leave finishing
     assert r["leaves_thin"] == ""                 # a need; the wing costs nothing thin
@@ -132,35 +190,41 @@ def test_package_that_opens_a_thin_spot_ranks_lower():
 
 
 def test_forced_package_is_flagged_not_hidden():
-    players = dict(HOU_PLAYERS, **{"Wing Filler": vec(finishing=13)})
-    v = view(HOU_BEFORE, players)
+    v = view(bench=dict(HOU_BENCH, **{"Wing Filler": (13, "wing", {"finishing": 1})}))
+    v = dataclasses.replace(v, cuts=tuple(CUTS[f] if f != "finishing" else (13.0, 20.0, 36.0)
+                                          for f in FAM))
     r = av.okc_route(route_row(15_000_000), hou_budget(v), CY, AS_OF)
     assert r["route"] == av.ROUTE_MATCH
     assert r["leaves_thin"] == "Finishing"
 
 
 def test_trade_exception_route_loses_nobody():
-    b = dataclasses.replace(hou_budget(view(HOU_BEFORE, HOU_PLAYERS)),
+    b = dataclasses.replace(hou_budget(view()),
                             exceptions=(av.TradeException(10_000_000, date(2026, 7, 1), "TPE"),))
     r = av.okc_route(route_row(9_000_000), b, CY, AS_OF)
     assert r["route"] == av.ROUTE_TPE
     assert r["loses"] == "" and r["leaves_thin"] == ""
 
 
-def test_build_view_uses_real_minutes_not_trimmed_ones():
-    """Capela-like backup: the 240-minute trim leaves him at 0 in the needs step, but he
-    plays 13 mpg, and trading him costs those minutes."""
+def test_build_view_fits_the_rotation_to_240_without_zeroing_the_bench():
+    """Capela-like backup: the needs step's trim leaves the last man at 0; the scenario
+    baseline (h7i) keeps the top five and scales the rest, so he keeps some minutes."""
     cov = pd.DataFrame([{"team_slug": "hou", "horizon": "now", "family": f,
-                         "coverage": float(HOU_BEFORE[i]), "adequate_mpg": 24.0}
-                        for i, f in enumerate(FAM)])
-    rs = pd.DataFrame({"player_id": [1], "player_name": ["Rim Backup"], "pos_group": ["big"],
-                       "rim_protection": [87.0], "off_rebounding": [99.0],
-                       "off_evidence": ["Established"], "def_evidence": ["Established"]})
-    table = pd.DataFrame({"player_name": ["Rim Backup"], "nba_player_id": [1],
-                          "mpg_now": [13.2], "status": ["available"]})
+                         "coverage": 10.0, "adequate_mpg": 24.0} for f in FAM])
+    names = [f"S{i}" for i in range(8)] + ["Rim Backup"]
+    mins = [34, 33, 33, 32, 30, 24, 22, 20, 13.2]               # 241 + bench
+    rs = pd.DataFrame({"player_id": range(1, 10), "player_name": names,
+                       "pos_group": ["big"] * 9, "rim_protection": [0.0] * 8 + [87.0],
+                       "off_rebounding": [0.0] * 8 + [99.0],
+                       "off_evidence": "Established", "def_evidence": "Established"})
+    table = pd.DataFrame({"player_name": names, "nba_player_id": range(1, 10),
+                          "expected_mpg": mins, "status": "available"})
     v = pf.build_view("hou", cov, table, rs)
-    assert v.players["Rim Backup"][FAM.index("rim_protection")] == 13.2
-    assert v.players["Rim Backup"][FAM.index("size")] == 13.2
+    assert round(v.base.sum(), 6) == 240
+    assert list(v.base[:5]) == [34, 33, 33, 32, 30]               # top five keep theirs
+    rim = v.base[v.index["Rim Backup"]]
+    assert 0 < rim < 13.2
+    assert v.before[FAM.index("rim_protection")] == rim
     assert v.notes["Rim Backup"] == "offensive rebounding 99"
     assert pf.build_view("nobody", cov, table, rs) is None
 
@@ -223,8 +287,9 @@ def test_full_roster_with_nobody_to_waive_prefers_sending_a_player():
 
 
 def test_waived_player_counts_in_the_package_check():
-    players = dict(HOU_PLAYERS, **{"Vet Min": vec(finishing=13)})
-    v = view(HOU_BEFORE, players)
+    v = view(bench={"Vet Min": (13, "big", {"finishing": 1}),
+                    "Rim Backup": (13, "big", {"rim_protection": 1}),
+                    "Wing Filler": (13, "wing", {"shooting": 1})})
     out = (("Vet Min", 2_400_000, None),)
     b = full_budget(out, {"Vet Min": 9.0}, cov_view=v)
     r = av.okc_route(route_row(9_000_000), b, CY, AS_OF)

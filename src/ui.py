@@ -506,9 +506,16 @@ def star_row(r) -> str:
     tier = _text(r.get("star_tier"))
     if not tier:
         return ""
+    from src.big_swings import STAR_TIP
     price = _text(r.get("star_price"))
-    return (f'<div class="row loses"><b>{esc(tier)}</b>'
+    return (f'<div class="row loses"><b title="{esc(STAR_TIP)}">{esc(tier)}</b>'
             + (f" · price: {esc(price)}" if price else "") + "</div>")
+
+
+def minutes_lines(txt) -> list[str]:
+    """h7i: 'Isaiah Stewart 0 -> 19 (new)' -> 'Isaiah Stewart 0 → 19 (new)', one per line."""
+    t = _text(txt)
+    return [x.replace(" -> ", " → ") for x in t.split("; ")] if t else []
 
 
 def loses_row(r) -> str:
