@@ -42,6 +42,7 @@ import pandas as pd
 from src.availability import (KEEP_AVAILABLE, KEEP_PREFER, KEEP_UNTOUCHABLE, MANUAL_DIR,
                               Budget, _restriction_date, team_posture)
 from src.cap_config import CapYear, cap_year
+from src.postures import league_postures, posture_map, read_manual
 from src.cap_rules import TeamCap, TradeException, cap_position, luxury_tax
 from src.data_ingestion import PROCESSED_DIR, PROJECT_ROOT
 
@@ -52,6 +53,13 @@ KEEP_RULES = {
     "high_pick": 10,
     "rookie_mpg": 15.0,         # this year's first-rounder playing this much: prefer to keep
     "starter_minutes_rank": 5,  # top-N minutes on a team that isn't selling: prefer to keep
+    # h7f (Owen, 2026-12-08): a contender's rotation players go only in a bigger deal
+    "contender_rotation_rank": 8,
+    "contender_rotation_mpg": 18.0,
+    # h7f: sellers' core players by age. At the 2025-26 deadline sellers moved 3 of 8 core
+    # players aged 30+ (Davis, McCollum, Middleton) and none of 18 younger ones
+    "seller_veteran_age": 30,   # core player this old on a seller: available
+    "seller_young_age": 25,     # this young or younger: still untouchable; between: prefer
 }
 MANUAL_PREFIX = {"oklahoma-city-thunder": "okc"}   # teams with a hand-set keep-tiers file
 
@@ -63,10 +71,24 @@ def auto_tier(r: pd.Series, cy: CapYear, draft_year_now: int,
     """(tier, reason) for one player on his own team."""
     if "Poison pill" in str(r.get("trade_restriction") or ""):
         return KEEP_UNTOUCHABLE, "poison pill: can't be traded"
+    core = None
     if pd.notna(r.get("cap_hit")) and r["cap_hit"] >= rules["core_cap_share"] * cy.salary_cap:
-        return KEEP_UNTOUCHABLE, f"core contract (${r['cap_hit'] / 1e6:.1f}M)"
-    if pd.notna(r.get("minutes_rank")) and r["minutes_rank"] <= rules["core_minutes_rank"]:
-        return KEEP_UNTOUCHABLE, f"top-{int(r['minutes_rank'])} in minutes this season"
+        core = f"core contract (${r['cap_hit'] / 1e6:.1f}M)"
+    elif pd.notna(r.get("minutes_rank")) and r["minutes_rank"] <= rules["core_minutes_rank"]:
+        core = f"top-{int(r['minutes_rank'])} in minutes this season"
+    if core and r.get("posture") == "seller" and pd.notna(r.get("age")):
+        age = int(r["age"])
+        if age >= rules["seller_veteran_age"]:
+            return KEEP_AVAILABLE, f"{core}, but {age} on a seller"
+        if age > rules["seller_young_age"]:
+            return KEEP_PREFER, f"{core} on a seller, age {age}"
+    if core:
+        return KEEP_UNTOUCHABLE, core
+    if r.get("posture") == "buyer" and (
+            (pd.notna(r.get("minutes_rank"))
+             and r["minutes_rank"] <= rules["contender_rotation_rank"])
+            or (pd.notna(r.get("mpg_now")) and r["mpg_now"] >= rules["contender_rotation_mpg"])):
+        return KEEP_PREFER, "rotation player on a contender: only in a bigger deal"
     if (pd.notna(r.get("minutes_rank")) and r["minutes_rank"] <= rules["starter_minutes_rank"]
             and r.get("posture") in ("buyer", "middle")):
         return KEEP_PREFER, (f"top-{int(r['minutes_rank'])} in minutes on a team that "
@@ -175,8 +197,11 @@ def team_budget(slug: str, team_cap: pd.DataFrame, tiers: pd.DataFrame,
 
 
 def budgets_table(team_cap: pd.DataFrame, standings: pd.DataFrame, tiers: pd.DataFrame,
-                  exceptions: pd.DataFrame | None, cy: CapYear, as_of: date) -> pd.DataFrame:
+                  exceptions: pd.DataFrame | None, cy: CapYear, as_of: date,
+                  postures: pd.DataFrame | None = None) -> pd.DataFrame:
+    """``postures``: ``src.postures.league_postures`` (h7f); without it, win % as before."""
     pos = standings.set_index("team_slug")
+    pst = postures.set_index("team_slug") if postures is not None else None
     rows = []
     for slug in sorted(team_cap["team_slug"]):
         b = team_budget(slug, team_cap, tiers, exceptions, cy, as_of)
@@ -187,7 +212,12 @@ def budgets_table(team_cap: pd.DataFrame, standings: pd.DataFrame, tiers: pd.Dat
             "team_slug": slug,
             "record": (f"{int(pos.at[slug, 'wins'])}-{int(pos.at[slug, 'losses'])}"
                        if slug in pos.index else ""),
-            "posture": team_posture(win) if win is not None else "unknown",
+            "posture": (pst.at[slug, "posture"] if pst is not None and slug in pst.index
+                        else team_posture(win) if win is not None else "unknown"),
+            "posture_reason": (pst.at[slug, "posture_reason"]
+                               if pst is not None and slug in pst.index else ""),
+            "posture_source": (pst.at[slug, "posture_source"]
+                               if pst is not None and slug in pst.index else "win %"),
             "cap_position": cap_position(b.cap.cap_salary, b.cap.tax_salary,
                                          b.cap.apron_salary, cy),
             "cap_salary": b.cap.cap_salary, "apron_salary": b.cap.apron_salary,
@@ -226,9 +256,9 @@ def main(argv: list[str] | None = None) -> None:
     as_of = date.fromisoformat(str(current["as_of"].iloc[0]))
     roster = roster_table(salaries, current, opt(f"player_index_{args.season}.csv"),
                           args.season)
-    postures = dict(zip(standings["team_slug"], standings["win_pct"].map(team_posture)))
-    tiers = keep_tiers(roster, cy, args.season, postures=postures)
-    budgets = budgets_table(team_cap, standings, tiers, exceptions, cy, as_of)
+    pst = league_postures(standings, team_cap, cy, read_manual())     # h7f
+    tiers = keep_tiers(roster, cy, args.season, postures=posture_map(pst))
+    budgets = budgets_table(team_cap, standings, tiers, exceptions, cy, as_of, pst)
     tiers.to_csv(PROCESSED_DIR / f"keep_tiers_{args.season}.csv", index=False)
     budgets.to_csv(PROCESSED_DIR / f"budgets_{args.season}.csv", index=False)
     show = budgets.sort_values("room_to_line", ascending=False)
@@ -238,6 +268,13 @@ def main(argv: list[str] | None = None) -> None:
     print(show[["team_slug", "record", "posture", "cap_position", "room", "tpe",
                 "untouchable", "prefer_keep", "available", "avail",
                 "keep_source"]].to_string(index=False))
+    print("\nTeam postures (h7f):")
+    p = pst.assign(posture=pst["posture"].replace({"buyer": "contender"}))
+    for label in ("contender", "middle", "seller"):
+        g = p[p["posture"] == label]
+        print(f"  {label}: " + ", ".join(
+            f"{t}{' (by hand)' if src == 'manual' else ''}"
+            for t, src in zip(g["team_slug"], g["posture_source"])))
     print(f"\nWrote data/processed/budgets_{args.season}.csv and keep_tiers_{args.season}.csv")
 
 

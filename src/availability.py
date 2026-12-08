@@ -506,7 +506,8 @@ def build(team_slug: str, season: str, salaries, team_cap, current, last, standi
           budget: Budget, as_of: date, rules: dict = RULES,
           player_index: pd.DataFrame | None = None,
           deadline_moves: pd.DataFrame | None = None,
-          owner_tiers: pd.DataFrame | None = None) -> pd.DataFrame:
+          owner_tiers: pd.DataFrame | None = None,
+          postures: dict | None = None) -> pd.DataFrame:
     """``owner_tiers`` (market map): each player's keep tier on his own team. A player his
     team treats as untouchable is off the table; one it would rather keep is unlikely."""
     cy = cap_year(season)
@@ -515,6 +516,8 @@ def build(team_slug: str, season: str, salaries, team_cap, current, last, standi
                                .rank(ascending=False, method="first"))
     df = df[df["team_slug"] != team_slug].copy()
     df["posture"] = df["team_win_pct"].map(lambda w: team_posture(w, rules))
+    if postures:                       # h7f: standings + payroll + Owen's overrides
+        df["posture"] = df["team_slug"].map(postures).fillna(df["posture"])
     if player_index is not None and len(player_index):
         idx = player_index.drop_duplicates("player_id").set_index("player_id")
         df["draft_year"] = df["nba_player_id"].map(idx["draft_year"])

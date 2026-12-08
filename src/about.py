@@ -18,6 +18,12 @@ its reason next to it.
    who do that job, with injured players' minutes taken out. A **need** is a family where
    the team is in the league's bottom quarter *and* below an adequate level (for example
    a rim protector for half the game, two shooters on the floor all game).
+   Each team is labelled **contender**, **middle** or **seller** from how far it is from
+   the play-in line, its point differential and whether it pays the tax (a tax-paying team
+   isn't selling in December); a few labels are set by hand when the news says otherwise.
+   Contenders keep their rotation players unless the deal is a bigger one. Sellers make
+   their core players 30 and older available (at the 2025-26 deadline sellers moved 3 of
+   8 such players and none of 18 younger ones).
 3. **Realistic.** A player counts only if he can be traded now, his team would plausibly
    move him, the price isn't a real asset, and there's a legal way to take his salary in
    (matching salaries, a trade exception, or a two-way slot). This season's rookies and

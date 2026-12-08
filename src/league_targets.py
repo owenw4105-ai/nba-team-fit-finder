@@ -64,6 +64,9 @@ def load_inputs(season: str, last: str) -> dict:
          "pick_values": opt(f"pick_values_{season}.csv"),
          "coverage": opt(f"coverage_{season}.csv")}
     d["deal_sides"] = comp_pool(last)
+    budgets = opt(f"budgets_{season}.csv")      # h7f: postures set by src.league_budgets
+    d["postures"] = (dict(zip(budgets["team_slug"], budgets["posture"]))
+                     if budgets is not None and "posture" in budgets else None)
     return d
 
 
@@ -151,7 +154,8 @@ def build_team(slug: str, d: dict, tables: pd.DataFrame, season: str,
     hurt = injured(tables)
     a = av.build(slug, season, d["salaries"], d["team_cap"], d["current"], d["last"],
                  d["standings"], budget, as_of, player_index=d["player_index"],
-                 deadline_moves=d["deadline_moves"], owner_tiers=d["tiers"])
+                 deadline_moves=d["deadline_moves"], owner_tiers=d["tiers"],
+                 postures=d.get("postures"))
     a = mark_injured(a, hurt)
     a = cp.add_packages(a, d.get("pick_values"), slug, d.get("deal_sides"))
     needs = d["needs"][d["needs"]["team_slug"] == slug]

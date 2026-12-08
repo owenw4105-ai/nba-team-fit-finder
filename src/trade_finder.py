@@ -435,6 +435,12 @@ def standings(season="2026-27", folder: Path = PROCESSED_DIR) -> pd.DataFrame:
         if col not in s:
             s[col] = pd.NA
     s["posture"] = s["win_pct"].map(team_posture)
+    bp = folder / f"budgets_{season}.csv"       # h7f: the postures the targets used
+    if bp.exists():
+        b = pd.read_csv(bp)
+        if "posture" in b:
+            s["posture"] = s["team_slug"].map(dict(zip(b["team_slug"], b["posture"]))) \
+                .fillna(s["posture"])
     s["abbr"] = s["team_slug"].map(lambda t: TEAM_COLORS.get(t, ("",))[0])
     s["record"] = s["wins"].astype(str) + "-" + s["losses"].astype(str)
     return s.sort_values(["conference", "conference_rank"]).reset_index(drop=True)
