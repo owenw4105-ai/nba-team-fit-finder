@@ -57,6 +57,55 @@ ALPHA = 0.05
 FROZEN_DIR = PROCESSED_DIR / "freeze_2027-01"
 MANUAL = PROJECT_ROOT / "data" / "manual"
 
+# h7o: the frozen files and their required columns (src.freeze_export writes and checks them)
+SCHEMA = {
+    "snapshot_players": ["player_id", "player_name", "team", "games", "mpg"],
+    "needs": ["team", "family", "tier"],
+    "needs_sensitivity": ["team", "family", "tier"],
+    "family_scores": ["player_id"],
+    "pools": ["buyer", "player_id", "rank_need", "rank_pie"],
+    "move": ["player_id", "team", "move_likelihood", "keep_tier", "contract_rule"],
+    "lists": ["buyer", "player_id", "list_rank", "verified"],
+    "stars": ["player_id", "team", "label"],
+    "postures": ["team", "posture"],
+}
+REQUIRED = ("snapshot_players", "needs", "family_scores", "pools", "move", "postures")
+META_KEYS = ("season", "window_start", "window_end", "scoring_date")
+SCORING_CONFIG = {"seed": SEED, "n_shuffles": N_SHUFFLES, "n_sims": N_SIMS, "n_boot": N_BOOT,
+                  "strong_score": STRONG, "real_mpg": REAL_MPG,
+                  "scored_min_games": SCORED_MIN_GAMES, "alpha": ALPHA,
+                  "p_value": "(b + 1) / (B + 1)", "adjustment": "Holm, 3 main tests"}
+
+
+def receipt_path(folder: Path) -> Path:
+    """h7o: the publication receipt sits next to the frozen folder, never inside it."""
+    return folder.parent / f"{folder.name}.receipt.json"
+
+
+def sha256(path: Path) -> str:
+    import hashlib
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def frozen_hashes(folder: Path) -> dict:
+    return {p.name: sha256(p) for p in sorted(folder.iterdir()) if p.is_file()}
+
+
+def read_receipt(folder: Path) -> dict | None:
+    """The receipt, after checking every frozen file still has the hash it was published
+    with. Any mismatch stops the scoring."""
+    p = receipt_path(folder)
+    if not p.exists():
+        return None
+    r = json.loads(p.read_text())
+    now = frozen_hashes(folder)
+    bad = sorted(k for k, v in r["prediction_hashes"].items() if now.get(k) != v)
+    extra = sorted(set(now) - set(r["prediction_hashes"]))
+    if bad or extra:
+        raise SystemExit(f"Frozen files don't match the publication receipt: changed {bad}, "
+                         f"not in the receipt {extra}. Scoring stopped.")
+    return r
+
 
 # --- statistics (pure) ----------------------------------------------------------------------
 
@@ -442,10 +491,11 @@ def _rd(folder: Path, name: str) -> pd.DataFrame | None:
 
 def load_frozen(folder: Path = FROZEN_DIR) -> dict:
     meta = json.loads((folder / "freeze_meta.json").read_text())
-    f = {k: _rd(folder, f"{k}.csv") for k in
-         ("snapshot_players", "needs", "needs_sensitivity", "family_scores", "pools", "move",
-          "lists", "stars", "postures")}
-    return {"meta": meta, **f}
+    receipt = read_receipt(folder)
+    if receipt:                                 # h7o: published_at lives in the receipt
+        meta = {**meta, "published_at": receipt["published_at"]}
+    f = {k: _rd(folder, f"{k}.csv") for k in SCHEMA}
+    return {"meta": meta, "receipt": receipt, **f}
 
 
 def score(f: dict, trades_all: pd.DataFrame, alias: dict | None = None, seed: int = SEED,

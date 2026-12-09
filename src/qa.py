@@ -170,9 +170,7 @@ def check_trades(f: dict, rep: Report) -> None:
             continue
         for r in df.itertuples():
             buyer, seller = r.buyer, r.team_slug
-            flagged = bool(str(getattr(r, "unverified", "") or "")) or \
-                "rotation player" in str(getattr(r, "other_note", "") or "") or \
-                "no end-of-bench" in str(getattr(r, "roster_note", "") or "")
+            flagged = card_flagged(r)
             ex = f"{buyer} gets {r.player_name} ({seller})"
             sent, back = names(r.send_out), names(getattr(r, "returns", ""))
             waived, their = names(r.waive), names(getattr(r, "other_waive", ""))
@@ -217,6 +215,16 @@ def check_trades(f: dict, rep: Report) -> None:
             for n in waived:
                 if (buyer, n) not in end_of_bench:
                     rep.hit(f"{label}: waived player isn't end of bench", f"{ex}: {n}")
+
+
+def card_flagged(r) -> bool:
+    """A card the app already flags: unverified roster count, or a roster it can't fit
+    (h7o: shared with src.freeze_export so the exported 'verified' status can't drift)."""
+    def txt(k):
+        v = getattr(r, k, "")
+        return "" if v is None or (isinstance(v, float) and pd.isna(v)) else str(v)
+    return bool(txt("unverified")) or "rotation player" in txt("other_note") or \
+        "no end-of-bench" in txt("roster_note")
 
 
 def check_picks(f: dict, rep: Report) -> None:
