@@ -2,11 +2,11 @@
 
 **A trade-deadline market map for all 30 NBA teams.** For each team it shows where the rotation is thin, which players it could realistically get, and a trade package that passes the salary-cap checks built into the tool. The Oklahoma City Thunder is the case study.
 
-**Live app:** [LIVE_APP_URL](LIVE_APP_URL)
+**Live app:** [nba-team-fit-finder.streamlit.app](https://nba-team-fit-finder.streamlit.app/?team=oklahoma-city-thunder) (opens on OKC; pick any team from the logo strip). The free host sleeps when idle, so the first load can take a few seconds.
 
 > **Status (December 2026):** development is complete and frozen. On **January 15, 2027**, before the February 11 trade deadline, the tool's predictions will be frozen with a public timestamp. On **February 25** they'll be scored against the trades that actually happen, using rules fixed in advance. No predictive accuracy is claimed until then.
 
-![Targets page for OKC: thin spots in the rotation and realistic targets](docs/screenshots/targets.png)
+<!-- screenshot: ![Targets page for OKC: thin spots in the rotation and realistic targets](docs/screenshots/targets.png) -->
 
 ## What it does
 
@@ -16,9 +16,11 @@
 - **Big swings.** Sellers' veteran core players who fit a contender, with the picks the buyer could add.
 - **Team and player pages.** Roster tiles with role scores, a pick grid, standings, and a player pop-up with percentiles, season stats and a trade preview.
 
+<!-- screenshots:
 | Team page | Trade preview |
 |---|---|
 | ![Team page: roster tiles, picks and standings](docs/screenshots/team.png) | ![Player pop-up with the trade preview](docs/screenshots/trade.png) |
+-->
 
 **Packages are hypothetical.** They pass the checks the tool implements. They aren't a guarantee of league approval, and they aren't predictions of what will happen. Trade bonuses, base-year compensation, cash and three-team routes aren't modeled.
 
