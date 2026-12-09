@@ -43,7 +43,8 @@ from src.data_ingestion import PROCESSED_DIR, PROJECT_ROOT
 
 MANUAL_DIR = PROJECT_ROOT / "data" / "manual"
 ROTATION_SIZE = 9
-MAX_MINUTES = 34.0          # cap one player's expected minutes
+MAX_MINUTES = 40.0          # sanity cap on one player's expected minutes (h7k: was 34,
+                            # which cut starters like Jokic who average 37)
 MIN_GAMES_NOW = 8           # games this season to use this season's minutes (role on THIS team)
 MIN_GAMES_LAST = 20         # otherwise last season's, if he played enough then
 NOT_A_ROLE = {"Not enough data", "No standout activity", "Role player (no clear role)", ""}

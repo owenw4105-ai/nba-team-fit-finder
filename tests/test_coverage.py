@@ -26,20 +26,33 @@ def test_credit_ramp():
     assert list(c[:5]) == [0, 0, 0.5, 1, 1] and np.isnan(c.iloc[5])
 
 
-def test_team_minutes_availability_and_bench_trim():
+def test_h7c_trim_availability_and_bench_trim():
+    """The trim the backtest was run with, kept exactly (h7k)."""
     t = table([(1, "A", 34, "available"), (2, "B", 30, "out_short"), (3, "C", 20, "out_long")])
-    m = cv.team_minutes(t, "now")
+    m = cv.team_minutes_h7c(t, "now")
     assert list(m) == [34, 22.5, 0]
     big = table([(i, str(i), 30, "available") for i in range(9)])       # 270 minutes
-    m = cv.team_minutes(big, "full_health")
+    m = cv.team_minutes_h7c(big, "full_health")
     assert m.sum() == pytest.approx(240) and m.iloc[-1] == 0 and m.iloc[0] == 30
+
+
+def test_team_minutes_is_the_rotation_baseline():
+    """h7k: one baseline for the whole app (src.rotation)."""
+    big = table([(i, str(i), 30, "available") for i in range(9)])       # 270 minutes
+    m = cv.team_minutes(big, "full_health")
+    assert m.sum() == pytest.approx(240)
+    assert list(m.iloc[:5]) == [30] * 5 and (m.iloc[5:] > 0).all()     # bench scaled
+    short = table([(i, str(i), 30, "available") for i in range(7)] +  # 210, one out
+                  [(9, "Hurt", 30, "out_long")])
+    m = cv.team_minutes(short, "now")
+    assert m.sum() == pytest.approx(238) and m.iloc[-1] == 0          # 34 cap each
 
 
 def test_family_score_is_best_role_so_minutes_count_once():
     fs = cv.family_scores(pd.DataFrame([rs_row(1, spot_up=80.0, movement=75.0)]))
     assert fs.loc[1, "shooting"] == 80.0
     t = table([(1, "A", 30, "available")])
-    cov = cv.team_coverage(t, fs, "now").set_index("family")
+    cov = cv.team_coverage(t, fs, "now", cv.team_minutes_h7c).set_index("family")
     assert cov.loc["shooting", "coverage"] == 30.0           # not 60
     assert "Spot-up 30 · Movement 30" in cov.loc["shooting", "breakdown"]
 
@@ -48,7 +61,7 @@ def test_size_counts_bigs_and_positionless_roles_are_zero_not_missing():
     fs = cv.family_scores(pd.DataFrame([rs_row(1, "big", rim_protection=70.0),
                                         rs_row(2, "guard", point_of_attack=70.0)]))
     t = table([(1, "Big", 20, "available"), (2, "Guard", 30, "available")])
-    cov = cv.team_coverage(t, fs, "now").set_index("family")
+    cov = cv.team_coverage(t, fs, "now", cv.team_minutes_h7c).set_index("family")
     assert cov.loc["size", "coverage"] == 20.0
     assert cov.loc["rim_protection", "coverage"] == 20.0
     assert cov.loc["rim_protection", "thin_share"] == 0      # the guard isn't "missing"

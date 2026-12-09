@@ -14,9 +14,8 @@ arrivals get their likely minutes and the rest of the rotation gives or takes mi
 position group first. Before h7i nobody else's minutes moved (a shortcut).
 
 * **Coverage** = each player's projected minutes x his family credit (``coverage.credit``).
-* **Before / after** both use ``src.rotation``, so a card never compares two different
-  minute models. These numbers can differ a little from the Team page's thin spots, which
-  keep the needs step's minutes until the January freeze.
+* **Before / after** both use ``src.rotation``, the same baseline as the Team page's thin
+  spots since h7k, so the "before" on a card is the team as the Team page shows it.
 * **Tier** before and after against the league's current cuts (``coverage.tier_cuts``),
   frozen: other teams aren't re-ranked. A family that goes ok -> moderate, moderate ->
   need or ok -> need is **hurt**.
@@ -148,16 +147,23 @@ def build_view(slug: str, coverage: pd.DataFrame, table: pd.DataFrame,
     return make_view(names, credit, raw, groups, cuts, notes, fs, group_of)
 
 
-def target_arrival(view: CoverageView, r: pd.Series) -> Arrival:
-    """The target as an arrival: his credit, likely minutes for the buyer
-    (``src.targets.player_minutes``, 12-30) and position group."""
+def target_arrival(view: CoverageView, r: pd.Series,
+                   home: CoverageView | None = None) -> Arrival:
+    """The target as an arrival: his credit, starting minutes and position group. h7k: he
+    starts at his minutes in his own team's baseline (``home``), the same number the rest
+    of the app uses for him; without it, his likely minutes (``src.targets.player_minutes``,
+    12-30). He can pick up more in the reshuffle (``src.rotation``)."""
     from src.targets import player_minutes
     pid = pd.to_numeric(r.get("nba_player_id"), errors="coerce")
     row = (view.scores.loc[int(pid)] if view.scores is not None and pd.notna(pid)
            and int(pid) in view.scores.index else None)
     group = view.group_of.get(int(pid), "") if pd.notna(pid) else ""
-    return (r.get("player_name", "new player"), credit_row(row),
-            player_minutes(r.get("mpg_now"), r.get("mpg_last")), group)
+    name = r.get("player_name", "new player")
+    if home is not None and name in home.index:
+        start = float(home.base[home.index[name]])
+    else:
+        start = player_minutes(r.get("mpg_now"), r.get("mpg_last"))
+    return (name, credit_row(row), start, group)
 
 
 # kept for older callers and tests: the target's coverage at his likely minutes
@@ -250,7 +256,9 @@ def minutes_text(view: CoverageView, names, arrivals) -> str:
     arr = _as_list(arrivals)
     m, m_in, _ = scenario(view, names, arr)
     leaving = set(names)
-    rows = [(a[0], 0.0, x, "new") for a, x in zip(arr, m_in) if x >= MINUTES_SHOWN]
+    rows = [(a[0], 0.0, x, "new" + (f"; expanded role, up from {a[2]:.0f}"
+                                     if x - a[2] >= rot.EXPANDED_ROLE else ""))
+            for a, x in zip(arr, m_in) if x >= MINUTES_SHOWN]
     for n, b0, b1 in zip(view.names, view.base, m):
         if abs(b1 - b0) >= MINUTES_SHOWN:
             rows.append((n, b0, b1, "leaves" if n in leaving else ""))
@@ -260,7 +268,8 @@ def minutes_text(view: CoverageView, names, arrivals) -> str:
 
 
 def departures(view: CoverageView, names) -> list:
-    """The buyer's outgoing players as arrivals on the other team (their own minutes)."""
+    """A team's outgoing players as arrivals on the other team, starting at their minutes
+    in this team's baseline (h7k)."""
     idx = view.index
-    return [(n, view.credit[idx[n]], float(view.raw[idx[n]]), view.groups[idx[n]])
+    return [(n, view.credit[idx[n]], float(view.base[idx[n]]), view.groups[idx[n]])
             for n in names if n in idx]

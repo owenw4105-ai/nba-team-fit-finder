@@ -58,11 +58,14 @@ to fit the extra player too (an open spot, or someone at the end of its bench to
 packages it can't fit rank lower and are flagged.
 
 ### What happens to the minutes
-The "If this trade happens" tab estimates both teams' minutes after the deal: players
-leaving drop out, the new player gets his likely minutes, and the rest of the rotation
-gives up or picks up minutes, same position first, nobody above 34 or more than 8 over his
-own. The role coverage before and after on cards and in that tab uses those minutes. It's
-an estimate, not a coaching prediction, and it doesn't change the thin spots or rankings.
+Every part of the app uses one rotation per team: each player's minutes per game, fitted
+to 240 (the top five keep theirs; every bench player gives up the same number of minutes,
+since per-game minutes add up to more than 240 when players miss games). The thin spots,
+the rankings and the trade views all start from it. After a deal, players leaving drop
+out, a new player starts at his minutes on his old team, and the rotation, new players
+included, gives up or picks up minutes, same position first, nobody raised above 34 or
+more than 8 over his own. It's an estimate, not a coaching prediction. (The 2025-26
+backtest keeps the older minutes rule it was run with, so its result stays as published.)
 
 ### Big swings and "Could sell"
 The main lists only hold players a team could get cheaply. Sellers' core players aged 26

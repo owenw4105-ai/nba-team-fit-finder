@@ -395,12 +395,14 @@ def player_body(kind: str):
             changes = ui.coverage_change_lines({"coverage_change": row.get("seller_change")})
             if changes:
                 st.markdown("Role coverage, now → after:  \n" + "  \n".join(changes))
-        st.caption("Estimated minutes, not a coaching prediction. Players leaving drop out; "
-                   "the new player gets his likely minutes (12-30); the rest of the rotation "
-                   "gives up or picks up minutes, same position first, nobody above 34 or "
-                   "more than 8 over his own. Coverage = minutes x role credit; tiers use "
-                   "today's league cutoffs. These can differ a little from the thin spots "
-                   "above, which keep the needs step's minutes until the January freeze.")
+        st.caption("Estimated minutes, not a coaching prediction. Both teams start from the "
+                   "same 240-minute rotation the thin spots above use. Players leaving drop "
+                   "out; a new player starts at his minutes on his old team; the rest of the "
+                   "rotation, new players included, gives up or picks up minutes, same "
+                   "position first, nobody raised above 34 or more than 8 over his own. "
+                   "'Expanded role' marks a new player projected 5+ minutes above his old "
+                   "role. Coverage = minutes x role credit; tiers use today's league "
+                   "cutoffs.")
         warn = ui.thin_warning(row)
         if warn:
             st.warning(warn)

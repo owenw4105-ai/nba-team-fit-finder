@@ -431,7 +431,8 @@ def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
             "waive": "", "waive_note": "", "other_waive": "", "other_note": "",
             "minutes_change": "", "seller_change": "", "seller_minutes": ""}
     view = b.coverage
-    gain = pf.target_arrival(view, r) if view is not None else None   # h7i: an arrival
+    gain = (pf.target_arrival(view, r, b.other_views.get(r.get("team_slug")))
+            if view is not None else None)                     # h7i/h7k: an arrival
     hurt_cache: dict = {}
     cut_cache: dict = {}
 

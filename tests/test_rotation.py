@@ -8,12 +8,17 @@ def g(*xs):
     return np.array(xs, dtype=object)
 
 
-def test_baseline_keeps_the_top_five_and_scales_the_bench():
+def test_baseline_keeps_the_top_five_and_cuts_the_bench_equally():
     raw = np.array([34, 33, 33, 32, 30, 24, 22, 20, 13.0])         # 241
     m = rot.baseline(raw, g(*["big"] * 9))
     assert round(m.sum(), 9) == 240
     assert list(m[:5]) == [34, 33, 33, 32, 30]
-    assert (m[5:] > 0).all() and m[8] < 13                        # nobody zeroed
+    assert np.allclose(raw[5:] - m[5:], 0.25)                     # 1 minute over, 4 share
+    raw = np.array([36, 35, 34, 33, 32, 31, 30, 29, 18, 15, 15.0])  # Orlando-like, 308
+    m = rot.baseline(raw, g(*["wing"] * 11))
+    assert round(m.sum(), 6) == 240 and list(m[:5]) == [36, 35, 34, 33, 32]
+    assert m[5] > m[6] > m[7] > 10                                # order kept, not zeroed
+    assert np.allclose(raw[5:8] - m[5:8], raw[5] - m[5])          # same cut each
 
 
 def test_baseline_fills_a_short_rotation_within_limits():

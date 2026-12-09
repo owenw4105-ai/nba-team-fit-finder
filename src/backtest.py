@@ -137,7 +137,9 @@ def rosters() -> pd.DataFrame:
 
 
 def needs_feb4(tables: pd.DataFrame, rs: pd.DataFrame) -> pd.DataFrame:
-    cov = cv.league_coverage(tables, rs)
+    # h7k: the app moved to src.rotation's baseline; the backtest keeps the trim it was
+    # run with, so its published result reruns exactly
+    cov = cv.league_coverage(tables, rs, minutes_fn=cv.team_minutes_h7c)
     cov = cov[~cov["family"].isin(EXCLUDED_FAMILIES)]
     return cov[cov["horizon"] == "now"].reset_index(drop=True)
 

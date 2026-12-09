@@ -232,7 +232,7 @@ def expand(row, budget: av.Budget, d: dict, season: str, cy) -> dict:
     other = budget.other_views.get(seller)
     cut = tuple(x for x in ok["waive"].split(" + ") if x)
     if view is not None:
-        star = pf.target_arrival(view, row)
+        star = pf.target_arrival(view, row, other)
         back = pf.departures(other, returns) if other is not None else []
         arrivals = [star] + back
         gone = tuple(sent) + cut

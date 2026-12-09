@@ -5,8 +5,9 @@ For each team, each **role family** and each horizon (right now / everyone healt
 
 1. **Expected minutes**: the player's minutes per game in his role on this team
    (``src.needs.expected_minutes``) times an **availability factor** (``AVAILABILITY``:
-   healthy 1.0, out but back soon 0.75, out long-term 0). If the team's minutes add up
-   to more than 240 a night, the end of the bench gives them up first.
+   healthy 1.0, out but back soon 0.75, out long-term 0), fitted to 240 a night by
+   ``src.rotation.baseline`` (h7k; before that the end of the bench lost its minutes
+   first and short rotations stayed short).
 2. **Coverage** (minutes a night): each player's minutes x his credit in the family,
    where credit = (score - 45) / 20, clipped to 0-1. A player scoring 65+ counts fully,
    45 or less not at all, 55 half. A player's family score is his best role score in it.
@@ -158,23 +159,41 @@ def specialists(t: pd.DataFrame, fs: pd.DataFrame, mins: pd.Series, fam: str
     return " · ".join(parts) + " mpg", ("limited: " + ", ".join(thin)) if thin else ""
 
 
-def team_minutes(t: pd.DataFrame, horizon: str) -> pd.Series:
-    """Expected minutes a night for each player in one horizon, at most 240 in all. When
-    there are more than 240 (everyone healthy), the end of the bench loses them first:
-    the players with the most minutes keep theirs."""
+def raw_minutes(t: pd.DataFrame, horizon: str) -> pd.Series:
+    """Expected minutes x availability (everyone at full minutes for full health)."""
     if horizon == "full_health":
-        m = t["expected_mpg"].fillna(0).astype(float)
-    else:
-        m = t["expected_mpg"].fillna(0) * t["status"].map(AVAILABILITY).fillna(1.0)
+        return t["expected_mpg"].fillna(0).astype(float)
+    return (t["expected_mpg"].fillna(0) * t["status"].map(AVAILABILITY).fillna(1.0)
+            ).astype(float)
+
+
+def team_minutes(t: pd.DataFrame, horizon: str) -> pd.Series:
+    """Minutes a night for each player in one horizon: ``src.rotation.baseline`` (h7k),
+    the same baseline the trade views use. 240 in all when it can be: above 240 the top
+    five keep theirs and every bench player gives up the same minutes; below it the
+    rotation picks up the rest."""
+    from src.rotation import baseline
+    m = raw_minutes(t, horizon)
+    return pd.Series(baseline(m.to_numpy(), np.array([""] * len(m), dtype=object)),
+                     index=m.index)
+
+
+def team_minutes_h7c(t: pd.DataFrame, horizon: str) -> pd.Series:
+    """The trim the h7c backtest was run with (before h7k): above 240 the end of the bench
+    loses its minutes first; below 240 nothing is added. Kept so the backtest's published
+    result can be rerun exactly; nothing else uses it."""
+    m = raw_minutes(t, horizon)
     order = m.sort_values(ascending=False, kind="mergesort")
     before = order.cumsum() - order
     trimmed = order.clip(upper=(TEAM_MINUTES - before).clip(lower=0))
     return trimmed.reindex(m.index)
 
 
-def team_coverage(t: pd.DataFrame, fs: pd.DataFrame, horizon: str) -> pd.DataFrame:
-    """One row per family for one team table (src.needs.team_table + status)."""
-    mins = team_minutes(t, horizon)
+def team_coverage(t: pd.DataFrame, fs: pd.DataFrame, horizon: str,
+                  minutes_fn=None) -> pd.DataFrame:
+    """One row per family for one team table (src.needs.team_table + status).
+    ``minutes_fn``: ``team_minutes`` (default) or ``team_minutes_h7c`` for the backtest."""
+    mins = (minutes_fn or team_minutes)(t, horizon)
     pid = pd.to_numeric(t["nba_player_id"], errors="coerce")
     rows = []
     known = pid.map(fs["pos_group"]).notna() if "pos_group" in fs else pd.Series(
@@ -260,13 +279,14 @@ def tier_for(value: float, cuts: tuple[float, float, float]) -> str:
     return "moderate" if value <= cut_mod else "ok"
 
 
-def league_coverage(tables: pd.DataFrame, rs: pd.DataFrame) -> pd.DataFrame:
+def league_coverage(tables: pd.DataFrame, rs: pd.DataFrame,
+                    minutes_fn=None) -> pd.DataFrame:
     """Coverage and tiers for every team (``tables`` from ``src.needs.build_league``)."""
     fs = family_scores(rs)
     parts = []
     for slug, t in tables.groupby("team_slug", sort=True):
         for h in HORIZONS:
-            parts.append(team_coverage(t, fs, h).assign(team_slug=slug))
+            parts.append(team_coverage(t, fs, h, minutes_fn).assign(team_slug=slug))
     return assign_tiers(pd.concat(parts, ignore_index=True))
 
 
