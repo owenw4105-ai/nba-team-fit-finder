@@ -1,629 +1,629 @@
-holder,year,round,original,status,method,approx,p_pick,exp_slot,value,tradable,trade_note,note
-ATL,2027,1,ATL,owed,owed,False,0.0,,0.0,False,,Owed to SAS
-ATL,2027,1,MIL,conditional,pool,False,1.0,8.0,50.47,True,,Conditional | Least favorable of MIL and NOP then other to NOP (via NOP)
-ATL,2027,2,ATL,owned,owned,False,1.0,51.4,3.24,True,,Owned | (via BOS to MEM to POR)
-ATL,2028,1,ATL,conditional,fallback,True,1.0,18.0,29.55,True,,Conditional | More favorable of (i) ATL and less favorable (ii) CLE and UTA then other to CLE (via ATL swap for CLE or UTA)
-ATL,2028,2,ATL,owed,owed,False,0.0,,0.0,False,,Owed to BKN | (via GSW)
-ATL,2029,1,ATL,owned,owned,False,1.0,16.6,30.18,True,,Owned
-ATL,2029,2,ATL,owed,owed,False,0.0,,0.0,False,,Owed to CHA | More favorable of ATL and MIA the other to OKC (via OKC)
-ATL,2029,2,CLE,owned,owned,False,1.0,45.2,3.27,True,,Owned
-ATL,2030,1,ATL,owned,owned,False,1.0,15.6,29.89,True,,Owned
-ATL,2030,2,ATL,owed,owed,False,0.0,,0.0,False,,Owed to OKC
-ATL,2030,2,NYK,owned,owned,False,1.0,45.5,3.02,True,,Owned | (via POR)
-ATL,2031,1,ATL,owned,owned,False,1.0,15.5,28.0,True,,Owned
-ATL,2031,2,ATL,owed,owed,False,0.0,,0.0,False,,Owed to OKC | Most favorable of ATL and HOU 31-55 (or just ATL if HOU 56-60) (via ATL)
-ATL,2032,1,ATL,owned,owned,False,1.0,15.4,26.28,True,,Owned
-ATL,2032,2,ATL,conditional,pool,False,1.0,50.7,2.3,True,,Conditional | Least favorable of ATL and LAL then other to OKC (via ATL)
-ATL,2033,1,ATL,owned,owned,False,1.0,15.4,24.39,True,,Owned
-ATL,2033,2,ATL,owned,owned,False,1.0,45.4,2.43,True,,Owned
-ATL,2033,2,SAC,owned,owned,False,1.0,45.4,2.43,True,,Owned
-BKN,2027,1,BKN,swap,swap,False,1.0,26.8,17.6,True,,"Swap rights | Rights: BKN, HOU | Or swap with HOU (via HOU swap for BKN)"
-BKN,2027,1,HOU,swap,swap (counted on own pick),False,0.0,,0.0,False,,"Swap rights | Rights: HOU, BKN | Or swap with BKN (via HOU swap for BKN)"
-BKN,2027,1,NYK,owned,owned,False,1.0,17.1,28.77,True,,Owned
-BKN,2027,2,BKN,owed,owed,False,0.0,,0.0,False,,Owed to WAS | More favorable of BKN and DAL to WAS then other to DET
-BKN,2028,1,BKN,conditional,pool,False,1.0,8.1,51.12,True,,"Conditional | Two most favorable of BKN, PHI 9-30 and PHX (via BKN swap for PHX) Or swap with NYK"
-BKN,2028,1,NYK,swap,swap (counted on own pick),False,0.0,,0.0,False,,"Swap rights | Rights: NYK, BKN | Or swap with BKN (via BKN swap for NYK)"
-BKN,2028,1,PHI,conditional,range,False,0.894,21.8,19.31,True,,"Conditional | Rights: PHI, BKN | If 1-8 or LAC or BOS (via BOS swap for LAC or PHI 1-8) | If 9-30"
-BKN,2028,2,ATL,owned,owned,False,1.0,48.1,3.28,True,,Owned | (via GSW)
-BKN,2028,2,BKN,owned,owned,False,1.0,41.7,3.79,True,,Owned
-BKN,2028,2,MEM,owned,owned,False,1.0,48.8,3.22,True,,Owned | (via PHX)
-BKN,2028,2,PHI,conditional,fallback,True,0.5,50.1,1.56,True,,"Conditional | Rights: PHI, BKN | PHI pick if PHI conveys second 1st to BKN by 2028; BKN pick if PHI does not convey second 1st to BKN by 2028"
-BKN,2029,1,BKN,owned,owned,False,1.0,13.9,35.15,True,,Owned
-BKN,2029,1,HOU,conditional,pool,False,1.0,24.0,17.79,True,,Conditional | Least favorable of DAL HOU and PHX then others to HOU
-BKN,2029,1,NYK,owned,owned,False,1.0,15.8,31.55,True,,Owned
-BKN,2029,2,BKN,owned,owned,False,1.0,43.8,3.37,True,,Owned
-BKN,2029,2,DAL,owned,owned,False,1.0,45.8,3.22,True,,Owned
-BKN,2029,2,GSW,owned,owned,False,1.0,45.8,3.22,True,,Owned
-BKN,2029,2,MEM,owned,owned,False,1.0,47.0,3.13,True,,Owned | (via PHX)
-BKN,2030,1,BKN,owned,owned,False,1.0,15.4,30.43,True,,Owned
-BKN,2030,2,BKN,owned,owned,False,1.0,45.4,3.02,True,,Owned
-BKN,2030,2,BOS,owned,owned,False,1.0,45.4,3.02,True,,Owned | (via HOU)
-BKN,2030,2,DAL,owned,owned,False,1.0,45.6,3.01,True,,Owned | (via BOS to MEM)
-BKN,2030,2,LAL,owned,owned,False,1.0,45.6,3.01,True,,Owned
-BKN,2031,1,BKN,owned,owned,False,1.0,15.5,28.16,True,,Owned
-BKN,2031,1,NYK,owned,owned,False,1.0,15.1,28.79,True,,Owned
-BKN,2031,2,BKN,owned,owned,False,1.0,45.4,2.81,True,,Owned
-BKN,2031,2,LAL,owned,owned,False,1.0,45.5,2.8,True,,Owned
-BKN,2032,1,BKN,owned,owned,False,1.0,15.4,26.2,True,,Owned
-BKN,2032,1,DEN,owned,owned,False,1.0,15.5,25.9,True,,Owned
-BKN,2032,2,BKN,owned,owned,False,1.0,45.4,2.61,True,,Owned
-BKN,2032,2,DEN,owned,owned,False,1.0,45.5,2.61,True,,Owned
-BKN,2032,2,MIA,owned,owned,False,1.0,45.4,2.61,True,,Owned
-BKN,2032,2,TOR,owned,owned,False,1.0,45.8,2.59,True,,Owned
-BKN,2033,1,BKN,owned,owned,False,1.0,15.5,24.26,True,,Owned
-BKN,2033,2,BKN,owned,owned,False,1.0,45.4,2.43,True,,Owned
-BOS,2027,1,BOS,owned,owned,False,1.0,22.3,21.84,True,,Owned
-BOS,2027,2,BOS,owed,owed,False,0.0,,0.0,False,,Owed to WAS | More favorable of BKN and DAL to WAS then other to DET
-BOS,2028,1,BOS,swap,swap,True,1.0,24.2,19.08,True,,"Swap rights | Rights: BOS, SAS | If 1 | Or swap 2-30 with SAS (via SAS swap for BOS)"
-BOS,2028,1,LAC,owned,owned,False,1.0,11.2,43.88,True,,Owned | (via PHI)
-BOS,2028,1,SAS,swap,swap (counted on own pick),True,0.0,,0.0,False,,"Swap rights | Rights: SAS, BOS | Or swap with BOS 2-30 (via SAS swap for BOS)"
-BOS,2028,2,BOS,owed,owed,False,0.0,,0.0,False,,"Owed to SAS, NYK | If 31-45 if BOS is 1 in 2028 | If 46-60 (via ORL to PHX)"
-BOS,2028,2,MIL,conditional,pool,False,1.0,36.3,4.23,True,,"Conditional | Most favorable of GSW, MIL and OKC (via BKN to HOU to OKC to PHI)"
-BOS,2029,1,BOS,owed,owed,False,0.0,,0.0,False,,"Owed to POR | Most and least favorable of BOS, MIL and POR to POR then other to WAS (via BOS to POR; via MIL to POR; via POR to WAS)"
-BOS,2029,2,BOS,owed,owed,False,0.0,,0.0,False,,Owed to OKC
-BOS,2030,1,BOS,owned,owned,False,1.0,15.4,30.44,False,Stepien rule: no sure first in the next or previous draft,Owned
-BOS,2030,2,BOS,owed,owed,False,0.0,,0.0,False,,Owed to BKN | (via HOU)
-BOS,2030,2,CHA,conditional,range,False,0.159,57.9,0.34,True,,"Conditional | Rights: CHA, BOS | If 30-55 | If 56-60"
-BOS,2030,2,WAS,conditional,pool,False,1.0,37.8,3.55,True,,"Conditional | Most favorable of PHX, POR and WAS then others to PHI and WAS (via PHI)"
-BOS,2031,1,BOS,owned,owned,False,1.0,15.7,27.42,True,,Owned
-BOS,2031,1,PHI,owned,owned,False,1.0,15.6,27.82,True,,Owned
-BOS,2031,2,BOS,conditional,pool,False,1.0,50.6,2.48,True,,Conditional | Less favorable of BOS and CLE then other to UTA (via CLE to ATL to BOS)
-BOS,2031,2,HOU,conditional,pool,True,1.0,40.2,3.15,True,,"Conditional | Rights: HOU, BOS | Least favorable of HOU 31-55 and ATL (via ATL swap for HOU) | If 56-60"
-BOS,2032,1,BOS,owned,owned,False,1.0,15.5,26.04,True,,Owned | FROZEN PICK
-BOS,2032,2,BOS,owned,owned,False,1.0,45.5,2.61,True,,Owned
-BOS,2033,1,BOS,owned,owned,False,1.0,15.4,24.31,True,,Owned
-BOS,2033,2,BOS,owned,owned,False,1.0,45.5,2.43,True,,Owned
-CHA,2027,1,CHA,owned,owned,False,1.0,5.9,62.0,True,,Owned
-CHA,2027,1,DAL,conditional,range,False,0.991,17.3,27.95,True,,"Conditional | Rights: DAL, CHA | If 1-2 | If 3-30"
-CHA,2027,1,MIA,conditional,range,False,0.969,22.8,20.34,True,,"Conditional | Rights: MIA, CHA | If 1-14 | If 15-30"
-CHA,2027,2,CHA,owed,owed,False,0.0,,0.0,False,,"Owed to OKC, SAC | OKC If SAS is 1-16, SAC If SAS is 17-30"
-CHA,2027,2,MEM,owned,owned,False,1.0,53.0,3.1,True,,Owned | (via LAC to HOU)
-CHA,2027,2,NOP,conditional,pool,False,1.0,37.0,4.48,True,,Conditional | More favorable of NOP and POR to CHA then other to POR (via POR)
-CHA,2027,2,PHI,conditional,fallback,True,1.0,56.4,2.81,True,,"Conditional | (via LAC) Second most favorable of (i) PHL, (ii) more favorable of GOS and PHX (via WAS) and (iii) most favorable of OKC, HOU, IND and MIA (via HOU to DET to OKC; via IND and MIA to OKC)"
-CHA,2028,1,CHA,swap,swap,False,1.0,9.5,47.99,True,,"Swap rights | Rights: CHA, MIN | Or swap for MIN (via CHA swap for MIN)"
-CHA,2028,1,MIA,conditional,condition,False,0.031,19.9,0.82,True,,"Conditional | Rights: MIA, CHA | If MIA does not convey 1st to CHA in 2027"
-CHA,2028,1,MIN,swap,swap (counted on own pick),False,0.0,,0.0,False,,"Swap rights | Rights: MIN, CHA | Or swap with CHA (via CHA swap for MIN)"
-CHA,2028,2,CHA,conditional,pool,False,1.0,36.5,4.21,True,,Conditional | More favorable of CHA and LAC then other to DET (via LAC to CHA to DAL)
-CHA,2028,2,HOU,owned,owned,False,1.0,50.2,3.11,True,,Owned | (via HOU to ATL to HOU)
-CHA,2028,2,ORL,owned,owned,False,1.0,45.4,3.5,True,,Owned
-CHA,2029,1,CHA,owed,owed,False,0.0,,0.0,False,,"Owed to PHX | Least favorable of CHA or CLE, MIN 6-30 and UTA (via CHA swap to PHX)"
-CHA,2029,1,CLE,conditional,pool,False,1.0,8.3,47.23,True,,"Conditional | Least favorable of CLE, MIN 6-30 and UTA to PHX then others to UTA (via UTA to PHX)"
-CHA,2029,2,ATL,conditional,pool,False,1.0,51.8,2.77,True,,Conditional | More favorable of ATL and MIA the other to OKC (via OKC)
-CHA,2029,2,CHA,owned,owned,False,1.0,43.6,3.38,True,,Owned
-CHA,2029,2,DEN,owned,owned,False,1.0,45.8,3.22,True,,Owned | If DEN conveys 1st to OKC by 2029
-CHA,2029,2,MIN,owned,owned,False,1.0,47.5,3.09,True,,Owned | If MIN conveys 1st to UTA in 2029 | MIN pick if MIN conveys 1st to UTA in 2029; UTA pick if MIN does not convey 1st to UTA in 2029 or CHA if does not convery
-CHA,2030,1,CHA,conditional,pool,False,1.0,23.4,17.17,True,,"Conditional | Or swap for least favorable of DAL, MIN 2-30 and SAS (via CHA swap for MIN)"
-CHA,2030,2,CHA,conditional,range,False,0.841,42.9,2.69,True,,"Conditional | Rights: CHA, BOS | If 30-55 | If 56-60"
-CHA,2030,2,UTA,conditional,pool,False,1.0,40.3,3.37,True,,Conditional | More favorable of LAC and UTA (via UTA)
-CHA,2031,1,CHA,owned,owned,False,1.0,15.5,27.95,True,,Owned
-CHA,2031,2,CHA,owned,owned,False,1.0,45.5,2.8,True,,Owned
-CHA,2031,2,MIL,owned,owned,False,1.0,45.4,2.81,True,,Owned
-CHA,2031,2,PHX,owned,owned,False,1.0,45.7,2.79,True,,Owned
-CHA,2032,1,CHA,owned,owned,False,1.0,15.6,25.95,True,,Owned
-CHA,2032,2,CHA,owned,owned,False,1.0,45.6,2.6,True,,Owned
-CHA,2032,2,MIL,owned,owned,False,1.0,45.4,2.61,True,,Owned
-CHA,2032,2,MIN,owned,owned,False,1.0,45.3,2.62,True,,Owned
-CHA,2033,1,CHA,owned,owned,False,1.0,15.6,24.01,True,,Owned
-CHA,2033,1,MIN,owned,owned,False,1.0,15.6,23.96,True,,Owned
-CHA,2033,1,PHX,owned,owned,False,1.0,15.4,24.21,True,,Owned
-CHA,2033,2,CHA,owned,owned,False,1.0,45.6,2.42,True,,Owned
-CHA,2033,2,HOU,owned,owned,False,1.0,45.2,2.44,True,,Owned
-CHA,2033,2,MIN,owned,owned,False,1.0,45.6,2.42,True,,Owned
-CHI,2027,1,CHI,owned,owned,False,1.0,9.8,47.25,True,,Owned
-CHI,2027,2,CHI,owed,owed,False,0.0,,0.0,False,,Owed to OKC | (via WAS to NOP to WAS to DAL)
-CHI,2027,2,CLE,owned,owned,False,1.0,43.3,3.94,True,,Owned | (via ATL to MIN)
-CHI,2028,1,CHI,owned,owned,False,1.0,13.6,38.38,True,,Owned
-CHI,2028,2,CHI,conditional,pool,False,1.0,36.7,4.19,True,,"Conditional | Most favorable of CHI, IND and PHX then others to IND and NYK"
-CHI,2028,2,POR,conditional,fallback,True,0.5,48.6,1.62,True,,"Conditional | Rights: POR, CHI | (via CHI to SAC to MEM)"
-CHI,2029,1,CHI,owned,owned,False,1.0,14.4,34.28,True,,Owned
-CHI,2029,2,CHI,owned,owned,False,1.0,44.4,3.33,True,,Owned
-CHI,2029,2,NYK,owned,owned,False,1.0,45.8,3.22,True,,Owned | (via NYK to DET to SAC)
-CHI,2030,1,CHI,owned,owned,False,1.0,15.6,29.95,True,,Owned
-CHI,2030,2,CHI,conditional,pool,False,1.0,40.4,3.37,True,,Conditional | More favorable of CHI and IND then other to IND
-CHI,2030,2,IND,conditional,pool,False,1.0,40.4,3.37,True,,Conditional | Less favorable of CHI and IND then other to CHI
-CHI,2031,1,CHI,owned,owned,False,1.0,15.5,27.86,True,,Owned
-CHI,2031,2,CHI,owned,owned,False,1.0,45.5,2.81,True,,Owned
-CHI,2031,2,DEN,owned,owned,False,1.0,45.5,2.81,True,,Owned | (via PHX to CHA)
-CHI,2031,2,MIN,swap,pool,False,1.0,40.2,3.15,True,,Swap rights | Most favorable of GSW and MIN then other to DET (via MIN swap for GSW (via MIN))
-CHI,2031,2,NYK,owned,owned,False,1.0,45.2,2.82,True,,Owned | (via DET to CHA)
-CHI,2032,1,CHI,owned,owned,False,1.0,15.6,25.86,True,,Owned
-CHI,2032,2,CHI,owned,owned,False,1.0,45.6,2.6,True,,Owned
-CHI,2032,2,HOU,conditional,pool,False,1.0,40.2,2.93,True,,Conditional | More favorable of HOU and PHX then other to PHX (via PHX to MIN)
-CHI,2033,1,CHI,owned,owned,False,1.0,15.6,24.16,True,,Owned
-CHI,2033,2,CHI,owned,owned,False,1.0,45.6,2.42,True,,Owned
-CLE,2027,1,CLE,owed,owed,False,0.0,,0.0,False,,"Owed to PHX | Least favorable of CLE, MIN and UTA then others to MEM and UTA (via UTA)"
-CLE,2027,2,CLE,owed,owed,False,0.0,,0.0,False,,Owed to CHI | (via ATL to MIN)
-CLE,2028,1,CLE,conditional,pool,False,1.0,6.6,56.85,False,Stepien rule: no sure first in the next or previous draft,"Conditional | Least favorable of CLE, ATL and UTA (via UTH swap for CLE; via ATL swap for CLE or UTH)"
-CLE,2028,2,CLE,owed,owed,False,0.0,,0.0,False,,Owed to UTA
-CLE,2029,1,CLE,owed,owed,False,0.0,,0.0,False,,"Owed to CHA | Least favorable of CLE, MIN 6-30 and UTA to PHX then others to UTA (via UTA to PHX)"
-CLE,2029,2,CLE,owed,owed,False,0.0,,0.0,False,,Owed to ATL
-CLE,2030,1,CLE,owned,owned,False,1.0,15.4,30.29,False,Stepien rule: no sure first in the next or previous draft,Owned
-CLE,2030,2,CLE,owed,owed,False,0.0,,0.0,False,,Owed to SAS
-CLE,2031,1,CLE,owed,owed,False,0.0,,0.0,False,,Owed to DEN
-CLE,2031,2,CLE,owed,owed,False,0.0,,0.0,False,,Owed to UTA | More favorable of BOS and CLE then other to BOS (via CLE to ATL to BOS)
-CLE,2032,1,CLE,owned,owned,False,1.0,15.5,26.15,False,Stepien rule: no sure first in the next or previous draft,Owned
-CLE,2032,2,CLE,owed,owed,False,0.0,,0.0,False,,Owed to UTA
-CLE,2033,1,CLE,owned,owned,False,1.0,15.6,23.92,True,,Owned | FROZEN PICK
-CLE,2033,2,CLE,owned,owned,False,1.0,45.5,2.42,True,,Owned
-DAL,2027,1,DAL,conditional,range,False,0.009,1.5,0.8,True,,"Conditional | Rights: DAL, CHA | If 1-2 | If 3-30"
-DAL,2027,2,DAL,owed,owed,False,0.0,,0.0,False,,Owed to MIL | Less favorable of BKN and DAL to MIL then other to WAS (via DET)
-DAL,2028,1,DAL,swap,swap,False,1.0,20.9,23.0,False,Stepien rule: no sure first in the next or previous draft,"Swap rights | Rights: DAL, OKC | Or swap with OKC (via OKC swap for DAL)"
-DAL,2028,1,OKC,swap,swap (counted on own pick),False,0.0,,0.0,False,,"Swap rights | Rights: OKC, DAL | Or swap with DAL (via OKC swap for DAL)"
-DAL,2028,2,DAL,owed,owed,False,0.0,,0.0,False,,Owed to LAC | (via SAC to IND)
-DAL,2029,1,DAL,owed,owed,False,0.0,,0.0,False,,"Owed to HOU | Two most favorable of BKN, DAL and PHX to HOU then other to BKN"
-DAL,2029,1,LAL,owned,owned,False,1.0,17.5,28.6,True,,Owned
-DAL,2029,2,DAL,owed,owed,False,0.0,,0.0,False,,Owed to BKN
-DAL,2029,2,HOU,owned,owned,False,1.0,48.0,3.06,True,,Owned | (via OKC to WAS)
-DAL,2030,1,DAL,swap,pool,False,1.0,10.4,39.56,True,,Swap rights | Least favorable of DAL and SAS (via SAN swap for DAL)
-DAL,2030,2,DAL,owed,owed,False,0.0,,0.0,False,,Owed to BKN | (via BOS to MEM)
-DAL,2031,1,DAL,owned,owned,False,1.0,15.4,28.15,True,,Owned
-DAL,2031,2,DAL,owed,owed,False,0.0,,0.0,False,,Owed to DET | (via PHI)
-DAL,2032,1,DAL,owned,owned,False,1.0,15.3,26.37,True,,Owned
-DAL,2032,2,DAL,owed,owed,False,0.0,,0.0,False,,Owed to NYK
-DAL,2033,1,DAL,owned,owned,False,1.0,15.4,24.33,True,,Owned
-DAL,2033,2,DAL,owed,owed,False,0.0,,0.0,False,,Owed to WAS
-DEN,2027,1,DEN,conditional,range,False,0.023,2.6,1.82,True,,"Conditional | Rights: DEN, OKC | If 1-5 | If 6-30"
-DEN,2027,2,DEN,owed,owed,False,0.0,,0.0,False,,Owed to UTA | (via CLE to CHI to BOS)
-DEN,2028,1,DEN,conditional,range,False,0.981,16.3,32.25,True,,"Conditional | Rights: DEN, OKC | If 1-5 if not already settled with OKC | If 6-30 if not already settled"
-DEN,2028,2,DEN,conditional,range,False,0.067,32.1,0.3,True,,"Conditional | Rights: DEN, WAS | If 31-33 | If 34-60 (via SAS to SAC)"
-DEN,2028,2,MIN,owned,owned,False,1.0,49.8,3.15,True,,Owned | (via SAS)
-DEN,2029,1,DEN,conditional,range,False,0.998,15.8,31.56,True,,"Conditional | Rights: DEN, OKC | If 1-5 if not already settled with OKC or 1-5 if DEN conveys 1st to OKC by 2027 | If 6-30 if not already settled or 6-30 if DEN conveys 1st to OKC by 2027"
-DEN,2029,2,DEN,owed,owed,False,0.0,,0.0,False,,Owed to CHA | If DEN conveys 1st to OKC by 2029
-DEN,2030,1,DEN,conditional,range,False,0.999,15.5,30.09,False,Stepien rule: no sure first in the next or previous draft,"Conditional | Rights: DEN, OKC | If 1-5 if not already settled with OKC or 1-5 if DEN conveys 1st to OKC by 2028 | If 6-30 if not already settled or 6-30 if DEN conveys 1st to OKC by 2028"
-DEN,2030,2,DEN,owed,owed,False,0.0,,0.0,False,,"Owed to OKC | Two least favorable picks of DEN, HOU and MIA then other to MEM (via CHA)"
-DEN,2031,1,CLE,owned,owned,False,1.0,15.3,28.33,True,,Owned
-DEN,2031,1,DEN,owned,owned,False,1.0,15.5,28.11,True,,Owned
-DEN,2031,2,DEN,owed,owed,False,0.0,,0.0,False,,Owed to CHI | (via PHX to CHA)
-DEN,2031,2,SAC,owned,owned,False,1.0,45.6,2.8,True,,Owned | (via SAS)
-DEN,2032,1,DEN,owed,owed,False,0.0,,0.0,False,,Owed to BKN
-DEN,2032,2,DEN,owed,owed,False,0.0,,0.0,False,,Owed to BKN
-DEN,2032,2,SAC,owned,owned,False,1.0,45.5,2.61,True,,Owned | (via CLE)
-DEN,2033,1,DEN,owned,owned,False,1.0,15.3,24.45,False,Stepien rule: no sure first in the next or previous draft,Owned
-DEN,2033,2,DEN,owned,owned,False,1.0,45.3,2.44,True,,Owned
-DET,2027,1,DET,owned,owned,False,1.0,21.4,22.7,True,,Owned
-DET,2027,2,DET,owned,owned,False,1.0,51.4,3.24,True,,Owned
-DET,2028,1,DET,owned,owned,False,1.0,18.0,29.57,True,,Owned
-DET,2028,2,DET,conditional,pool,True,1.0,34.6,4.36,True,,"Conditional | Rights: DET, PHI | Least favorable of DET 31-55, CHA, LAC, MIA and NYK to UTA then others to DET | If 56-60"
-DET,2028,2,LAC,conditional,pool,False,1.0,45.7,3.47,True,,Conditional | Least favorable of CHA and LAC then other to CHA (via LAC to CHA to DAL)
-DET,2028,2,MIA,owned,owned,False,1.0,48.5,3.25,True,,Owned | If DAL conveys 1st to CHA in 2027(via SAS to DAL to DET) or to CHA if DAL does not convey 1st to CHA in 2027
-DET,2029,1,DET,owned,owned,False,1.0,16.8,29.82,True,,Owned
-DET,2029,2,DET,conditional,pool,True,1.0,37.4,3.55,True,,"Conditional | Two most favorable of DET, MIL and NYK then other to SAC (via MIL to BRK to DET; via NYK to DET)"
-DET,2029,2,MIL,conditional,pool,True,1.0,37.4,3.55,True,,"Conditional | Two most favorable of DET, MIL and NYK then other to SAC (via MIL to BRK to DET; via NYK to DET)"
-DET,2030,1,DET,owned,owned,False,1.0,15.7,29.58,True,,Owned
-DET,2030,2,DET,owned,owned,False,1.0,45.7,3.0,True,,Owned
-DET,2031,1,DET,owned,owned,False,1.0,15.6,27.73,True,,Owned
-DET,2031,2,DAL,owned,owned,False,1.0,45.4,2.81,True,,Owned | (via PHI)
-DET,2031,2,DET,owned,owned,False,1.0,45.6,2.8,True,,Owned
-DET,2031,2,GSW,swap,pool,False,1.0,50.6,2.47,True,,Swap rights | Least favorable of GSW and MIN then other to MIN (via MIN swap for GSW (via GSW))
-DET,2032,1,DET,owned,owned,False,1.0,15.2,26.43,True,,Owned
-DET,2032,2,DET,owned,owned,False,1.0,45.2,2.63,True,,Owned | (via MEM)
-DET,2033,1,DET,owned,owned,False,1.0,15.6,24.05,True,,Owned
-DET,2033,2,DET,owned,owned,False,1.0,45.6,2.42,True,,Owned
-GSW,2027,1,GSW,owned,owned,False,1.0,16.1,30.74,True,,Owned
-GSW,2027,2,GSW,owed,owed,False,0.0,,0.0,False,,Owed to WAS | Least favorable of GSW and PHX to WAS then other to PHI (via WAS to PHI)
-GSW,2028,1,GSW,owned,owned,False,1.0,16.0,33.09,True,,Owned
-GSW,2028,2,GSW,owed,owed,False,0.0,,0.0,False,,"Owed to PHI | Two least favorable of GSW, MIL and OKC to PHI then other to BOS (via POR to WAS)"
-GSW,2029,1,GSW,owned,owned,False,1.0,15.7,31.91,False,Stepien rule: no sure first in the next or previous draft,Owned
-GSW,2029,2,GSW,owed,owed,False,0.0,,0.0,False,,Owed to BKN
-GSW,2030,1,GSW,conditional,range,False,0.674,10.5,25.29,True,,"Conditional | Rights: GSW, MEM | If 1-20 | If 21-30 (via WAS to DAL)"
-GSW,2030,2,GSW,conditional,fallback,True,0.5,45.3,1.51,True,,"Conditional | Rights: GSW, WAS | GSW pick if GSW conveys 1st to WAS in 2030; WAS pick if GSW does not convey 1st to WAS in 2030"
-GSW,2031,1,GSW,owned,owned,False,1.0,15.6,27.87,False,Stepien rule: no sure first in the next or previous draft,Owned
-GSW,2031,2,GSW,owed,owed,False,0.0,,0.0,False,,Owed to DET | Least favorable of GSW and MIN then other to MIN (via MIN swap for GSW (via GSW))
-GSW,2032,1,GSW,owned,owned,False,1.0,15.6,25.88,True,,Owned
-GSW,2032,2,GSW,conditional,range,False,0.661,40.5,1.92,True,,"Conditional | Rights: GSW, MEM | If 31-50 | If 51-60"
-GSW,2033,1,GSW,owned,owned,False,1.0,15.4,24.37,True,,Owned
-GSW,2033,2,GSW,owed,owed,False,0.0,,0.0,False,,Owed to MEM
-HOU,2027,1,BKN,swap,swap (counted on own pick),False,0.0,,0.0,False,,"Swap rights | Rights: BKN, HOU | Or swap with HOU (via HOU swap for BKN)"
-HOU,2027,1,HOU,swap,swap,False,1.0,6.5,59.15,True,,"Swap rights | Rights: HOU, BKN | Or swap with BKN (via HOU swap for BKN)"
-HOU,2027,1,PHX,owned,owned,False,1.0,13.8,35.75,True,,Owned | (via BKN)
-HOU,2027,2,HOU,owed,owed,False,0.0,,0.0,False,,"Owed to NOP | Second most favorable of HOU, IND, MIA and OKC to NYK; then others to PHI and SAS (via HOU to DET to UTA to OKC)"
-HOU,2027,2,POR,conditional,pool,False,1.0,41.8,4.07,True,,Conditional | If POR 56-60 then less favorable of NOP and POR 56-60 (via POR to BOS)
-HOU,2028,1,HOU,owned,owned,False,1.0,20.2,25.74,True,,Owned
-HOU,2028,2,HOU,owed,owed,False,0.0,,0.0,False,,Owed to CHA | (via HOU to ATL to HOU)
-HOU,2029,1,DAL,conditional,pool,True,1.0,7.5,40.05,True,,"Conditional | Two most favorable of BKN, DAL and PHX to HOU then other to BKN"
-HOU,2029,1,HOU,owed,owed,False,0.0,,0.0,False,,Owed to BKN | Least favorable of DAL HOU and PHX then others to HOU
-HOU,2029,1,PHX,conditional,pool,True,1.0,7.5,40.05,True,,"Conditional | Two most favorable of BKN, DAL and PHX to HOU then other to BKN"
-HOU,2029,2,HOU,owed,owed,False,0.0,,0.0,False,,Owed to DAL | (via OKC to WAS)
-HOU,2030,1,HOU,owned,owned,False,1.0,15.4,30.43,True,,Owned
-HOU,2030,2,HOU,owed,owed,False,0.0,,0.0,False,,"Owed to MEM | Most favorable pick of DEN, HOU and MIA then others to OKC (via OKC)"
-HOU,2031,1,HOU,owned,owned,False,1.0,15.3,28.33,True,,Owned
-HOU,2031,2,HOU,conditional,pool,True,1.0,40.2,3.15,True,,"Conditional | Rights: HOU, BOS | Least favorable of HOU 31-55 and ATL (via ATL swap for HOU) | If 56-60"
-HOU,2032,1,HOU,owned,owned,False,1.0,15.5,26.18,True,,Owned
-HOU,2032,2,HOU,owed,owed,False,0.0,,0.0,False,,Owed to CHI | More favorable of HOU and PHX then other to PHX (via PHX to MIN)
-HOU,2033,1,HOU,owned,owned,False,1.0,15.2,24.58,True,,Owned
-HOU,2033,2,HOU,owed,owed,False,0.0,,0.0,False,,Owed to CHA
-IND,2027,1,IND,owned,owned,False,1.0,9.0,49.68,True,,Owned
-IND,2027,2,IND,owed,owed,False,0.0,,0.0,False,,"Owed to NYK | Third most favorable of HOU, IND, MIA and OKC to NYK; then others to PHI and SAS (via HOU to DET to UTA to OKC)"
-IND,2027,2,UTA,owned,owned,False,1.0,34.2,4.73,True,,Owned | (via CLE) or to NOP if IND does not convey 1st to NOP by 2027
-IND,2028,1,IND,owned,owned,False,1.0,13.1,39.3,False,Stepien rule: no sure first in the next or previous draft,Owned
-IND,2028,2,IND,owned,owned,False,1.0,43.1,3.68,True,,"Owned | Middle Pick of CHI, IND and PHX then others to CHI and NYK"
-IND,2029,1,IND,owed,owed,False,0.0,,0.0,False,,Owed to LAC | FORFEIT
-IND,2029,2,IND,owed,owed,False,0.0,,0.0,False,,Owed to POR | Less favorable of IND and WAS to POR then other to IND (via NYK)
-IND,2029,2,WAS,conditional,pool,False,1.0,39.2,3.71,True,,Conditional | More favorable of IND and WAS to IND then other to POR (via NYK)
-IND,2030,1,IND,owned,owned,False,1.0,15.4,30.34,False,Stepien rule: no sure first in the next or previous draft,Owned
-IND,2030,2,IND,owed,owed,False,0.0,,0.0,False,,Owed to CHI | Less favorable of CHI and IND then other to CHI
-IND,2031,1,IND,owned,owned,False,1.0,15.5,27.97,True,,Owned
-IND,2031,2,IND,swap,pool,False,1.0,53.2,2.31,True,,"Swap rights | Least favorable of IND, MEM and MIA then others to MEM and WAS (via MIA swap for IND; via UTH to WAS; via MEM swap for IND or MIA)"
-IND,2032,1,IND,owned,owned,False,1.0,15.4,26.04,True,,Owned
-IND,2032,2,IND,owned,owned,False,1.0,45.4,2.61,True,,Owned
-IND,2033,1,IND,owned,owned,False,1.0,15.5,24.12,True,,Owned
-IND,2033,2,IND,owned,owned,False,1.0,45.5,2.43,True,,Owned
-LAC,2027,1,LAC,owed,owed,False,0.0,,0.0,False,,"Owed to OKC | Two most favorable of DEN 6-30, LAC and OKC (via OKC swap for LAC)"
-LAC,2027,1,OKC,conditional,pool,False,0.977,19.1,24.38,True,,"Conditional | Two most favorable of DEN 6-30, LAC and OKC (via OKC swap for LAC)"
-LAC,2027,1,TOR,swap,swap right,False,0.22,,4.72,True,,"Swap rights | Rights: TOR, LAC | LAC right to swap"
-LAC,2027,2,LAC,owed,owed,False,0.0,,0.0,False,,Owed to UTA | (via ATL to LAC)
-LAC,2028,1,LAC,owed,owed,False,0.0,,0.0,False,,Owed to BOS | (via PHI)
-LAC,2028,2,DAL,owned,owned,False,1.0,46.6,3.4,True,,Owned | (via SAC to IND)
-LAC,2028,2,LAC,owed,owed,False,0.0,,0.0,False,,Owed to DET | Least favorable of CHA and LAC then other to CHA (via LAC to CHA to DAL)
-LAC,2029,1,IND,forfeit,forfeit,False,0.0,,0.0,False,,Conditional | FORFEIT
-LAC,2029,1,LAC,swap,swap,True,1.0,21.0,21.59,False,Stepien rule: no sure first in the next or previous draft,"Swap rights | Rights: LAC, PHI | If 1-3 | Or swap 4-30 with PHI (via PHI swap for LAC)"
-LAC,2029,1,PHI,swap,swap (counted on own pick),True,0.0,,0.0,False,,"Swap rights | Rights: PHI, LAC | Or swap with LAC 4-30 (via PHI swap for LAC)"
-LAC,2029,2,LAC,owed,owed,False,0.0,,0.0,False,,Owed to SAS | (via PHI)
-LAC,2030,1,LAC,forfeit,forfeit,False,0.0,,0.0,False,,Conditional | FORFEIT
-LAC,2030,2,LAC,owed,owed,False,0.0,,0.0,False,,Owed to UTA | Less favorable of LAC and UTA then other to CHA (via LAC to UTA)
-LAC,2030,2,TOR,owned,owned,False,1.0,45.6,3.01,True,,Owned
-LAC,2031,1,LAC,forfeit,forfeit,False,0.0,,0.0,False,,Conditional | FORFEIT
-LAC,2031,1,TOR,owned,owned,False,1.0,15.5,27.96,False,Stepien rule: no sure first in the next or previous draft,Owned
-LAC,2031,2,LAC,owned,owned,False,1.0,45.4,2.81,True,,Owned
-LAC,2032,1,LAC,forfeit,forfeit,False,0.0,,0.0,False,,Conditional | FORFEIT
-LAC,2032,2,LAC,owned,owned,False,1.0,45.4,2.61,True,,Owned
-LAC,2033,1,LAC,forfeit,forfeit,False,0.0,,0.0,False,,Conditional | FORFEIT
-LAC,2033,1,TOR,owned,owned,False,1.0,15.3,24.57,False,Stepien rule: no sure first in the next or previous draft,Owned
-LAC,2033,2,LAC,owned,owned,False,1.0,45.4,2.43,True,,Owned
-LAC,2033,2,TOR,owned,owned,False,1.0,45.4,2.43,True,,Owned
-LAL,2027,1,LAL,conditional,range,False,0.0,,0.0,False,,"Conditional | Rights: LAL, MEM | If 1-4 | If 5-30 (via UTA)"
-LAL,2027,2,LAL,owed,owed,False,0.0,,0.0,False,,Owed to UTA | If LAL does not convey 1st to UTA in 2027 or to BKN
-LAL,2028,1,LAL,conditional,pool,True,1.0,23.5,19.63,False,Stepien rule: no sure first in the next or previous draft,Conditional | Least favorable of LAL and more favorable or CLE and UTA then other to UTA (via UTA swap for CLE and LAL)
-LAL,2028,2,LAL,owed,owed,False,0.0,,0.0,False,,Owed to WAS | Less favorable of LAL and WAS then other to ORL (via LAL to WAS)
-LAL,2029,1,LAL,owed,owed,False,0.0,,0.0,False,,Owed to DAL
-LAL,2029,2,LAL,owed,owed,False,0.0,,0.0,False,,Owed to WAS
-LAL,2030,1,LAL,swap,swap,False,1.0,20.6,20.57,False,Stepien rule: no sure first in the next or previous draft,"Swap rights | Rights: LAL, UTA | Or swap with UTA (via UTA swap for LAL)"
-LAL,2030,1,UTA,swap,swap (counted on own pick),False,0.0,,0.0,False,,"Swap rights | Rights: UTA, LAL | Or swap for LAL (via UTA swap for LAL)"
-LAL,2030,2,LAL,owed,owed,False,0.0,,0.0,False,,Owed to BKN
-LAL,2031,1,LAL,owed,owed,False,0.0,,0.0,False,,Owed to UTA
-LAL,2031,2,LAL,owed,owed,False,0.0,,0.0,False,,Owed to BKN
-LAL,2031,2,WAS,owned,owned,False,1.0,45.6,2.8,True,,Owned
-LAL,2032,1,LAL,owned,owned,False,1.0,15.6,26.02,False,Stepien rule: no sure first in the next or previous draft,Owned
-LAL,2032,2,LAL,owed,owed,False,0.0,,0.0,False,,Owed to OKC | More favorable of ATL and LAL then other to ATL (via ATL)
-LAL,2032,2,WAS,owned,owned,False,1.0,45.3,2.62,True,,Owned
-LAL,2033,1,LAL,owed,owed,False,0.0,,0.0,False,,Owed to UTA
-LAL,2033,2,LAL,owned,owned,False,1.0,45.6,2.42,True,,Owned
-MEM,2027,1,LAL,conditional,range,False,1.0,26.8,17.61,True,,"Conditional | Rights: LAL, MEM | If 1-4 | If 5-30 (via UTA)"
-MEM,2027,1,MEM,owned,owned,False,1.0,23.0,20.96,True,,Owned
-MEM,2027,1,UTA,conditional,pool,False,1.0,4.6,68.29,True,,"Conditional | Most favorable of CLE, MIN and UTA then others to PHX and UTA (via UTA)"
-MEM,2027,2,MEM,owed,owed,False,0.0,,0.0,False,,Owed to CHA | (via LAC to HOU)
-MEM,2028,1,MEM,owned,owned,False,1.0,18.7,27.95,True,,Owned
-MEM,2028,2,MEM,owed,owed,False,0.0,,0.0,False,,Owed to BKN | (via PHX)
-MEM,2029,1,MEM,conditional,swap,True,1.0,11.1,40.77,True,,"Conditional | Rights: MEM, ORL | Or swap for ORL 3-30 (via MEM swap for ORL)"
-MEM,2029,1,ORL,conditional,swap (counted on own pick),True,0.0,,0.0,False,,"Conditional | Rights: ORL, MEM | If 1-2 or swap 3-30 with MEM (via MEM swap for ORL"
-MEM,2029,2,MEM,owed,owed,False,0.0,,0.0,False,,Owed to BKN | (via PHX)
-MEM,2029,2,ORL,conditional,range,False,0.064,34.9,0.26,True,,"Conditional | Rights: MEM, ORL | If ORL 1-2 in 2029 | If ORL 3-30 in 2029"
-MEM,2029,2,POR,owned,owned,False,1.0,46.8,3.15,True,,Owned | (via PHI to IND)
-MEM,2030,1,GSW,conditional,range,False,0.326,25.4,4.9,True,,"Conditional | Rights: GSW, MEM | If 1-20 | If 21-30 (via WAS to DAL)"
-MEM,2030,1,MEM,conditional,pool,True,1.0,7.8,46.04,True,,Conditional | More favorable of MEM and less favorable of PHX and WAS
-MEM,2030,1,ORL,owned,owned,False,1.0,15.5,30.15,True,,Owned
-MEM,2030,2,HOU,conditional,pool,False,1.0,37.8,3.55,True,,"Conditional | Most favorable pick of DEN, HOU and MIA then others to OKC (via OKC)"
-MEM,2030,2,MEM,conditional,range,False,0.664,40.6,2.23,True,,"Conditional | Rights: MEM, MIN | 31-50 | 51-60"
-MEM,2031,1,MEM,owned,owned,False,1.0,15.5,28.1,True,,Owned
-MEM,2031,1,PHX,owned,owned,False,1.0,15.7,27.63,True,,Owned | (via UTA)
-MEM,2031,2,MEM,conditional,pool,False,1.0,37.8,3.3,True,,"Conditional | Most favorable of MEM, IND and MIA then others to IND and UTA (via MIA swap for IND; via MEM swap for IND or MIA)"
-MEM,2031,2,TOR,owned,owned,False,1.0,45.5,2.8,True,,Owned | (via NOP)
-MEM,2032,1,MEM,owned,owned,False,1.0,15.6,25.75,True,,Owned
-MEM,2032,2,GSW,conditional,range,False,0.339,55.4,0.68,True,,"Conditional | Rights: GSW, MEM | If 31-50 | If 51-60"
-MEM,2032,2,MEM,conditional,pool,False,1.0,37.8,3.07,True,,"Conditional | Most favorable of MEM, PHI and UTA (via MEM swap for PHI or UTA)"
-MEM,2032,2,NOP,swap,swap (counted on own pick),False,0.0,,0.0,False,,"Swap rights | Rights: NOP, MEM | MEM right to swap"
-MEM,2032,2,PHI,swap,swap (counted on own pick),False,0.0,,0.0,False,,"Swap rights | Rights: MEM, PHI | Or MEM via MEM swap for PHI"
-MEM,2033,1,MEM,owned,owned,False,1.0,15.7,23.95,True,,Owned
-MEM,2033,2,GSW,owned,owned,False,1.0,45.4,2.43,True,,Owned
-MEM,2033,2,MEM,owned,owned,False,1.0,45.7,2.41,True,,Owned
-MEM,2033,2,OKC,owned,owned,False,1.0,45.6,2.42,True,,Owned
-MIA,2027,1,MIA,conditional,range,False,0.031,12.6,1.14,True,,"Conditional | Rights: MIA, CHA | If 1-14 | If 15-30"
-MIA,2027,2,MIA,owed,owed,False,0.0,,0.0,False,,"Owed to PHI | Most favorable of HOU, IND, MIA and OKC to PHI; then others to NYK and SAS (via HOU to DET to UTA to OKC)"
-MIA,2027,2,OKC,conditional,pool,False,1.0,57.5,2.72,True,,"Conditional | Least favorable of HOU, IND, MIA and OKC then others to NYK, PHI and SAS (via HOU to DET to OKC; via UTA to SAS)"
-MIA,2028,1,MIA,conditional,condition,False,0.969,18.4,27.76,True,,"Conditional | Rights: MIA, CHA | If MIA does not convey 1st to CHA in 2027"
-MIA,2028,2,MIA,owed,owed,False,0.0,,0.0,False,,Owed to DET | If DAL conveys 1st to CHA in 2027(via SAS to DAL to DET) or to CHA if DAL does not convey 1st to CHA in 2027
-MIA,2029,1,MIA,owned,owned,False,1.0,17.0,29.56,False,Stepien rule: no sure first in the next or previous draft,Owned
-MIA,2029,2,MIA,owed,owed,False,0.0,,0.0,False,,Owed to OKC | Less favorable of ATL and MIA the other to CHA (via OKC)
-MIA,2030,1,MIA,swap,pool,False,1.0,10.4,39.33,False,Stepien rule: no sure first in the next or previous draft,Swap rights | Or swap for least favorable of MIL and POR (via MIL swap for MIA)
-MIA,2030,2,MIA,owed,owed,False,0.0,,0.0,False,,"Owed to OKC | Two least favorable picks of DEN, HOU and MIA then other to MEM"
-MIA,2031,1,MIA,owed,owed,False,0.0,,0.0,False,,Owed to MIL
-MIA,2031,2,MIA,owed,owed,False,0.0,,0.0,False,,Owed to WAS | More favorable of MIA and IND (via MIA swap for IND; via UTH)
-MIA,2032,1,MIA,owned,owned,False,1.0,15.4,26.19,False,Stepien rule: no sure first in the next or previous draft,Owned
-MIA,2032,2,MIA,owed,owed,False,0.0,,0.0,False,,Owed to BKN
-MIA,2033,1,MIA,owed,owed,False,0.0,,0.0,False,,Owed to MIL
-MIA,2033,2,MIA,owed,owed,False,0.0,,0.0,False,,Owed to MIL
-MIL,2027,1,MIL,owed,owed,False,0.0,,0.0,False,,Owed to ATL | Least favorable of MIL and NOP then other to NOP (via NOP)
-MIL,2027,2,DAL,conditional,pool,False,1.0,47.3,3.59,True,,Conditional | Less favorable of BKN and DAL to MIL then other to WAS (via DET)
-MIL,2027,2,MIL,owned,owned,False,1.0,34.2,4.73,True,,Owned | (via PHI to DET)
-MIL,2028,1,MIL,swap,swap,False,1.0,20.3,24.18,False,Stepien rule: no sure first in the next or previous draft,"Swap rights | Rights: MIL, POR | Or swap with POR (via POR swap for MIL)"
-MIL,2028,1,POR,swap,swap (counted on own pick),False,0.0,,0.0,False,,"Swap rights | Rights: POR, MIL | or swap with MIL"
-MIL,2028,2,MIL,owed,owed,False,0.0,,0.0,False,,"Owed to BOS | Most favorable of GSW, MIL and OKC (via BKN to HOU to OKC to PHI)"
-MIL,2029,1,MIL,owed,owed,False,0.0,,0.0,False,,"Owed to POR | Most and least favorable of BOS, MIL and POR to POR then other to WAS (via BOS to POR; via MIL to POR; via POR to WAS)"
-MIL,2029,2,MIL,owed,owed,False,0.0,,0.0,False,,"Owed to DET | Two most favorable of DET, MIL and NYK then other to SAC (via MIL to BRK to DET; via NYK to DET)"
-MIL,2030,1,MIL,swap,pool,False,1.0,20.8,20.4,False,Stepien rule: no sure first in the next or previous draft,Swap rights | Or swap with POR (via POR swap for MIL) or swap for most favorable of MIL and POR (via MIL swap for MIA)
-MIL,2030,1,POR,swap,fallback,True,0.5,15.6,14.99,True,,"Swap rights | Rights: POR, MIL | Or swap with MIL"
-MIL,2030,2,MIL,owed,owed,False,0.0,,0.0,False,,Owed to ORL
-MIL,2031,1,MIA,owned,owned,False,1.0,15.6,27.77,True,,Owned
-MIL,2031,1,MIL,owned,owned,False,1.0,15.4,28.05,True,,Owned
-MIL,2031,2,MIL,owed,owed,False,0.0,,0.0,False,,Owed to CHA
-MIL,2032,1,MIL,owned,owned,False,1.0,15.4,26.29,True,,Owned
-MIL,2032,2,MIL,owed,owed,False,0.0,,0.0,False,,Owed to CHA
-MIL,2033,1,MIA,owned,owned,False,1.0,15.5,24.15,True,,Owned
-MIL,2033,1,MIL,owned,owned,False,1.0,15.7,23.86,True,,Owned
-MIL,2033,2,MIA,owned,owned,False,1.0,45.5,2.43,True,,Owned
-MIL,2033,2,MIL,owned,owned,False,1.0,45.6,2.42,True,,Owned
-MIN,2027,1,MIN,owed,owed,False,0.0,,0.0,False,,"Owed to UTA | Second most favorable of CLE, MIN and UTA then others to MEM and PHX"
-MIN,2027,2,MIN,owed,owed,False,0.0,,0.0,False,,Owed to POR | (via HOU to OKC to NYK)
-MIN,2028,1,CHA,swap,swap (counted on own pick),False,0.0,,0.0,False,,"Swap rights | Rights: CHA, MIN | Or swap for MIN (via CHA swap for MIN)"
-MIN,2028,1,MIN,swap,swap,False,1.0,21.5,22.55,False,Stepien rule: no sure first in the next or previous draft,"Swap rights | Rights: MIN, CHA | Or swap with CHA (via CHA swap for MIN)"
-MIN,2028,2,MIN,owed,owed,False,0.0,,0.0,False,,Owed to DEN | (via SAS)
-MIN,2029,1,MIN,conditional,range,False,0.116,3.0,7.81,True,,"Conditional | Rights: MIN, UTA | If 1-5 | If 6-30 then two most favorable of CLE, MIN 6-30 and UTA then other to PHX"
-MIN,2029,2,MIN,owed,owed,False,0.0,,0.0,False,,Owed to CHA | If MIN conveys 1st to UTA in 2029 | MIN pick if MIN conveys 1st to UTA in 2029; UTA pick if MIN does not convey 1st to UTA in 2029 or CHA if does not convery
-MIN,2030,1,MIN,conditional,pool,False,1.0,6.4,49.6,False,Stepien rule: no sure first in the next or previous draft,"Conditional | If 1 | Least favorable of MIN 2-30, CHA, DAL and SAS (via SAN swap for DAL; via SAN swap of SAN or DAL for MIN; via CHA swap for MIN)"
-MIN,2030,2,MEM,conditional,range,False,0.336,55.4,0.78,True,,"Conditional | Rights: MEM, MIN | 31-50 | 51-60"
-MIN,2030,2,MIN,owed,owed,False,0.0,,0.0,False,,Owed to SAC | (via DET to OKC)
-MIN,2031,1,MIN,owed,owed,False,0.0,,0.0,False,,Owed to SAC | (via SAS)
-MIN,2031,2,MIN,owed,owed,False,0.0,,0.0,False,,Owed to CHI | Most favorable of GSW and MIN then other to DET (via MIN swap for GSW (via MIN))
-MIN,2032,1,MIN,owned,owned,False,1.0,15.4,26.1,False,Stepien rule: no sure first in the next or previous draft,Owned | FROZEN PICK
-MIN,2032,2,MIN,owed,owed,False,0.0,,0.0,False,,Owed to CHA
-MIN,2033,1,MIN,owed,owed,False,0.0,,0.0,False,,Owed to CHA
-MIN,2033,2,MIN,owed,owed,False,0.0,,0.0,False,,Owed to CHA
-NOP,2027,1,NOP,conditional,pool,False,1.0,3.8,73.42,True,,Conditional | Most favorable of MIL and NOP then other to ATL
-NOP,2027,2,HOU,conditional,pool,False,1.0,38.9,4.32,True,,"Conditional | Second most favorable of HOU, IND, MIA and OKC to NYK; then others to PHI and SAS (via HOU to DET to UTA to OKC)"
-NOP,2027,2,NOP,owed,owed,False,0.0,,0.0,False,,Owed to CHA | More favorable of NOP and POR to CHA then other to POR (via POR)
-NOP,2028,1,NOP,owned,owned,False,1.0,12.0,41.96,True,,Owned
-NOP,2028,2,NOP,owed,owed,False,0.0,,0.0,False,,Owed to SAS
-NOP,2029,1,NOP,owned,owned,False,1.0,13.8,35.42,True,,Owned
-NOP,2029,2,NOP,owed,owed,False,0.0,,0.0,False,,Owed to SAS
-NOP,2030,1,NOP,owned,owned,False,1.0,15.7,29.8,True,,Owned
-NOP,2030,2,NOP,swap,swap,False,1.0,50.7,2.65,True,,"Swap rights | Rights: NOP, ORL | Or swap with ORL (via ORL swap for NOP)"
-NOP,2030,2,ORL,swap,swap (counted on own pick),False,0.0,,0.0,False,,"Swap rights | Rights: ORL, NOP | Or swap with NOP"
-NOP,2031,1,NOP,owned,owned,False,1.0,15.4,28.06,True,,Owned
-NOP,2031,2,NOP,owed,owed,False,0.0,,0.0,False,,Owed to ORL | Least favorable of ORL and NOP (via ORL swap for NOP (via NOP))
-NOP,2032,1,NOP,owned,owned,False,1.0,15.5,25.97,True,,Owned
-NOP,2032,2,NOP,swap,swap,False,1.0,50.7,2.3,True,,"Swap rights | Rights: NOP, MEM | MEM right to swap"
-NOP,2033,1,NOP,owned,owned,False,1.0,15.4,24.39,True,,Owned
-NOP,2033,2,NOP,owned,owned,False,1.0,45.5,2.43,True,,Owned
-NYK,2027,1,NYK,owed,owed,False,0.0,,0.0,False,,Owed to BKN
-NYK,2027,2,IND,conditional,pool,False,1.0,52.3,3.16,True,,"Conditional | Third most favorable of HOU, IND, MIA and OKC to NYK; then others to PHI and SAS (via HOU to DET to UTA to OKC)"
-NYK,2027,2,NYK,owned,owned,False,1.0,47.2,3.6,True,,Owned
-NYK,2027,2,WAS,owned,owned,False,1.0,37.7,4.43,True,,Owned | (via HOU to OKC)
-NYK,2028,1,NYK,swap,swap,False,1.0,19.2,25.57,False,Stepien rule: no sure first in the next or previous draft,"Swap rights | Rights: NYK, BKN | Or swap with BKN (via BKN swap for NYK)"
-NYK,2028,2,BOS,conditional,range,False,0.624,53.6,1.77,True,,"Conditional | Rights: SAS, NYK | If 31-45 if BOS is 1 in 2028 | If 46-60 (via ORL to PHX)"
-NYK,2028,2,NYK,owed,owed,False,0.0,,0.0,False,,Owed to UTA
-NYK,2028,2,PHX,conditional,pool,False,1.0,51.3,3.02,True,,"Conditional | Less favorable of CHI, IND and PHX then others to CHI and IND (via IND)"
-NYK,2029,1,NYK,owed,owed,False,0.0,,0.0,False,,Owed to BKN
-NYK,2029,2,NYK,owed,owed,False,0.0,,0.0,False,,Owed to CHI | (via NYK to DET to SAC)
-NYK,2029,2,PHX,owned,owned,False,1.0,45.5,3.25,True,,Owned
-NYK,2029,2,SAC,owned,owned,False,1.0,42.4,3.48,True,,Owned | (via WAS to HOU)
-NYK,2030,1,NYK,owned,owned,False,1.0,15.4,30.37,False,Stepien rule: no sure first in the next or previous draft,Owned
-NYK,2030,2,NYK,owed,owed,False,0.0,,0.0,False,,Owed to ATL | (via POR)
-NYK,2030,2,PHI,owned,owned,False,1.0,45.4,3.02,True,,Owned | (via DAL)
-NYK,2031,1,NYK,owed,owed,False,0.0,,0.0,False,,Owed to BKN
-NYK,2031,2,NYK,owed,owed,False,0.0,,0.0,False,,Owed to CHI | (via DET to CHA)
-NYK,2032,1,NYK,owned,owned,False,1.0,15.5,25.96,False,Stepien rule: no sure first in the next or previous draft,Owned
-NYK,2032,2,DAL,owned,owned,False,1.0,45.4,2.62,True,,Owned
-NYK,2032,2,NYK,owned,owned,False,1.0,45.5,2.61,True,,Owned
-NYK,2033,1,NYK,owned,owned,False,1.0,15.4,24.31,True,,Owned
-NYK,2033,2,NYK,owned,owned,False,1.0,45.4,2.43,True,,Owned
-NYK,2033,2,PHX,owned,owned,False,1.0,45.4,2.43,True,,Owned
-OKC,2027,1,DEN,conditional,range,False,0.977,17.7,26.77,True,,"Conditional | Rights: DEN, OKC | If 1-5 | If 6-30"
-OKC,2027,1,LAC,conditional,pool,False,1.0,5.2,65.12,True,,"Conditional | Two most favorable of DEN 6-30, LAC and OKC (via OKC swap for LAC)"
-OKC,2027,1,OKC,owed,owed,False,0.0,,0.0,False,,"Owed to LAC | Two most favorable of DEN 6-30, LAC and OKC (via OKC swap for LAC)"
-OKC,2027,1,SAS,conditional,range,False,0.998,27.7,16.8,True,,"Conditional | Rights: SAC, OKC | If 1-16 | If 17-30 (via SAC)"
-OKC,2027,2,CHA,conditional,condition,False,0.002,34.3,0.01,True,,"Conditional | Rights: OKC, SAC | OKC If SAS is 1-16, SAC If SAS is 17-30"
-OKC,2027,2,CHI,owned,owned,False,1.0,40.3,4.2,True,,Owned | (via WAS to NOP to WAS to DAL)
-OKC,2027,2,OKC,owed,owed,False,0.0,,0.0,False,,"Owed to MIA | Least favorable of HOU, IND, MIA and OKC then others to NYK, PHI and SAS (via HOU to DET to OKC; via UTA to SAS)"
-OKC,2027,2,SAC,conditional,condition,False,0.002,31.9,0.01,True,,"Conditional | Rights: OKC, SAC | OKC If SAS is 1-16, SAC If SAS is 17-30"
-OKC,2028,1,DAL,swap,swap (counted on own pick),False,0.0,,0.0,False,,"Swap rights | Rights: DAL, OKC | Or swap with OKC (via OKC swap for DAL)"
-OKC,2028,1,DEN,conditional,range,False,0.019,17.4,0.53,True,,"Conditional | Rights: DEN, OKC | If 1-5 if not already settled with OKC | If 6-30 if not already settled"
-OKC,2028,1,OKC,swap,swap,False,1.0,11.0,43.5,True,,"Swap rights | Rights: OKC, DAL | Or swap with DAL (via OKC swap for DAL)"
-OKC,2028,2,OKC,owed,owed,False,0.0,,0.0,False,,"Owed to PHI | Two least favorable of GSW, MIL and OKC to PHI then other to BOS"
-OKC,2029,1,DEN,conditional,range,False,0.002,17.0,0.07,True,,"Conditional | Rights: DEN, OKC | If 1-5 if not already settled with OKC or 1-5 if DEN conveys 1st to OKC by 2027 | If 6-30 if not already settled or 6-30 if DEN conveys 1st to OKC by 2027"
-OKC,2029,1,OKC,owned,owned,False,1.0,15.5,32.32,True,,Owned
-OKC,2029,2,BOS,owned,owned,False,1.0,46.5,3.17,True,,Owned
-OKC,2029,2,MIA,conditional,pool,False,1.0,41.8,3.52,True,,Conditional | Less favorable of ATL and MIA the other to CHA (via OKC)
-OKC,2029,2,OKC,owned,owned,False,1.0,45.5,3.25,True,,Owned
-OKC,2030,1,DEN,conditional,range,False,0.001,13.8,0.03,True,,"Conditional | Rights: DEN, OKC | If 1-5 if not already settled with OKC or 1-5 if DEN conveys 1st to OKC by 2028 | If 6-30 if not already settled or 6-30 if DEN conveys 1st to OKC by 2028"
-OKC,2030,1,OKC,owned,owned,False,1.0,15.4,30.37,True,,Owned
-OKC,2030,2,ATL,owned,owned,False,1.0,45.6,3.01,True,,Owned
-OKC,2030,2,DEN,conditional,pool,False,1.0,45.4,3.02,True,,"Conditional | Two least favorable picks of DEN, HOU and MIA then other to MEM (via CHA)"
-OKC,2030,2,MIA,conditional,pool,False,1.0,45.4,3.02,True,,"Conditional | Two least favorable picks of DEN, HOU and MIA then other to MEM"
-OKC,2030,2,OKC,owned,owned,False,1.0,45.4,3.03,True,,Owned
-OKC,2031,1,OKC,owned,owned,False,1.0,15.5,27.94,True,,Owned
-OKC,2031,2,ATL,conditional,pool,False,1.0,40.2,3.15,True,,Conditional | Most favorable of ATL and HOU 31-55 (or just ATL if HOU 56-60) (via ATL)
-OKC,2031,2,OKC,owned,owned,False,1.0,45.5,2.81,True,,Owned
-OKC,2031,2,ORL,swap,pool,False,1.0,40.3,3.14,True,,Swap rights | Least favorable of ORL and NOP (via ORL swap for NOP (via NOP))
-OKC,2032,1,OKC,owned,owned,False,1.0,15.6,25.85,True,,Owned
-OKC,2032,2,LAL,conditional,pool,False,1.0,40.4,2.92,True,,Conditional | More favorable of ATL and LAL then other to ATL (via ATL)
-OKC,2032,2,OKC,owned,owned,False,1.0,45.5,2.61,True,,Owned
-OKC,2033,1,OKC,owned,owned,False,1.0,15.6,24.09,True,,Owned
-OKC,2033,2,OKC,owed,owed,False,0.0,,0.0,False,,Owed to MEM
-ORL,2027,1,ORL,owned,owned,False,1.0,14.9,33.13,False,Stepien rule: no sure first in the next or previous draft,Owned
-ORL,2027,2,ORL,owed,owed,False,0.0,,0.0,False,,Owed to UTA | More favorable of BOS and UTA then other to CHA (via BOS to ORL to BOS to ORL)
-ORL,2028,1,ORL,owed,owed,False,0.0,,0.0,False,,Owed to POR | (via MEM)
-ORL,2028,2,ORL,owed,owed,False,0.0,,0.0,False,,Owed to CHA
-ORL,2028,2,WAS,conditional,pool,False,1.0,40.4,3.9,True,,Conditional | More favorable of LAL and WAS to ORL then other to WAS
-ORL,2029,1,MEM,conditional,swap (counted on own pick),True,0.0,,0.0,False,,"Conditional | Rights: MEM, ORL | Or swap for ORL 3-30 (via MEM swap for ORL)"
-ORL,2029,1,ORL,conditional,swap,True,1.0,21.4,21.25,False,Stepien rule: no sure first in the next or previous draft,"Conditional | Rights: ORL, MEM | If 1-2 or swap 3-30 with MEM (via MEM swap for ORL"
-ORL,2029,2,ORL,conditional,range,False,0.936,46.3,2.98,True,,"Conditional | Rights: MEM, ORL | If ORL 1-2 in 2029 | If ORL 3-30 in 2029"
-ORL,2030,1,ORL,owed,owed,False,0.0,,0.0,False,,Owed to MEM
-ORL,2030,2,MIL,owned,owned,False,1.0,45.6,3.01,True,,Owned
-ORL,2030,2,NOP,swap,swap (counted on own pick),False,0.0,,0.0,False,,"Swap rights | Rights: NOP, ORL | Or swap with ORL (via ORL swap for NOP)"
-ORL,2030,2,ORL,swap,swap,False,1.0,40.5,3.37,True,,"Swap rights | Rights: ORL, NOP | Or swap with NOP"
-ORL,2031,1,ORL,owned,owned,False,1.0,15.5,28.07,False,Stepien rule: no sure first in the next or previous draft,Owned
-ORL,2031,2,NOP,swap,pool,False,1.0,50.6,2.47,True,,Swap rights | Least favorable of ORL and NOP (via ORL swap for NOP (via NOP))
-ORL,2031,2,ORL,owed,owed,False,0.0,,0.0,False,,Owed to OKC | Least favorable of ORL and NOP (via ORL swap for NOP (via NOP))
-ORL,2032,1,ORL,owned,owned,False,1.0,15.4,26.34,True,,Owned
-ORL,2032,2,ORL,owned,owned,False,1.0,45.5,2.61,True,,Owned
-ORL,2033,1,ORL,owned,owned,False,1.0,15.5,24.27,True,,Owned
-ORL,2033,2,ORL,owned,owned,False,1.0,45.4,2.43,True,,Owned
-PHI,2027,1,PHI,owned,owned,False,1.0,26.4,17.96,False,Stepien rule: no sure first in the next or previous draft,Owned
-PHI,2027,2,MIA,conditional,pool,False,1.0,38.9,4.32,True,,"Conditional | Most favorable of HOU, IND, MIA and OKC to PHI; then others to NYK and SAS (via HOU to DET to UTA to OKC)"
-PHI,2027,2,PHI,owed,owed,False,0.0,,0.0,False,,"Owed to CHA | (via LAC) Second most favorable of (i) PHL, (ii) more favorable of GOS and PHX (via WAS) and (iii) most favorable of OKC, HOU, IND and MIA (via HOU to DET to OKC; via IND and MIA to OKC)"
-PHI,2027,2,PHX,conditional,pool,False,1.0,42.5,4.01,True,,Conditional | Most favorable of GSW and PHX to PHI then other to WAS (via WAS)
-PHI,2028,1,PHI,conditional,range,False,0.106,4.7,6.64,True,,"Conditional | Rights: PHI, BKN | If 1-8 or LAC or BOS (via BOS swap for LAC or PHI 1-8) | If 9-30"
-PHI,2028,2,DET,conditional,pool,True,1.0,34.6,4.36,True,,"Conditional | Rights: DET, PHI | Least favorable of DET 31-55, CHA, LAC, MIA and NYK to UTA then others to DET | If 56-60"
-PHI,2028,2,GSW,conditional,pool,False,1.0,43.8,3.63,True,,"Conditional | Two least favorable of GSW, MIL and OKC to PHI then other to BOS (via POR to WAS)"
-PHI,2028,2,OKC,conditional,pool,False,1.0,43.8,3.63,True,,"Conditional | Two least favorable of GSW, MIL and OKC to PHI then other to BOS"
-PHI,2028,2,PHI,conditional,fallback,True,0.5,50.1,1.56,True,,"Conditional | Rights: PHI, BKN | PHI pick if PHI conveys second 1st to BKN by 2028; BKN pick if PHI does not convey second 1st to BKN by 2028"
-PHI,2029,1,LAC,swap,swap (counted on own pick),True,0.0,,0.0,False,,"Swap rights | Rights: LAC, PHI | If 1-3 | Or swap 4-30 with PHI (via PHI swap for LAC)"
-PHI,2029,1,PHI,swap,swap,True,1.0,10.1,43.19,False,Stepien rule: no sure first in the next or previous draft,"Swap rights | Rights: PHI, LAC | Or swap with LAC 4-30 (via PHI swap for LAC)"
-PHI,2029,2,PHI,owned,owned,False,1.0,47.8,3.07,True,,Owned
-PHI,2030,1,PHI,owned,owned,False,1.0,15.4,30.12,False,Stepien rule: no sure first in the next or previous draft,Owned
-PHI,2030,2,PHI,owed,owed,False,0.0,,0.0,False,,Owed to NYK | (via DAL)
-PHI,2030,2,POR,conditional,pool,False,1.0,45.6,3.01,True,,"Conditional | Second most favorable of PHX, POR and WAS then others to BOS and WAS (via WAS to PHI)"
-PHI,2031,1,PHI,owed,owed,False,0.0,,0.0,False,,Owed to BOS
-PHI,2031,2,PHI,owned,owned,False,1.0,45.6,2.8,True,,Owned
-PHI,2032,1,PHI,owned,owned,False,1.0,15.6,25.76,False,Stepien rule: no sure first in the next or previous draft,Owned
-PHI,2032,2,PHI,swap,swap,False,1.0,50.6,2.3,True,,"Swap rights | Rights: MEM, PHI | Or MEM via MEM swap for PHI"
-PHI,2033,1,PHI,owned,owned,False,1.0,15.6,23.87,True,,Owned
-PHI,2033,2,PHI,owned,owned,False,1.0,45.6,2.42,True,,Owned
-PHX,2027,1,CLE,conditional,pool,False,1.0,25.9,18.32,True,,"Conditional | Least favorable of CLE, MIN and UTA then others to MEM and UTA (via UTA)"
-PHX,2027,1,PHX,owed,owed,False,0.0,,0.0,False,,Owed to HOU | (via BKN)
-PHX,2027,2,PHX,owed,owed,False,0.0,,0.0,False,,Owed to PHI | Most favorable of GSW and PHX to PHI then other to WAS (via WAS)
-PHX,2028,1,PHX,swap,pool,False,1.0,24.4,18.59,True,,"Swap rights | Least Favorable of WAS and BKN, PHI 9-30 and PHX (via BKN and WAS swap for PHX)"
-PHX,2028,2,PHX,owed,owed,False,0.0,,0.0,False,,"Owed to NYK | Less favorable of CHI, IND and PHX then others to CHI and IND (via IND)"
-PHX,2029,1,CHA,conditional,pool,False,1.0,24.3,17.41,True,,"Conditional | Least favorable of CHA or CLE, MIN 6-30 and UTA (via CHA swap to PHX)"
-PHX,2029,1,PHX,owed,owed,False,0.0,,0.0,False,,"Owed to HOU | Two most favorable of BKN, DAL and PHX to HOU then other to BKN"
-PHX,2029,2,PHX,owed,owed,False,0.0,,0.0,False,,Owed to NYK
-PHX,2030,1,PHX,conditional,pool,False,1.0,23.3,17.23,False,Stepien rule: no sure first in the next or previous draft,"Conditional | Least favorable of PHX, MEM and WAS"
-PHX,2030,2,PHX,owed,owed,False,0.0,,0.0,False,,"Owed to WAS | Least favor of PHX, POR and WAS then others to BOS and PHI (via PHI)"
-PHX,2031,1,PHX,owed,owed,False,0.0,,0.0,False,,Owed to MEM | (via UTA)
-PHX,2031,2,PHX,owed,owed,False,0.0,,0.0,False,,Owed to CHA
-PHX,2032,1,PHX,owned,owned,False,1.0,15.4,26.15,False,Stepien rule: no sure first in the next or previous draft,Owned | FROZEN PICK
-PHX,2032,2,PHX,conditional,pool,False,1.0,50.7,2.3,True,,Conditional | Least favorable of HOU and PHX then other to CHI (via PHX)
-PHX,2033,1,PHX,owed,owed,False,0.0,,0.0,False,,Owed to CHA
-PHX,2033,2,PHX,owed,owed,False,0.0,,0.0,False,,Owed to NYK
-POR,2027,1,POR,owned,owned,False,1.0,22.4,21.64,True,,Owned
-POR,2027,2,MIN,owned,owned,False,1.0,55.9,2.86,True,,Owned | (via HOU to OKC to NYK)
-POR,2027,2,POR,owed,owed,False,0.0,,0.0,False,,Owed to HOU | If POR 56-60 then less favorable of NOP and POR 56-60 (via POR to BOS)
-POR,2028,1,MIL,swap,swap (counted on own pick),False,0.0,,0.0,False,,"Swap rights | Rights: MIL, POR | Or swap with POR (via POR swap for MIL)"
-POR,2028,1,ORL,owned,owned,False,1.0,15.3,34.66,True,,Owned | (via MEM)
-POR,2028,1,POR,swap,swap,False,1.0,8.6,50.49,True,,"Swap rights | Rights: POR, MIL | or swap with MIL"
-POR,2028,2,POR,conditional,fallback,True,0.5,48.6,1.62,True,,"Conditional | Rights: POR, CHI | (via CHI to SAC to MEM)"
-POR,2028,2,SAC,owned,owned,False,1.0,38.8,4.03,True,,Owned | (via CHI to SAC to MEM)
-POR,2029,1,BOS,conditional,pool,True,1.0,7.6,34.33,True,,"Conditional | Most and least favorable of BOS, MIL and POR to POR then other to WAS (via BOS to POR; via MIL to POR; via POR to WAS)"
-POR,2029,1,MIL,conditional,pool,True,1.0,7.6,34.33,True,,"Conditional | Most and least favorable of BOS, MIL and POR to POR then other to WAS (via BOS to POR; via MIL to POR; via POR to WAS)"
-POR,2029,1,POR,owed,owed,False,0.0,,0.0,False,,"Owed to WAS | Second most favorable of BOS, POR and MIL then others to POR (via BOS to POR; via MIL to POR; via POR to WAS)"
-POR,2029,2,IND,conditional,pool,False,1.0,49.3,2.96,True,,Conditional | Less favorable of IND and WAS to POR then other to IND (via NYK)
-POR,2029,2,POR,owed,owed,False,0.0,,0.0,False,,Owed to MEM | (via PHI to IND)
-POR,2030,1,POR,swap,fallback,True,0.5,15.6,14.99,True,,"Swap rights | Rights: POR, MIL | Or swap with MIL"
-POR,2030,2,POR,owed,owed,False,0.0,,0.0,False,,"Owed to PHI | Second most favorable of PHX, POR and WAS then others to BOS and WAS (via WAS to PHI)"
-POR,2031,1,POR,owned,owned,False,1.0,15.6,27.92,False,Stepien rule: no sure first in the next or previous draft,Owned
-POR,2031,2,POR,owned,owned,False,1.0,45.6,2.8,True,,Owned
-POR,2032,1,POR,owned,owned,False,1.0,15.7,25.8,True,,Owned
-POR,2032,2,POR,owned,owned,False,1.0,45.6,2.6,True,,Owned
-POR,2033,1,POR,owned,owned,False,1.0,15.5,24.29,True,,Owned
-POR,2033,2,POR,owned,owned,False,1.0,45.5,2.43,True,,Owned
-SAC,2027,1,SAC,owned,owned,False,1.0,3.9,70.72,True,,Owned
-SAC,2027,1,SAS,conditional,range,False,0.002,15.1,0.06,True,,"Conditional | Rights: SAC, OKC | If 1-16 | If 17-30 (via SAC)"
-SAC,2027,2,CHA,conditional,condition,False,0.998,35.7,4.59,True,,"Conditional | Rights: OKC, SAC | OKC If SAS is 1-16, SAC If SAS is 17-30"
-SAC,2027,2,SAC,conditional,condition,False,0.998,31.9,4.92,True,,"Conditional | Rights: OKC, SAC | OKC If SAS is 1-16, SAC If SAS is 17-30"
-SAC,2028,1,SAC,owned,owned,False,1.0,9.2,49.29,True,,Owned
-SAC,2028,2,SAC,owed,owed,False,0.0,,0.0,False,,Owed to POR | (via CHI to SAC to MEM)
-SAC,2028,2,UTA,owned,owned,False,1.0,40.4,3.9,True,,Owned | (via OKC)
-SAC,2029,1,SAC,owned,owned,False,1.0,12.5,38.63,True,,Owned
-SAC,2029,2,SAC,owed,owed,False,0.0,,0.0,False,,Owed to NYK | (via WAS to HOU)
-SAC,2030,1,SAC,owned,owned,False,1.0,15.5,29.97,True,,Owned
-SAC,2030,2,MIN,owned,owned,False,1.0,45.4,3.02,True,,Owned | (via DET to OKC)
-SAC,2030,2,SAC,owed,owed,False,0.0,,0.0,False,,Owed to SAS | (via IND)
-SAC,2031,1,MIN,owned,owned,False,1.0,15.2,28.5,True,,Owned | (via SAS)
-SAC,2031,1,SAC,swap,swap,False,1.0,20.9,18.8,True,,"Swap rights | Rights: SAC, SAS | Or swap with SAS (via SAS swap for SAC)"
-SAC,2031,1,SAS,swap,swap (counted on own pick),False,0.0,,0.0,False,,"Swap rights | Rights: SAS, SAC | Or swap for SAC"
-SAC,2031,2,SAC,owed,owed,False,0.0,,0.0,False,,Owed to DEN | (via SAS)
-SAC,2032,1,SAC,owned,owned,False,1.0,15.5,26.01,True,,Owned
-SAC,2032,2,SAC,owed,owed,False,0.0,,0.0,False,,Owed to DEN | (via CLE)
-SAC,2033,1,SAC,owned,owned,False,1.0,15.4,24.45,True,,Owned
-SAC,2033,2,SAC,owed,owed,False,0.0,,0.0,False,,Owed to ATL
-SAS,2027,1,ATL,owned,owned,False,1.0,21.4,22.7,True,,Owned
-SAS,2027,1,SAS,owed,owed,False,0.0,,0.0,False,,"Owed to SAC, OKC | If 1-16 | If 17-30 (via SAC)"
-SAS,2027,2,SAS,conditional,pool,False,1.0,57.5,2.72,True,,"Conditional | More favorable SAS and least favorable of HOU, IND, MIA and OKC then others to NYK and PHI (via HOU to DET to OKC; via UTA to SAS)"
-SAS,2028,1,BOS,swap,swap (counted on own pick),True,0.0,,0.0,False,,"Swap rights | Rights: BOS, SAS | If 1 | Or swap 2-30 with SAS (via SAS swap for BOS)"
-SAS,2028,1,SAS,swap,swap,True,1.0,14.5,35.28,True,,"Swap rights | Rights: SAS, BOS | Or swap with BOS 2-30 (via SAS swap for BOS)"
-SAS,2028,2,BOS,conditional,range,False,0.376,39.1,1.5,True,,"Conditional | Rights: SAS, NYK | If 31-45 if BOS is 1 in 2028 | If 46-60 (via ORL to PHX)"
-SAS,2028,2,NOP,owned,owned,False,1.0,42.0,3.77,True,,Owned
-SAS,2028,2,SAS,owned,owned,False,1.0,50.8,3.06,True,,Owned
-SAS,2029,1,SAS,owned,owned,False,1.0,17.9,27.94,True,,Owned
-SAS,2029,2,LAC,owned,owned,False,1.0,43.3,3.41,True,,Owned | (via PHI)
-SAS,2029,2,NOP,owned,owned,False,1.0,43.7,3.38,True,,Owned
-SAS,2029,2,SAS,owned,owned,False,1.0,48.0,3.06,True,,Owned
-SAS,2030,1,SAS,conditional,pool,False,1.0,8.1,44.53,True,,"Conditional | Most favorable of SAS, DAL and MIN 2-30 (via SAN swap for DAL; via SAN swap of SAN or DAL for MIN)"
-SAS,2030,2,CLE,owned,owned,False,1.0,45.4,3.03,True,,Owned
-SAS,2030,2,SAC,owned,owned,False,1.0,45.4,3.02,True,,Owned | (via IND)
-SAS,2030,2,SAS,owned,owned,False,1.0,45.5,3.02,True,,Owned
-SAS,2031,1,SAC,swap,swap (counted on own pick),False,0.0,,0.0,False,,"Swap rights | Rights: SAC, SAS | Or swap with SAS (via SAS swap for SAC)"
-SAS,2031,1,SAS,swap,swap,False,1.0,10.4,36.64,True,,"Swap rights | Rights: SAS, SAC | Or swap for SAC"
-SAS,2031,2,SAS,owned,owned,False,1.0,45.7,2.79,True,,Owned
-SAS,2032,1,SAS,owned,owned,False,1.0,15.8,25.55,True,,Owned
-SAS,2032,2,SAS,owned,owned,False,1.0,45.7,2.6,True,,Owned
-SAS,2033,1,SAS,owned,owned,False,1.0,15.6,24.04,True,,Owned
-SAS,2033,2,SAS,owned,owned,False,1.0,45.6,2.42,True,,Owned
-TOR,2027,1,TOR,swap,swap,False,1.0,10.5,42.81,True,,"Swap rights | Rights: TOR, LAC | LAC right to swap"
-TOR,2027,2,TOR,owned,owned,False,1.0,40.3,4.2,True,,Owned
-TOR,2028,1,TOR,owned,owned,False,1.0,13.4,38.81,True,,Owned
-TOR,2028,2,TOR,owned,owned,False,1.0,43.4,3.66,True,,Owned
-TOR,2029,1,TOR,owned,owned,False,1.0,14.6,34.03,True,,Owned
-TOR,2029,2,TOR,owned,owned,False,1.0,44.7,3.31,True,,Owned
-TOR,2030,1,TOR,owned,owned,False,1.0,15.6,29.82,False,Stepien rule: no sure first in the next or previous draft,Owned
-TOR,2030,2,TOR,owed,owed,False,0.0,,0.0,False,,Owed to LAC
-TOR,2031,1,TOR,owed,owed,False,0.0,,0.0,False,,Owed to LAC
-TOR,2031,2,TOR,owed,owed,False,0.0,,0.0,False,,Owed to MEM | (via NOP)
-TOR,2032,1,TOR,owned,owned,False,1.0,15.8,25.59,False,Stepien rule: no sure first in the next or previous draft,Owned
-TOR,2032,2,TOR,owed,owed,False,0.0,,0.0,False,,Owed to BKN
-TOR,2033,1,TOR,owed,owed,False,0.0,,0.0,False,,Owed to LAC
-TOR,2033,2,TOR,owed,owed,False,0.0,,0.0,False,,Owed to LAC
-UTA,2027,1,MIN,conditional,pool,False,1.0,13.2,35.97,True,,"Conditional | Second most favorable of CLE, MIN and UTA then others to MEM and PHX"
-UTA,2027,1,UTA,owed,owed,False,0.0,,0.0,False,,"Owed to MEM | Most favorable of CLE, MIN and UTA then others to PHX and UTA (via UTA)"
-UTA,2027,2,DEN,owned,owned,False,1.0,47.5,3.58,True,,Owned | (via CLE to CHI to BOS)
-UTA,2027,2,LAC,owned,owned,False,1.0,35.1,4.65,True,,Owned | (via ATL to LAC)
-UTA,2027,2,LAL,owned,owned,False,1.0,56.8,2.78,True,,Owned | If LAL does not convey 1st to UTA in 2027 or to BKN
-UTA,2027,2,ORL,conditional,pool,False,1.0,34.2,4.73,True,,Conditional | More favorable of BOS and UTA then other to CHA (via BOS to ORL to BOS to ORL)
-UTA,2027,2,UTA,owed,owed,False,0.0,,0.0,False,,Owed to IND | (via CLE) or to NOP if IND does not convey 1st to NOP by 2027
-UTA,2028,1,UTA,conditional,pool,True,1.0,7.0,55.52,True,,Conditional | Most favorable of LAL and more favorable or CLE and UTA then other to LAL (via UTA swap for CLE and LAL)
-UTA,2028,2,CLE,owned,owned,False,1.0,44.7,3.55,True,,Owned
-UTA,2028,2,NYK,owned,owned,False,1.0,46.3,3.42,True,,Owned
-UTA,2028,2,UTA,owed,owed,False,0.0,,0.0,False,,Owed to SAC | (via OKC)
-UTA,2029,1,MIN,conditional,range,False,0.884,19.4,20.84,True,,"Conditional | Rights: MIN, UTA | If 1-5 | If 6-30 then two most favorable of CLE, MIN 6-30 and UTA then other to PHX"
-UTA,2029,1,UTA,conditional,pool,False,1.0,8.3,47.23,True,,"Conditional | Two most favorable of CLE, MIN 6-30 and UTA then other to CHA"
-UTA,2029,2,UTA,owned,owned,False,1.0,43.2,3.42,True,,Owned
-UTA,2030,1,LAL,swap,swap (counted on own pick),False,0.0,,0.0,False,,"Swap rights | Rights: LAL, UTA | Or swap with UTA (via UTA swap for LAL)"
-UTA,2030,1,UTA,swap,swap,False,1.0,10.4,39.55,True,,"Swap rights | Rights: UTA, LAL | Or swap for LAL (via UTA swap for LAL)"
-UTA,2030,2,LAC,conditional,pool,False,1.0,50.6,2.66,True,,Conditional | Less favorable of LAC and UTA then other to CHA (via LAC to UTA)
-UTA,2030,2,UTA,owed,owed,False,0.0,,0.0,False,,Owed to CHA | More favorable of LAC and UTA (via UTA)
-UTA,2031,1,LAL,owned,owned,False,1.0,15.5,27.87,True,,Owned
-UTA,2031,1,UTA,owned,owned,False,1.0,15.6,27.93,True,,Owned
-UTA,2031,2,CLE,conditional,pool,False,1.0,40.5,3.13,True,,Conditional | More favorable of BOS and CLE then other to BOS (via CLE to ATL to BOS)
-UTA,2031,2,UTA,owned,owned,False,1.0,45.6,2.8,True,,Owned
-UTA,2032,1,UTA,owned,owned,False,1.0,15.6,25.96,True,,Owned
-UTA,2032,2,CLE,owned,owned,False,1.0,45.5,2.61,True,,Owned
-UTA,2032,2,UTA,owed,owed,False,0.0,,0.0,False,,Owed to WAS
-UTA,2033,1,LAL,owned,owned,False,1.0,15.5,24.37,True,,Owned
-UTA,2033,1,UTA,owned,owned,False,1.0,15.5,24.22,True,,Owned
-UTA,2033,2,UTA,owned,owned,False,1.0,45.5,2.43,True,,Owned
-WAS,2027,1,WAS,owned,owned,False,1.0,7.4,55.83,True,,Owned
-WAS,2027,2,BKN,conditional,pool,False,0.5,36.6,2.26,True,,Conditional | More favorable of BKN and DAL to WAS then other to DET
-WAS,2027,2,BOS,conditional,pool,False,0.5,36.6,2.26,True,,Conditional | More favorable of BKN and DAL to WAS then other to DET
-WAS,2027,2,GSW,conditional,pool,False,1.0,47.9,3.54,True,,Conditional | Least favorable of GSW and PHX to WAS then other to PHI (via WAS to PHI)
-WAS,2027,2,WAS,owed,owed,False,0.0,,0.0,False,,Owed to NYK | (via HOU to OKC)
-WAS,2028,1,WAS,conditional,pool,False,1.0,5.9,59.06,True,,"Conditional | Most Favorable of WAS and BKN, PHI 9-30 and PHX (via BKN and WAS swap for PHX) or swap for MIL or POR"
-WAS,2028,2,DEN,conditional,range,False,0.933,47.4,3.11,True,,"Conditional | Rights: DEN, WAS | If 31-33 | If 34-60 (via SAS to SAC)"
-WAS,2028,2,LAL,conditional,pool,False,1.0,52.1,2.95,True,,Conditional | Less favorable of LAL and WAS then other to ORL (via LAL to WAS)
-WAS,2028,2,WAS,owed,owed,False,0.0,,0.0,False,,Owed to ORL | More favorable of LAL and WAS to ORL then other to WAS
-WAS,2029,1,POR,conditional,pool,False,1.0,15.4,29.1,True,,"Conditional | Second most favorable of BOS, POR and MIL then others to POR (via BOS to POR; via MIL to POR; via POR to WAS)"
-WAS,2029,1,WAS,owned,owned,False,1.0,14.2,34.71,True,,Owned
-WAS,2029,2,LAL,owned,owned,False,1.0,47.6,3.09,True,,Owned
-WAS,2029,2,WAS,owed,owed,False,0.0,,0.0,False,,Owed to IND | More favorable of IND and WAS to IND then other to POR (via NYK)
-WAS,2030,1,WAS,conditional,pool,False,1.0,7.8,46.04,True,,"Conditional | Most favorable of WAS, MEM and PHX"
-WAS,2030,2,GSW,conditional,fallback,True,0.5,45.3,1.51,True,,"Conditional | Rights: GSW, WAS | GSW pick if GSW conveys 1st to WAS in 2030; WAS pick if GSW does not convey 1st to WAS in 2030"
-WAS,2030,2,PHX,owned,owned,False,1.0,45.6,3.01,True,,"Owned | Least favor of PHX, POR and WAS then others to BOS and PHI (via PHI)"
-WAS,2030,2,WAS,owed,owed,False,0.0,,0.0,False,,"Owed to BOS | Most favorable of PHX, POR and WAS then others to PHI and WAS (via PHI)"
-WAS,2031,1,WAS,owned,owned,False,1.0,15.6,27.79,True,,Owned
-WAS,2031,2,MIA,swap,pool,False,1.0,50.7,2.47,True,,Swap rights | More favorable of MIA and IND (via MIA swap for IND; via UTH)
-WAS,2031,2,WAS,owed,owed,False,0.0,,0.0,False,,Owed to LAL
-WAS,2032,1,WAS,owned,owned,False,1.0,15.3,26.11,True,,Owned
-WAS,2032,2,UTA,owned,owned,False,1.0,45.6,2.6,True,,Owned
-WAS,2032,2,WAS,owed,owed,False,0.0,,0.0,False,,Owed to LAL
-WAS,2033,1,WAS,owned,owned,False,1.0,15.7,23.96,True,,Owned
-WAS,2033,2,DAL,owned,owned,False,1.0,45.4,2.43,True,,Owned
-WAS,2033,2,WAS,owned,owned,False,1.0,45.7,2.41,True,,Owned
+holder,year,round,original,status,method,approx,p_pick,exp_slot,value,tradable,trade_note,stepien,note
+ATL,2027,1,ATL,owed,owed,False,0.0,,0.0,False,,,Owed to SAS
+ATL,2027,1,MIL,conditional,pool,False,1.0,8.0,50.47,True,,ok,Conditional | Least favorable of MIL and NOP then other to NOP (via NOP)
+ATL,2027,2,ATL,owned,owned,False,1.0,51.4,3.24,True,,,Owned | (via BOS to MEM to POR)
+ATL,2028,1,ATL,conditional,fallback,True,1.0,18.0,29.55,True,,ok,Conditional | More favorable of (i) ATL and less favorable (ii) CLE and UTA then other to CLE (via ATL swap for CLE or UTA)
+ATL,2028,2,ATL,owed,owed,False,0.0,,0.0,False,,,Owed to BKN | (via GSW)
+ATL,2029,1,ATL,owned,owned,False,1.0,16.6,30.18,True,,ok,Owned
+ATL,2029,2,ATL,owed,owed,False,0.0,,0.0,False,,,Owed to CHA | More favorable of ATL and MIA the other to OKC (via OKC)
+ATL,2029,2,CLE,owned,owned,False,1.0,45.2,3.27,True,,,Owned
+ATL,2030,1,ATL,owned,owned,False,1.0,15.6,29.89,True,,ok,Owned
+ATL,2030,2,ATL,owed,owed,False,0.0,,0.0,False,,,Owed to OKC
+ATL,2030,2,NYK,owned,owned,False,1.0,45.5,3.02,True,,,Owned | (via POR)
+ATL,2031,1,ATL,owned,owned,False,1.0,15.5,28.0,True,,ok,Owned
+ATL,2031,2,ATL,owed,owed,False,0.0,,0.0,False,,,Owed to OKC | Most favorable of ATL and HOU 31-55 (or just ATL if HOU 56-60) (via ATL)
+ATL,2032,1,ATL,owned,owned,False,1.0,15.4,26.28,True,,ok,Owned
+ATL,2032,2,ATL,conditional,pool,False,1.0,50.7,2.3,True,,,Conditional | Least favorable of ATL and LAL then other to OKC (via ATL)
+ATL,2033,1,ATL,owned,owned,False,1.0,15.4,24.39,True,,ok,Owned
+ATL,2033,2,ATL,owned,owned,False,1.0,45.4,2.43,True,,,Owned
+ATL,2033,2,SAC,owned,owned,False,1.0,45.4,2.43,True,,,Owned
+BKN,2027,1,BKN,swap,swap,False,1.0,26.8,17.6,True,,ok,"Swap rights | Rights: BKN, HOU | Or swap with HOU (via HOU swap for BKN)"
+BKN,2027,1,HOU,swap,swap (counted on own pick),False,0.0,,0.0,False,,,"Swap rights | Rights: HOU, BKN | Or swap with BKN (via HOU swap for BKN)"
+BKN,2027,1,NYK,owned,owned,False,1.0,17.1,28.77,True,,ok,Owned
+BKN,2027,2,BKN,owed,owed,False,0.0,,0.0,False,,,Owed to WAS | More favorable of BKN and DAL to WAS then other to DET
+BKN,2028,1,BKN,conditional,pool,False,1.0,8.1,51.12,True,,ok,"Conditional | Two most favorable of BKN, PHI 9-30 and PHX (via BKN swap for PHX) Or swap with NYK"
+BKN,2028,1,NYK,swap,swap (counted on own pick),False,0.0,,0.0,False,,,"Swap rights | Rights: NYK, BKN | Or swap with BKN (via BKN swap for NYK)"
+BKN,2028,1,PHI,conditional,range,False,0.894,21.8,19.31,True,,ok,"Conditional | Rights: PHI, BKN | If 1-8 or LAC or BOS (via BOS swap for LAC or PHI 1-8) | If 9-30"
+BKN,2028,2,ATL,owned,owned,False,1.0,48.1,3.28,True,,,Owned | (via GSW)
+BKN,2028,2,BKN,owned,owned,False,1.0,41.7,3.79,True,,,Owned
+BKN,2028,2,MEM,owned,owned,False,1.0,48.8,3.22,True,,,Owned | (via PHX)
+BKN,2028,2,PHI,conditional,fallback,True,0.5,50.1,1.56,True,,,"Conditional | Rights: PHI, BKN | PHI pick if PHI conveys second 1st to BKN by 2028; BKN pick if PHI does not convey second 1st to BKN by 2028"
+BKN,2029,1,BKN,owned,owned,False,1.0,13.9,35.15,True,,ok,Owned
+BKN,2029,1,HOU,conditional,pool,False,1.0,24.0,17.79,True,,ok,Conditional | Least favorable of DAL HOU and PHX then others to HOU
+BKN,2029,1,NYK,owned,owned,False,1.0,15.8,31.55,True,,ok,Owned
+BKN,2029,2,BKN,owned,owned,False,1.0,43.8,3.37,True,,,Owned
+BKN,2029,2,DAL,owned,owned,False,1.0,45.8,3.22,True,,,Owned
+BKN,2029,2,GSW,owned,owned,False,1.0,45.8,3.22,True,,,Owned
+BKN,2029,2,MEM,owned,owned,False,1.0,47.0,3.13,True,,,Owned | (via PHX)
+BKN,2030,1,BKN,owned,owned,False,1.0,15.4,30.43,True,,ok,Owned
+BKN,2030,2,BKN,owned,owned,False,1.0,45.4,3.02,True,,,Owned
+BKN,2030,2,BOS,owned,owned,False,1.0,45.4,3.02,True,,,Owned | (via HOU)
+BKN,2030,2,DAL,owned,owned,False,1.0,45.6,3.01,True,,,Owned | (via BOS to MEM)
+BKN,2030,2,LAL,owned,owned,False,1.0,45.6,3.01,True,,,Owned
+BKN,2031,1,BKN,owned,owned,False,1.0,15.5,28.16,True,,ok,Owned
+BKN,2031,1,NYK,owned,owned,False,1.0,15.1,28.79,True,,ok,Owned
+BKN,2031,2,BKN,owned,owned,False,1.0,45.4,2.81,True,,,Owned
+BKN,2031,2,LAL,owned,owned,False,1.0,45.5,2.8,True,,,Owned
+BKN,2032,1,BKN,owned,owned,False,1.0,15.4,26.2,True,,ok,Owned
+BKN,2032,1,DEN,owned,owned,False,1.0,15.5,25.9,True,,ok,Owned
+BKN,2032,2,BKN,owned,owned,False,1.0,45.4,2.61,True,,,Owned
+BKN,2032,2,DEN,owned,owned,False,1.0,45.5,2.61,True,,,Owned
+BKN,2032,2,MIA,owned,owned,False,1.0,45.4,2.61,True,,,Owned
+BKN,2032,2,TOR,owned,owned,False,1.0,45.8,2.59,True,,,Owned
+BKN,2033,1,BKN,owned,owned,False,1.0,15.5,24.26,True,,ok,Owned
+BKN,2033,2,BKN,owned,owned,False,1.0,45.4,2.43,True,,,Owned
+BOS,2027,1,BOS,owned,owned,False,1.0,22.3,21.84,True,,ok,Owned
+BOS,2027,2,BOS,owed,owed,False,0.0,,0.0,False,,,Owed to WAS | More favorable of BKN and DAL to WAS then other to DET
+BOS,2028,1,BOS,swap,swap,True,1.0,24.2,19.08,True,,ok,"Swap rights | Rights: BOS, SAS | If 1 | Or swap 2-30 with SAS (via SAS swap for BOS)"
+BOS,2028,1,LAC,owned,owned,False,1.0,11.2,43.88,True,,ok,Owned | (via PHI)
+BOS,2028,1,SAS,swap,swap (counted on own pick),True,0.0,,0.0,False,,,"Swap rights | Rights: SAS, BOS | Or swap with BOS 2-30 (via SAS swap for BOS)"
+BOS,2028,2,BOS,owed,owed,False,0.0,,0.0,False,,,"Owed to SAS, NYK | If 31-45 if BOS is 1 in 2028 | If 46-60 (via ORL to PHX)"
+BOS,2028,2,MIL,conditional,pool,False,1.0,36.3,4.23,True,,,"Conditional | Most favorable of GSW, MIL and OKC (via BKN to HOU to OKC to PHI)"
+BOS,2029,1,BOS,owed,owed,False,0.0,,0.0,False,,,"Owed to POR | Most and least favorable of BOS, MIL and POR to POR then other to WAS (via BOS to POR; via MIL to POR; via POR to WAS)"
+BOS,2029,2,BOS,owed,owed,False,0.0,,0.0,False,,,Owed to OKC
+BOS,2030,1,BOS,owned,owned,False,1.0,15.4,30.44,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned
+BOS,2030,2,BOS,owed,owed,False,0.0,,0.0,False,,,Owed to BKN | (via HOU)
+BOS,2030,2,CHA,conditional,range,False,0.159,57.9,0.34,True,,,"Conditional | Rights: CHA, BOS | If 30-55 | If 56-60"
+BOS,2030,2,WAS,conditional,pool,False,1.0,37.8,3.55,True,,,"Conditional | Most favorable of PHX, POR and WAS then others to PHI and WAS (via PHI)"
+BOS,2031,1,BOS,owned,owned,False,1.0,15.7,27.42,True,,ok,Owned
+BOS,2031,1,PHI,owned,owned,False,1.0,15.6,27.82,True,,ok,Owned
+BOS,2031,2,BOS,conditional,pool,False,1.0,50.6,2.48,True,,,Conditional | Less favorable of BOS and CLE then other to UTA (via CLE to ATL to BOS)
+BOS,2031,2,HOU,conditional,pool,True,1.0,40.2,3.15,True,,,"Conditional | Rights: HOU, BOS | Least favorable of HOU 31-55 and ATL (via ATL swap for HOU) | If 56-60"
+BOS,2032,1,BOS,owned,owned,False,1.0,15.5,26.04,True,,ok,Owned | FROZEN PICK
+BOS,2032,2,BOS,owned,owned,False,1.0,45.5,2.61,True,,,Owned
+BOS,2033,1,BOS,owned,owned,False,1.0,15.4,24.31,True,,ok,Owned
+BOS,2033,2,BOS,owned,owned,False,1.0,45.5,2.43,True,,,Owned
+CHA,2027,1,CHA,owned,owned,False,1.0,5.9,62.0,True,,ok,Owned
+CHA,2027,1,DAL,conditional,range,False,0.991,17.3,27.95,True,,ok,"Conditional | Rights: DAL, CHA | If 1-2 | If 3-30"
+CHA,2027,1,MIA,conditional,range,False,0.969,22.8,20.34,True,,ok,"Conditional | Rights: MIA, CHA | If 1-14 | If 15-30"
+CHA,2027,2,CHA,owed,owed,False,0.0,,0.0,False,,,"Owed to OKC, SAC | OKC If SAS is 1-16, SAC If SAS is 17-30"
+CHA,2027,2,MEM,owned,owned,False,1.0,53.0,3.1,True,,,Owned | (via LAC to HOU)
+CHA,2027,2,NOP,conditional,pool,False,1.0,37.0,4.48,True,,,Conditional | More favorable of NOP and POR to CHA then other to POR (via POR)
+CHA,2027,2,PHI,conditional,fallback,True,1.0,56.4,2.81,True,,,"Conditional | (via LAC) Second most favorable of (i) PHL, (ii) more favorable of GOS and PHX (via WAS) and (iii) most favorable of OKC, HOU, IND and MIA (via HOU to DET to OKC; via IND and MIA to OKC)"
+CHA,2028,1,CHA,swap,swap,False,1.0,9.5,47.99,True,,ok,"Swap rights | Rights: CHA, MIN | Or swap for MIN (via CHA swap for MIN)"
+CHA,2028,1,MIA,conditional,condition,False,0.031,19.9,0.82,True,,ok,"Conditional | Rights: MIA, CHA | If MIA does not convey 1st to CHA in 2027"
+CHA,2028,1,MIN,swap,swap (counted on own pick),False,0.0,,0.0,False,,,"Swap rights | Rights: MIN, CHA | Or swap with CHA (via CHA swap for MIN)"
+CHA,2028,2,CHA,conditional,pool,False,1.0,36.5,4.21,True,,,Conditional | More favorable of CHA and LAC then other to DET (via LAC to CHA to DAL)
+CHA,2028,2,HOU,owned,owned,False,1.0,50.2,3.11,True,,,Owned | (via HOU to ATL to HOU)
+CHA,2028,2,ORL,owned,owned,False,1.0,45.4,3.5,True,,,Owned
+CHA,2029,1,CHA,owed,owed,False,0.0,,0.0,False,,,"Owed to PHX | Least favorable of CHA or CLE, MIN 6-30 and UTA (via CHA swap to PHX)"
+CHA,2029,1,CLE,conditional,pool,False,1.0,8.3,47.23,True,,ok,"Conditional | Least favorable of CLE, MIN 6-30 and UTA to PHX then others to UTA (via UTA to PHX)"
+CHA,2029,2,ATL,conditional,pool,False,1.0,51.8,2.77,True,,,Conditional | More favorable of ATL and MIA the other to OKC (via OKC)
+CHA,2029,2,CHA,owned,owned,False,1.0,43.6,3.38,True,,,Owned
+CHA,2029,2,DEN,owned,owned,False,1.0,45.8,3.22,True,,,Owned | If DEN conveys 1st to OKC by 2029
+CHA,2029,2,MIN,owned,owned,False,1.0,47.5,3.09,True,,,Owned | If MIN conveys 1st to UTA in 2029 | MIN pick if MIN conveys 1st to UTA in 2029; UTA pick if MIN does not convey 1st to UTA in 2029 or CHA if does not convery
+CHA,2030,1,CHA,conditional,pool,False,1.0,23.4,17.17,True,,ok,"Conditional | Or swap for least favorable of DAL, MIN 2-30 and SAS (via CHA swap for MIN)"
+CHA,2030,2,CHA,conditional,range,False,0.841,42.9,2.69,True,,,"Conditional | Rights: CHA, BOS | If 30-55 | If 56-60"
+CHA,2030,2,UTA,conditional,pool,False,1.0,40.3,3.37,True,,,Conditional | More favorable of LAC and UTA (via UTA)
+CHA,2031,1,CHA,owned,owned,False,1.0,15.5,27.95,True,,ok,Owned
+CHA,2031,2,CHA,owned,owned,False,1.0,45.5,2.8,True,,,Owned
+CHA,2031,2,MIL,owned,owned,False,1.0,45.4,2.81,True,,,Owned
+CHA,2031,2,PHX,owned,owned,False,1.0,45.7,2.79,True,,,Owned
+CHA,2032,1,CHA,owned,owned,False,1.0,15.6,25.95,True,,ok,Owned
+CHA,2032,2,CHA,owned,owned,False,1.0,45.6,2.6,True,,,Owned
+CHA,2032,2,MIL,owned,owned,False,1.0,45.4,2.61,True,,,Owned
+CHA,2032,2,MIN,owned,owned,False,1.0,45.3,2.62,True,,,Owned
+CHA,2033,1,CHA,owned,owned,False,1.0,15.6,24.01,True,,ok,Owned
+CHA,2033,1,MIN,owned,owned,False,1.0,15.6,23.96,True,,ok,Owned
+CHA,2033,1,PHX,owned,owned,False,1.0,15.4,24.21,True,,ok,Owned
+CHA,2033,2,CHA,owned,owned,False,1.0,45.6,2.42,True,,,Owned
+CHA,2033,2,HOU,owned,owned,False,1.0,45.2,2.44,True,,,Owned
+CHA,2033,2,MIN,owned,owned,False,1.0,45.6,2.42,True,,,Owned
+CHI,2027,1,CHI,owned,owned,False,1.0,9.8,47.25,True,,ok,Owned
+CHI,2027,2,CHI,owed,owed,False,0.0,,0.0,False,,,Owed to OKC | (via WAS to NOP to WAS to DAL)
+CHI,2027,2,CLE,owned,owned,False,1.0,43.3,3.94,True,,,Owned | (via ATL to MIN)
+CHI,2028,1,CHI,owned,owned,False,1.0,13.6,38.38,True,,ok,Owned
+CHI,2028,2,CHI,conditional,pool,False,1.0,36.7,4.19,True,,,"Conditional | Most favorable of CHI, IND and PHX then others to IND and NYK"
+CHI,2028,2,POR,conditional,fallback,True,0.5,48.6,1.62,True,,,"Conditional | Rights: POR, CHI | (via CHI to SAC to MEM)"
+CHI,2029,1,CHI,owned,owned,False,1.0,14.4,34.28,True,,ok,Owned
+CHI,2029,2,CHI,owned,owned,False,1.0,44.4,3.33,True,,,Owned
+CHI,2029,2,NYK,owned,owned,False,1.0,45.8,3.22,True,,,Owned | (via NYK to DET to SAC)
+CHI,2030,1,CHI,owned,owned,False,1.0,15.6,29.95,True,,ok,Owned
+CHI,2030,2,CHI,conditional,pool,False,1.0,40.4,3.37,True,,,Conditional | More favorable of CHI and IND then other to IND
+CHI,2030,2,IND,conditional,pool,False,1.0,40.4,3.37,True,,,Conditional | Less favorable of CHI and IND then other to CHI
+CHI,2031,1,CHI,owned,owned,False,1.0,15.5,27.86,True,,ok,Owned
+CHI,2031,2,CHI,owned,owned,False,1.0,45.5,2.81,True,,,Owned
+CHI,2031,2,DEN,owned,owned,False,1.0,45.5,2.81,True,,,Owned | (via PHX to CHA)
+CHI,2031,2,MIN,swap,pool,False,1.0,40.2,3.15,True,,,Swap rights | Most favorable of GSW and MIN then other to DET (via MIN swap for GSW (via MIN))
+CHI,2031,2,NYK,owned,owned,False,1.0,45.2,2.82,True,,,Owned | (via DET to CHA)
+CHI,2032,1,CHI,owned,owned,False,1.0,15.6,25.86,True,,ok,Owned
+CHI,2032,2,CHI,owned,owned,False,1.0,45.6,2.6,True,,,Owned
+CHI,2032,2,HOU,conditional,pool,False,1.0,40.2,2.93,True,,,Conditional | More favorable of HOU and PHX then other to PHX (via PHX to MIN)
+CHI,2033,1,CHI,owned,owned,False,1.0,15.6,24.16,True,,ok,Owned
+CHI,2033,2,CHI,owned,owned,False,1.0,45.6,2.42,True,,,Owned
+CLE,2027,1,CLE,owed,owed,False,0.0,,0.0,False,,,"Owed to PHX | Least favorable of CLE, MIN and UTA then others to MEM and UTA (via UTA)"
+CLE,2027,2,CLE,owed,owed,False,0.0,,0.0,False,,,Owed to CHI | (via ATL to MIN)
+CLE,2028,1,CLE,conditional,pool,False,1.0,6.6,56.85,False,Stepien rule: no first in back-to-back drafts if traded,blocked,"Conditional | Least favorable of CLE, ATL and UTA (via UTH swap for CLE; via ATL swap for CLE or UTH)"
+CLE,2028,2,CLE,owed,owed,False,0.0,,0.0,False,,,Owed to UTA
+CLE,2029,1,CLE,owed,owed,False,0.0,,0.0,False,,,"Owed to CHA | Least favorable of CLE, MIN 6-30 and UTA to PHX then others to UTA (via UTA to PHX)"
+CLE,2029,2,CLE,owed,owed,False,0.0,,0.0,False,,,Owed to ATL
+CLE,2030,1,CLE,owned,owned,False,1.0,15.4,30.29,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned
+CLE,2030,2,CLE,owed,owed,False,0.0,,0.0,False,,,Owed to SAS
+CLE,2031,1,CLE,owed,owed,False,0.0,,0.0,False,,,Owed to DEN
+CLE,2031,2,CLE,owed,owed,False,0.0,,0.0,False,,,Owed to UTA | More favorable of BOS and CLE then other to BOS (via CLE to ATL to BOS)
+CLE,2032,1,CLE,owned,owned,False,1.0,15.5,26.15,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned
+CLE,2032,2,CLE,owed,owed,False,0.0,,0.0,False,,,Owed to UTA
+CLE,2033,1,CLE,owned,owned,False,1.0,15.6,23.92,True,,ok,Owned | FROZEN PICK
+CLE,2033,2,CLE,owned,owned,False,1.0,45.5,2.42,True,,,Owned
+DAL,2027,1,DAL,conditional,range,False,0.009,1.5,0.8,True,,ok,"Conditional | Rights: DAL, CHA | If 1-2 | If 3-30"
+DAL,2027,2,DAL,owed,owed,False,0.0,,0.0,False,,,Owed to MIL | Less favorable of BKN and DAL to MIL then other to WAS (via DET)
+DAL,2028,1,DAL,swap,swap,False,1.0,20.9,23.0,False,Stepien rule: depends on how protections fall; verify by hand,verify,"Swap rights | Rights: DAL, OKC | Or swap with OKC (via OKC swap for DAL)"
+DAL,2028,1,OKC,swap,swap (counted on own pick),False,0.0,,0.0,False,,,"Swap rights | Rights: OKC, DAL | Or swap with DAL (via OKC swap for DAL)"
+DAL,2028,2,DAL,owed,owed,False,0.0,,0.0,False,,,Owed to LAC | (via SAC to IND)
+DAL,2029,1,DAL,owed,owed,False,0.0,,0.0,False,,,"Owed to HOU | Two most favorable of BKN, DAL and PHX to HOU then other to BKN"
+DAL,2029,1,LAL,owned,owned,False,1.0,17.5,28.6,True,,ok,Owned
+DAL,2029,2,DAL,owed,owed,False,0.0,,0.0,False,,,Owed to BKN
+DAL,2029,2,HOU,owned,owned,False,1.0,48.0,3.06,True,,,Owned | (via OKC to WAS)
+DAL,2030,1,DAL,swap,pool,False,1.0,10.4,39.56,True,,ok,Swap rights | Least favorable of DAL and SAS (via SAN swap for DAL)
+DAL,2030,2,DAL,owed,owed,False,0.0,,0.0,False,,,Owed to BKN | (via BOS to MEM)
+DAL,2031,1,DAL,owned,owned,False,1.0,15.4,28.15,True,,ok,Owned
+DAL,2031,2,DAL,owed,owed,False,0.0,,0.0,False,,,Owed to DET | (via PHI)
+DAL,2032,1,DAL,owned,owned,False,1.0,15.3,26.37,True,,ok,Owned
+DAL,2032,2,DAL,owed,owed,False,0.0,,0.0,False,,,Owed to NYK
+DAL,2033,1,DAL,owned,owned,False,1.0,15.4,24.33,True,,ok,Owned
+DAL,2033,2,DAL,owed,owed,False,0.0,,0.0,False,,,Owed to WAS
+DEN,2027,1,DEN,conditional,range,False,0.023,2.6,1.82,False,Stepien rule: depends on how protections fall; verify by hand,verify,"Conditional | Rights: DEN, OKC | If 1-5 | If 6-30"
+DEN,2027,2,DEN,owed,owed,False,0.0,,0.0,False,,,Owed to UTA | (via CLE to CHI to BOS)
+DEN,2028,1,DEN,conditional,range,False,0.981,16.3,32.25,False,Stepien rule: depends on how protections fall; verify by hand,verify,"Conditional | Rights: DEN, OKC | If 1-5 if not already settled with OKC | If 6-30 if not already settled"
+DEN,2028,2,DEN,conditional,range,False,0.067,32.1,0.3,True,,,"Conditional | Rights: DEN, WAS | If 31-33 | If 34-60 (via SAS to SAC)"
+DEN,2028,2,MIN,owned,owned,False,1.0,49.8,3.15,True,,,Owned | (via SAS)
+DEN,2029,1,DEN,conditional,range,False,0.998,15.8,31.56,False,Stepien rule: depends on how protections fall; verify by hand,verify,"Conditional | Rights: DEN, OKC | If 1-5 if not already settled with OKC or 1-5 if DEN conveys 1st to OKC by 2027 | If 6-30 if not already settled or 6-30 if DEN conveys 1st to OKC by 2027"
+DEN,2029,2,DEN,owed,owed,False,0.0,,0.0,False,,,Owed to CHA | If DEN conveys 1st to OKC by 2029
+DEN,2030,1,DEN,conditional,range,False,0.999,15.5,30.09,False,Stepien rule: depends on how protections fall; verify by hand,verify,"Conditional | Rights: DEN, OKC | If 1-5 if not already settled with OKC or 1-5 if DEN conveys 1st to OKC by 2028 | If 6-30 if not already settled or 6-30 if DEN conveys 1st to OKC by 2028"
+DEN,2030,2,DEN,owed,owed,False,0.0,,0.0,False,,,"Owed to OKC | Two least favorable picks of DEN, HOU and MIA then other to MEM (via CHA)"
+DEN,2031,1,CLE,owned,owned,False,1.0,15.3,28.33,True,,ok,Owned
+DEN,2031,1,DEN,owned,owned,False,1.0,15.5,28.11,True,,ok,Owned
+DEN,2031,2,DEN,owed,owed,False,0.0,,0.0,False,,,Owed to CHI | (via PHX to CHA)
+DEN,2031,2,SAC,owned,owned,False,1.0,45.6,2.8,True,,,Owned | (via SAS)
+DEN,2032,1,DEN,owed,owed,False,0.0,,0.0,False,,,Owed to BKN
+DEN,2032,2,DEN,owed,owed,False,0.0,,0.0,False,,,Owed to BKN
+DEN,2032,2,SAC,owned,owned,False,1.0,45.5,2.61,True,,,Owned | (via CLE)
+DEN,2033,1,DEN,owned,owned,False,1.0,15.3,24.45,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned
+DEN,2033,2,DEN,owned,owned,False,1.0,45.3,2.44,True,,,Owned
+DET,2027,1,DET,owned,owned,False,1.0,21.4,22.7,True,,ok,Owned
+DET,2027,2,DET,owned,owned,False,1.0,51.4,3.24,True,,,Owned
+DET,2028,1,DET,owned,owned,False,1.0,18.0,29.57,True,,ok,Owned
+DET,2028,2,DET,conditional,pool,True,1.0,34.6,4.36,True,,,"Conditional | Rights: DET, PHI | Least favorable of DET 31-55, CHA, LAC, MIA and NYK to UTA then others to DET | If 56-60"
+DET,2028,2,LAC,conditional,pool,False,1.0,45.7,3.47,True,,,Conditional | Least favorable of CHA and LAC then other to CHA (via LAC to CHA to DAL)
+DET,2028,2,MIA,owned,owned,False,1.0,48.5,3.25,True,,,Owned | If DAL conveys 1st to CHA in 2027(via SAS to DAL to DET) or to CHA if DAL does not convey 1st to CHA in 2027
+DET,2029,1,DET,owned,owned,False,1.0,16.8,29.82,True,,ok,Owned
+DET,2029,2,DET,conditional,pool,True,1.0,37.4,3.55,True,,,"Conditional | Two most favorable of DET, MIL and NYK then other to SAC (via MIL to BRK to DET; via NYK to DET)"
+DET,2029,2,MIL,conditional,pool,True,1.0,37.4,3.55,True,,,"Conditional | Two most favorable of DET, MIL and NYK then other to SAC (via MIL to BRK to DET; via NYK to DET)"
+DET,2030,1,DET,owned,owned,False,1.0,15.7,29.58,True,,ok,Owned
+DET,2030,2,DET,owned,owned,False,1.0,45.7,3.0,True,,,Owned
+DET,2031,1,DET,owned,owned,False,1.0,15.6,27.73,True,,ok,Owned
+DET,2031,2,DAL,owned,owned,False,1.0,45.4,2.81,True,,,Owned | (via PHI)
+DET,2031,2,DET,owned,owned,False,1.0,45.6,2.8,True,,,Owned
+DET,2031,2,GSW,swap,pool,False,1.0,50.6,2.47,True,,,Swap rights | Least favorable of GSW and MIN then other to MIN (via MIN swap for GSW (via GSW))
+DET,2032,1,DET,owned,owned,False,1.0,15.2,26.43,True,,ok,Owned
+DET,2032,2,DET,owned,owned,False,1.0,45.2,2.63,True,,,Owned | (via MEM)
+DET,2033,1,DET,owned,owned,False,1.0,15.6,24.05,True,,ok,Owned
+DET,2033,2,DET,owned,owned,False,1.0,45.6,2.42,True,,,Owned
+GSW,2027,1,GSW,owned,owned,False,1.0,16.1,30.74,True,,ok,Owned
+GSW,2027,2,GSW,owed,owed,False,0.0,,0.0,False,,,Owed to WAS | Least favorable of GSW and PHX to WAS then other to PHI (via WAS to PHI)
+GSW,2028,1,GSW,owned,owned,False,1.0,16.0,33.09,True,,ok,Owned
+GSW,2028,2,GSW,owed,owed,False,0.0,,0.0,False,,,"Owed to PHI | Two least favorable of GSW, MIL and OKC to PHI then other to BOS (via POR to WAS)"
+GSW,2029,1,GSW,owned,owned,False,1.0,15.7,31.91,False,Stepien rule: depends on how protections fall; verify by hand,verify,Owned
+GSW,2029,2,GSW,owed,owed,False,0.0,,0.0,False,,,Owed to BKN
+GSW,2030,1,GSW,conditional,range,False,0.674,10.5,25.29,True,,ok,"Conditional | Rights: GSW, MEM | If 1-20 | If 21-30 (via WAS to DAL)"
+GSW,2030,2,GSW,conditional,fallback,True,0.5,45.3,1.51,True,,,"Conditional | Rights: GSW, WAS | GSW pick if GSW conveys 1st to WAS in 2030; WAS pick if GSW does not convey 1st to WAS in 2030"
+GSW,2031,1,GSW,owned,owned,False,1.0,15.6,27.87,False,Stepien rule: depends on how protections fall; verify by hand,verify,Owned
+GSW,2031,2,GSW,owed,owed,False,0.0,,0.0,False,,,Owed to DET | Least favorable of GSW and MIN then other to MIN (via MIN swap for GSW (via GSW))
+GSW,2032,1,GSW,owned,owned,False,1.0,15.6,25.88,True,,ok,Owned
+GSW,2032,2,GSW,conditional,range,False,0.661,40.5,1.92,True,,,"Conditional | Rights: GSW, MEM | If 31-50 | If 51-60"
+GSW,2033,1,GSW,owned,owned,False,1.0,15.4,24.37,True,,ok,Owned
+GSW,2033,2,GSW,owed,owed,False,0.0,,0.0,False,,,Owed to MEM
+HOU,2027,1,BKN,swap,swap (counted on own pick),False,0.0,,0.0,False,,,"Swap rights | Rights: BKN, HOU | Or swap with HOU (via HOU swap for BKN)"
+HOU,2027,1,HOU,swap,swap,False,1.0,6.5,59.15,True,,ok,"Swap rights | Rights: HOU, BKN | Or swap with BKN (via HOU swap for BKN)"
+HOU,2027,1,PHX,owned,owned,False,1.0,13.8,35.75,True,,ok,Owned | (via BKN)
+HOU,2027,2,HOU,owed,owed,False,0.0,,0.0,False,,,"Owed to NOP | Second most favorable of HOU, IND, MIA and OKC to NYK; then others to PHI and SAS (via HOU to DET to UTA to OKC)"
+HOU,2027,2,POR,conditional,pool,False,1.0,41.8,4.07,True,,,Conditional | If POR 56-60 then less favorable of NOP and POR 56-60 (via POR to BOS)
+HOU,2028,1,HOU,owned,owned,False,1.0,20.2,25.74,True,,ok,Owned
+HOU,2028,2,HOU,owed,owed,False,0.0,,0.0,False,,,Owed to CHA | (via HOU to ATL to HOU)
+HOU,2029,1,DAL,conditional,pool,True,1.0,7.5,40.05,True,,ok,"Conditional | Two most favorable of BKN, DAL and PHX to HOU then other to BKN"
+HOU,2029,1,HOU,owed,owed,False,0.0,,0.0,False,,,Owed to BKN | Least favorable of DAL HOU and PHX then others to HOU
+HOU,2029,1,PHX,conditional,pool,True,1.0,7.5,40.05,True,,ok,"Conditional | Two most favorable of BKN, DAL and PHX to HOU then other to BKN"
+HOU,2029,2,HOU,owed,owed,False,0.0,,0.0,False,,,Owed to DAL | (via OKC to WAS)
+HOU,2030,1,HOU,owned,owned,False,1.0,15.4,30.43,True,,ok,Owned
+HOU,2030,2,HOU,owed,owed,False,0.0,,0.0,False,,,"Owed to MEM | Most favorable pick of DEN, HOU and MIA then others to OKC (via OKC)"
+HOU,2031,1,HOU,owned,owned,False,1.0,15.3,28.33,True,,ok,Owned
+HOU,2031,2,HOU,conditional,pool,True,1.0,40.2,3.15,True,,,"Conditional | Rights: HOU, BOS | Least favorable of HOU 31-55 and ATL (via ATL swap for HOU) | If 56-60"
+HOU,2032,1,HOU,owned,owned,False,1.0,15.5,26.18,True,,ok,Owned
+HOU,2032,2,HOU,owed,owed,False,0.0,,0.0,False,,,Owed to CHI | More favorable of HOU and PHX then other to PHX (via PHX to MIN)
+HOU,2033,1,HOU,owned,owned,False,1.0,15.2,24.58,True,,ok,Owned
+HOU,2033,2,HOU,owed,owed,False,0.0,,0.0,False,,,Owed to CHA
+IND,2027,1,IND,owned,owned,False,1.0,9.0,49.68,True,,ok,Owned
+IND,2027,2,IND,owed,owed,False,0.0,,0.0,False,,,"Owed to NYK | Third most favorable of HOU, IND, MIA and OKC to NYK; then others to PHI and SAS (via HOU to DET to UTA to OKC)"
+IND,2027,2,UTA,owned,owned,False,1.0,34.2,4.73,True,,,Owned | (via CLE) or to NOP if IND does not convey 1st to NOP by 2027
+IND,2028,1,IND,owned,owned,False,1.0,13.1,39.3,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned
+IND,2028,2,IND,owned,owned,False,1.0,43.1,3.68,True,,,"Owned | Middle Pick of CHI, IND and PHX then others to CHI and NYK"
+IND,2029,1,IND,owed,owed,False,0.0,,0.0,False,,,Owed to LAC | FORFEIT
+IND,2029,2,IND,owed,owed,False,0.0,,0.0,False,,,Owed to POR | Less favorable of IND and WAS to POR then other to IND (via NYK)
+IND,2029,2,WAS,conditional,pool,False,1.0,39.2,3.71,True,,,Conditional | More favorable of IND and WAS to IND then other to POR (via NYK)
+IND,2030,1,IND,owned,owned,False,1.0,15.4,30.34,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned
+IND,2030,2,IND,owed,owed,False,0.0,,0.0,False,,,Owed to CHI | Less favorable of CHI and IND then other to CHI
+IND,2031,1,IND,owned,owned,False,1.0,15.5,27.97,True,,ok,Owned
+IND,2031,2,IND,swap,pool,False,1.0,53.2,2.31,True,,,"Swap rights | Least favorable of IND, MEM and MIA then others to MEM and WAS (via MIA swap for IND; via UTH to WAS; via MEM swap for IND or MIA)"
+IND,2032,1,IND,owned,owned,False,1.0,15.4,26.04,True,,ok,Owned
+IND,2032,2,IND,owned,owned,False,1.0,45.4,2.61,True,,,Owned
+IND,2033,1,IND,owned,owned,False,1.0,15.5,24.12,True,,ok,Owned
+IND,2033,2,IND,owned,owned,False,1.0,45.5,2.43,True,,,Owned
+LAC,2027,1,LAC,owed,owed,False,0.0,,0.0,False,,,"Owed to OKC | Two most favorable of DEN 6-30, LAC and OKC (via OKC swap for LAC)"
+LAC,2027,1,OKC,conditional,pool,False,0.977,19.1,24.38,False,Stepien rule: depends on how protections fall; verify by hand,verify,"Conditional | Two most favorable of DEN 6-30, LAC and OKC (via OKC swap for LAC)"
+LAC,2027,1,TOR,swap,swap right,False,0.22,,4.72,False,Stepien rule: depends on how protections fall; verify by hand,verify,"Swap rights | Rights: TOR, LAC | LAC right to swap"
+LAC,2027,2,LAC,owed,owed,False,0.0,,0.0,False,,,Owed to UTA | (via ATL to LAC)
+LAC,2028,1,LAC,owed,owed,False,0.0,,0.0,False,,,Owed to BOS | (via PHI)
+LAC,2028,2,DAL,owned,owned,False,1.0,46.6,3.4,True,,,Owned | (via SAC to IND)
+LAC,2028,2,LAC,owed,owed,False,0.0,,0.0,False,,,Owed to DET | Least favorable of CHA and LAC then other to CHA (via LAC to CHA to DAL)
+LAC,2029,1,IND,forfeit,forfeit,False,0.0,,0.0,False,,,Conditional | FORFEIT
+LAC,2029,1,LAC,swap,swap,True,1.0,21.0,21.59,False,Stepien rule: no first in back-to-back drafts if traded,blocked,"Swap rights | Rights: LAC, PHI | If 1-3 | Or swap 4-30 with PHI (via PHI swap for LAC)"
+LAC,2029,1,PHI,swap,swap (counted on own pick),True,0.0,,0.0,False,,,"Swap rights | Rights: PHI, LAC | Or swap with LAC 4-30 (via PHI swap for LAC)"
+LAC,2029,2,LAC,owed,owed,False,0.0,,0.0,False,,,Owed to SAS | (via PHI)
+LAC,2030,1,LAC,forfeit,forfeit,False,0.0,,0.0,False,,,Conditional | FORFEIT
+LAC,2030,2,LAC,owed,owed,False,0.0,,0.0,False,,,Owed to UTA | Less favorable of LAC and UTA then other to CHA (via LAC to UTA)
+LAC,2030,2,TOR,owned,owned,False,1.0,45.6,3.01,True,,,Owned
+LAC,2031,1,LAC,forfeit,forfeit,False,0.0,,0.0,False,,,Conditional | FORFEIT
+LAC,2031,1,TOR,owned,owned,False,1.0,15.5,27.96,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned
+LAC,2031,2,LAC,owned,owned,False,1.0,45.4,2.81,True,,,Owned
+LAC,2032,1,LAC,forfeit,forfeit,False,0.0,,0.0,False,,,Conditional | FORFEIT
+LAC,2032,2,LAC,owned,owned,False,1.0,45.4,2.61,True,,,Owned
+LAC,2033,1,LAC,forfeit,forfeit,False,0.0,,0.0,False,,,Conditional | FORFEIT
+LAC,2033,1,TOR,owned,owned,False,1.0,15.3,24.57,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned
+LAC,2033,2,LAC,owned,owned,False,1.0,45.4,2.43,True,,,Owned
+LAC,2033,2,TOR,owned,owned,False,1.0,45.4,2.43,True,,,Owned
+LAL,2027,1,LAL,conditional,range,False,0.0,,0.0,False,,,"Conditional | Rights: LAL, MEM | If 1-4 | If 5-30 (via UTA)"
+LAL,2027,2,LAL,owed,owed,False,0.0,,0.0,False,,,Owed to UTA | If LAL does not convey 1st to UTA in 2027 or to BKN
+LAL,2028,1,LAL,conditional,pool,True,1.0,23.5,19.63,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Conditional | Least favorable of LAL and more favorable or CLE and UTA then other to UTA (via UTA swap for CLE and LAL)
+LAL,2028,2,LAL,owed,owed,False,0.0,,0.0,False,,,Owed to WAS | Less favorable of LAL and WAS then other to ORL (via LAL to WAS)
+LAL,2029,1,LAL,owed,owed,False,0.0,,0.0,False,,,Owed to DAL
+LAL,2029,2,LAL,owed,owed,False,0.0,,0.0,False,,,Owed to WAS
+LAL,2030,1,LAL,swap,swap,False,1.0,20.6,20.57,False,Stepien rule: no first in back-to-back drafts if traded,blocked,"Swap rights | Rights: LAL, UTA | Or swap with UTA (via UTA swap for LAL)"
+LAL,2030,1,UTA,swap,swap (counted on own pick),False,0.0,,0.0,False,,,"Swap rights | Rights: UTA, LAL | Or swap for LAL (via UTA swap for LAL)"
+LAL,2030,2,LAL,owed,owed,False,0.0,,0.0,False,,,Owed to BKN
+LAL,2031,1,LAL,owed,owed,False,0.0,,0.0,False,,,Owed to UTA
+LAL,2031,2,LAL,owed,owed,False,0.0,,0.0,False,,,Owed to BKN
+LAL,2031,2,WAS,owned,owned,False,1.0,45.6,2.8,True,,,Owned
+LAL,2032,1,LAL,owned,owned,False,1.0,15.6,26.02,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned
+LAL,2032,2,LAL,owed,owed,False,0.0,,0.0,False,,,Owed to OKC | More favorable of ATL and LAL then other to ATL (via ATL)
+LAL,2032,2,WAS,owned,owned,False,1.0,45.3,2.62,True,,,Owned
+LAL,2033,1,LAL,owed,owed,False,0.0,,0.0,False,,,Owed to UTA
+LAL,2033,2,LAL,owned,owned,False,1.0,45.6,2.42,True,,,Owned
+MEM,2027,1,LAL,conditional,range,False,1.0,26.8,17.61,True,,ok,"Conditional | Rights: LAL, MEM | If 1-4 | If 5-30 (via UTA)"
+MEM,2027,1,MEM,owned,owned,False,1.0,23.0,20.96,True,,ok,Owned
+MEM,2027,1,UTA,conditional,pool,False,1.0,4.6,68.29,True,,ok,"Conditional | Most favorable of CLE, MIN and UTA then others to PHX and UTA (via UTA)"
+MEM,2027,2,MEM,owed,owed,False,0.0,,0.0,False,,,Owed to CHA | (via LAC to HOU)
+MEM,2028,1,MEM,owned,owned,False,1.0,18.7,27.95,True,,ok,Owned
+MEM,2028,2,MEM,owed,owed,False,0.0,,0.0,False,,,Owed to BKN | (via PHX)
+MEM,2029,1,MEM,conditional,swap,True,1.0,11.1,40.77,True,,ok,"Conditional | Rights: MEM, ORL | Or swap for ORL 3-30 (via MEM swap for ORL)"
+MEM,2029,1,ORL,conditional,swap (counted on own pick),True,0.0,,0.0,False,,,"Conditional | Rights: ORL, MEM | If 1-2 or swap 3-30 with MEM (via MEM swap for ORL"
+MEM,2029,2,MEM,owed,owed,False,0.0,,0.0,False,,,Owed to BKN | (via PHX)
+MEM,2029,2,ORL,conditional,range,False,0.064,34.9,0.26,True,,,"Conditional | Rights: MEM, ORL | If ORL 1-2 in 2029 | If ORL 3-30 in 2029"
+MEM,2029,2,POR,owned,owned,False,1.0,46.8,3.15,True,,,Owned | (via PHI to IND)
+MEM,2030,1,GSW,conditional,range,False,0.326,25.4,4.9,True,,ok,"Conditional | Rights: GSW, MEM | If 1-20 | If 21-30 (via WAS to DAL)"
+MEM,2030,1,MEM,conditional,pool,True,1.0,7.8,46.04,True,,ok,Conditional | More favorable of MEM and less favorable of PHX and WAS
+MEM,2030,1,ORL,owned,owned,False,1.0,15.5,30.15,True,,ok,Owned
+MEM,2030,2,HOU,conditional,pool,False,1.0,37.8,3.55,True,,,"Conditional | Most favorable pick of DEN, HOU and MIA then others to OKC (via OKC)"
+MEM,2030,2,MEM,conditional,range,False,0.664,40.6,2.23,True,,,"Conditional | Rights: MEM, MIN | 31-50 | 51-60"
+MEM,2031,1,MEM,owned,owned,False,1.0,15.5,28.1,True,,ok,Owned
+MEM,2031,1,PHX,owned,owned,False,1.0,15.7,27.63,True,,ok,Owned | (via UTA)
+MEM,2031,2,MEM,conditional,pool,False,1.0,37.8,3.3,True,,,"Conditional | Most favorable of MEM, IND and MIA then others to IND and UTA (via MIA swap for IND; via MEM swap for IND or MIA)"
+MEM,2031,2,TOR,owned,owned,False,1.0,45.5,2.8,True,,,Owned | (via NOP)
+MEM,2032,1,MEM,owned,owned,False,1.0,15.6,25.75,True,,ok,Owned
+MEM,2032,2,GSW,conditional,range,False,0.339,55.4,0.68,True,,,"Conditional | Rights: GSW, MEM | If 31-50 | If 51-60"
+MEM,2032,2,MEM,conditional,pool,False,1.0,37.8,3.07,True,,,"Conditional | Most favorable of MEM, PHI and UTA (via MEM swap for PHI or UTA)"
+MEM,2032,2,NOP,swap,swap (counted on own pick),False,0.0,,0.0,False,,,"Swap rights | Rights: NOP, MEM | MEM right to swap"
+MEM,2032,2,PHI,swap,swap (counted on own pick),False,0.0,,0.0,False,,,"Swap rights | Rights: MEM, PHI | Or MEM via MEM swap for PHI"
+MEM,2033,1,MEM,owned,owned,False,1.0,15.7,23.95,True,,ok,Owned
+MEM,2033,2,GSW,owned,owned,False,1.0,45.4,2.43,True,,,Owned
+MEM,2033,2,MEM,owned,owned,False,1.0,45.7,2.41,True,,,Owned
+MEM,2033,2,OKC,owned,owned,False,1.0,45.6,2.42,True,,,Owned
+MIA,2027,1,MIA,conditional,range,False,0.031,12.6,1.14,False,Stepien rule: depends on how protections fall; verify by hand,verify,"Conditional | Rights: MIA, CHA | If 1-14 | If 15-30"
+MIA,2027,2,MIA,owed,owed,False,0.0,,0.0,False,,,"Owed to PHI | Most favorable of HOU, IND, MIA and OKC to PHI; then others to NYK and SAS (via HOU to DET to UTA to OKC)"
+MIA,2027,2,OKC,conditional,pool,False,1.0,57.5,2.72,True,,,"Conditional | Least favorable of HOU, IND, MIA and OKC then others to NYK, PHI and SAS (via HOU to DET to OKC; via UTA to SAS)"
+MIA,2028,1,MIA,conditional,condition,False,0.969,18.4,27.76,False,Stepien rule: depends on how protections fall; verify by hand,verify,"Conditional | Rights: MIA, CHA | If MIA does not convey 1st to CHA in 2027"
+MIA,2028,2,MIA,owed,owed,False,0.0,,0.0,False,,,Owed to DET | If DAL conveys 1st to CHA in 2027(via SAS to DAL to DET) or to CHA if DAL does not convey 1st to CHA in 2027
+MIA,2029,1,MIA,owned,owned,False,1.0,17.0,29.56,False,Stepien rule: depends on how protections fall; verify by hand,verify,Owned
+MIA,2029,2,MIA,owed,owed,False,0.0,,0.0,False,,,Owed to OKC | Less favorable of ATL and MIA the other to CHA (via OKC)
+MIA,2030,1,MIA,swap,pool,False,1.0,10.4,39.33,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Swap rights | Or swap for least favorable of MIL and POR (via MIL swap for MIA)
+MIA,2030,2,MIA,owed,owed,False,0.0,,0.0,False,,,"Owed to OKC | Two least favorable picks of DEN, HOU and MIA then other to MEM"
+MIA,2031,1,MIA,owed,owed,False,0.0,,0.0,False,,,Owed to MIL
+MIA,2031,2,MIA,owed,owed,False,0.0,,0.0,False,,,Owed to WAS | More favorable of MIA and IND (via MIA swap for IND; via UTH)
+MIA,2032,1,MIA,owned,owned,False,1.0,15.4,26.19,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned
+MIA,2032,2,MIA,owed,owed,False,0.0,,0.0,False,,,Owed to BKN
+MIA,2033,1,MIA,owed,owed,False,0.0,,0.0,False,,,Owed to MIL
+MIA,2033,2,MIA,owed,owed,False,0.0,,0.0,False,,,Owed to MIL
+MIL,2027,1,MIL,owed,owed,False,0.0,,0.0,False,,,Owed to ATL | Least favorable of MIL and NOP then other to NOP (via NOP)
+MIL,2027,2,DAL,conditional,pool,False,1.0,47.3,3.59,True,,,Conditional | Less favorable of BKN and DAL to MIL then other to WAS (via DET)
+MIL,2027,2,MIL,owned,owned,False,1.0,34.2,4.73,True,,,Owned | (via PHI to DET)
+MIL,2028,1,MIL,swap,swap,False,1.0,20.3,24.18,False,Stepien rule: no first in back-to-back drafts if traded,blocked,"Swap rights | Rights: MIL, POR | Or swap with POR (via POR swap for MIL)"
+MIL,2028,1,POR,swap,swap (counted on own pick),False,0.0,,0.0,False,,,"Swap rights | Rights: POR, MIL | or swap with MIL"
+MIL,2028,2,MIL,owed,owed,False,0.0,,0.0,False,,,"Owed to BOS | Most favorable of GSW, MIL and OKC (via BKN to HOU to OKC to PHI)"
+MIL,2029,1,MIL,owed,owed,False,0.0,,0.0,False,,,"Owed to POR | Most and least favorable of BOS, MIL and POR to POR then other to WAS (via BOS to POR; via MIL to POR; via POR to WAS)"
+MIL,2029,2,MIL,owed,owed,False,0.0,,0.0,False,,,"Owed to DET | Two most favorable of DET, MIL and NYK then other to SAC (via MIL to BRK to DET; via NYK to DET)"
+MIL,2030,1,MIL,swap,pool,False,1.0,20.8,20.4,False,Stepien rule: depends on how protections fall; verify by hand,verify,Swap rights | Or swap with POR (via POR swap for MIL) or swap for most favorable of MIL and POR (via MIL swap for MIA)
+MIL,2030,1,POR,swap,fallback,True,0.5,15.6,14.99,True,,ok,"Swap rights | Rights: POR, MIL | Or swap with MIL"
+MIL,2030,2,MIL,owed,owed,False,0.0,,0.0,False,,,Owed to ORL
+MIL,2031,1,MIA,owned,owned,False,1.0,15.6,27.77,True,,ok,Owned
+MIL,2031,1,MIL,owned,owned,False,1.0,15.4,28.05,True,,ok,Owned
+MIL,2031,2,MIL,owed,owed,False,0.0,,0.0,False,,,Owed to CHA
+MIL,2032,1,MIL,owned,owned,False,1.0,15.4,26.29,True,,ok,Owned
+MIL,2032,2,MIL,owed,owed,False,0.0,,0.0,False,,,Owed to CHA
+MIL,2033,1,MIA,owned,owned,False,1.0,15.5,24.15,True,,ok,Owned
+MIL,2033,1,MIL,owned,owned,False,1.0,15.7,23.86,True,,ok,Owned
+MIL,2033,2,MIA,owned,owned,False,1.0,45.5,2.43,True,,,Owned
+MIL,2033,2,MIL,owned,owned,False,1.0,45.6,2.42,True,,,Owned
+MIN,2027,1,MIN,owed,owed,False,0.0,,0.0,False,,,"Owed to UTA | Second most favorable of CLE, MIN and UTA then others to MEM and PHX"
+MIN,2027,2,MIN,owed,owed,False,0.0,,0.0,False,,,Owed to POR | (via HOU to OKC to NYK)
+MIN,2028,1,CHA,swap,swap (counted on own pick),False,0.0,,0.0,False,,,"Swap rights | Rights: CHA, MIN | Or swap for MIN (via CHA swap for MIN)"
+MIN,2028,1,MIN,swap,swap,False,1.0,21.5,22.55,False,Stepien rule: no first in back-to-back drafts if traded,blocked,"Swap rights | Rights: MIN, CHA | Or swap with CHA (via CHA swap for MIN)"
+MIN,2028,2,MIN,owed,owed,False,0.0,,0.0,False,,,Owed to DEN | (via SAS)
+MIN,2029,1,MIN,conditional,range,False,0.116,3.0,7.81,True,,ok,"Conditional | Rights: MIN, UTA | If 1-5 | If 6-30 then two most favorable of CLE, MIN 6-30 and UTA then other to PHX"
+MIN,2029,2,MIN,owed,owed,False,0.0,,0.0,False,,,Owed to CHA | If MIN conveys 1st to UTA in 2029 | MIN pick if MIN conveys 1st to UTA in 2029; UTA pick if MIN does not convey 1st to UTA in 2029 or CHA if does not convery
+MIN,2030,1,MIN,conditional,pool,False,1.0,6.4,49.6,False,Stepien rule: no first in back-to-back drafts if traded,blocked,"Conditional | If 1 | Least favorable of MIN 2-30, CHA, DAL and SAS (via SAN swap for DAL; via SAN swap of SAN or DAL for MIN; via CHA swap for MIN)"
+MIN,2030,2,MEM,conditional,range,False,0.336,55.4,0.78,True,,,"Conditional | Rights: MEM, MIN | 31-50 | 51-60"
+MIN,2030,2,MIN,owed,owed,False,0.0,,0.0,False,,,Owed to SAC | (via DET to OKC)
+MIN,2031,1,MIN,owed,owed,False,0.0,,0.0,False,,,Owed to SAC | (via SAS)
+MIN,2031,2,MIN,owed,owed,False,0.0,,0.0,False,,,Owed to CHI | Most favorable of GSW and MIN then other to DET (via MIN swap for GSW (via MIN))
+MIN,2032,1,MIN,owned,owned,False,1.0,15.4,26.1,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned | FROZEN PICK
+MIN,2032,2,MIN,owed,owed,False,0.0,,0.0,False,,,Owed to CHA
+MIN,2033,1,MIN,owed,owed,False,0.0,,0.0,False,,,Owed to CHA
+MIN,2033,2,MIN,owed,owed,False,0.0,,0.0,False,,,Owed to CHA
+NOP,2027,1,NOP,conditional,pool,False,1.0,3.8,73.42,True,,ok,Conditional | Most favorable of MIL and NOP then other to ATL
+NOP,2027,2,HOU,conditional,pool,False,1.0,38.9,4.32,True,,,"Conditional | Second most favorable of HOU, IND, MIA and OKC to NYK; then others to PHI and SAS (via HOU to DET to UTA to OKC)"
+NOP,2027,2,NOP,owed,owed,False,0.0,,0.0,False,,,Owed to CHA | More favorable of NOP and POR to CHA then other to POR (via POR)
+NOP,2028,1,NOP,owned,owned,False,1.0,12.0,41.96,True,,ok,Owned
+NOP,2028,2,NOP,owed,owed,False,0.0,,0.0,False,,,Owed to SAS
+NOP,2029,1,NOP,owned,owned,False,1.0,13.8,35.42,True,,ok,Owned
+NOP,2029,2,NOP,owed,owed,False,0.0,,0.0,False,,,Owed to SAS
+NOP,2030,1,NOP,owned,owned,False,1.0,15.7,29.8,True,,ok,Owned
+NOP,2030,2,NOP,swap,swap,False,1.0,50.7,2.65,True,,,"Swap rights | Rights: NOP, ORL | Or swap with ORL (via ORL swap for NOP)"
+NOP,2030,2,ORL,swap,swap (counted on own pick),False,0.0,,0.0,False,,,"Swap rights | Rights: ORL, NOP | Or swap with NOP"
+NOP,2031,1,NOP,owned,owned,False,1.0,15.4,28.06,True,,ok,Owned
+NOP,2031,2,NOP,owed,owed,False,0.0,,0.0,False,,,Owed to ORL | Least favorable of ORL and NOP (via ORL swap for NOP (via NOP))
+NOP,2032,1,NOP,owned,owned,False,1.0,15.5,25.97,True,,ok,Owned
+NOP,2032,2,NOP,swap,swap,False,1.0,50.7,2.3,True,,,"Swap rights | Rights: NOP, MEM | MEM right to swap"
+NOP,2033,1,NOP,owned,owned,False,1.0,15.4,24.39,True,,ok,Owned
+NOP,2033,2,NOP,owned,owned,False,1.0,45.5,2.43,True,,,Owned
+NYK,2027,1,NYK,owed,owed,False,0.0,,0.0,False,,,Owed to BKN
+NYK,2027,2,IND,conditional,pool,False,1.0,52.3,3.16,True,,,"Conditional | Third most favorable of HOU, IND, MIA and OKC to NYK; then others to PHI and SAS (via HOU to DET to UTA to OKC)"
+NYK,2027,2,NYK,owned,owned,False,1.0,47.2,3.6,True,,,Owned
+NYK,2027,2,WAS,owned,owned,False,1.0,37.7,4.43,True,,,Owned | (via HOU to OKC)
+NYK,2028,1,NYK,swap,swap,False,1.0,19.2,25.57,False,Stepien rule: no first in back-to-back drafts if traded,blocked,"Swap rights | Rights: NYK, BKN | Or swap with BKN (via BKN swap for NYK)"
+NYK,2028,2,BOS,conditional,range,False,0.624,53.6,1.77,True,,,"Conditional | Rights: SAS, NYK | If 31-45 if BOS is 1 in 2028 | If 46-60 (via ORL to PHX)"
+NYK,2028,2,NYK,owed,owed,False,0.0,,0.0,False,,,Owed to UTA
+NYK,2028,2,PHX,conditional,pool,False,1.0,51.3,3.02,True,,,"Conditional | Less favorable of CHI, IND and PHX then others to CHI and IND (via IND)"
+NYK,2029,1,NYK,owed,owed,False,0.0,,0.0,False,,,Owed to BKN
+NYK,2029,2,NYK,owed,owed,False,0.0,,0.0,False,,,Owed to CHI | (via NYK to DET to SAC)
+NYK,2029,2,PHX,owned,owned,False,1.0,45.5,3.25,True,,,Owned
+NYK,2029,2,SAC,owned,owned,False,1.0,42.4,3.48,True,,,Owned | (via WAS to HOU)
+NYK,2030,1,NYK,owned,owned,False,1.0,15.4,30.37,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned
+NYK,2030,2,NYK,owed,owed,False,0.0,,0.0,False,,,Owed to ATL | (via POR)
+NYK,2030,2,PHI,owned,owned,False,1.0,45.4,3.02,True,,,Owned | (via DAL)
+NYK,2031,1,NYK,owed,owed,False,0.0,,0.0,False,,,Owed to BKN
+NYK,2031,2,NYK,owed,owed,False,0.0,,0.0,False,,,Owed to CHI | (via DET to CHA)
+NYK,2032,1,NYK,owned,owned,False,1.0,15.5,25.96,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned
+NYK,2032,2,DAL,owned,owned,False,1.0,45.4,2.62,True,,,Owned
+NYK,2032,2,NYK,owned,owned,False,1.0,45.5,2.61,True,,,Owned
+NYK,2033,1,NYK,owned,owned,False,1.0,15.4,24.31,True,,ok,Owned
+NYK,2033,2,NYK,owned,owned,False,1.0,45.4,2.43,True,,,Owned
+NYK,2033,2,PHX,owned,owned,False,1.0,45.4,2.43,True,,,Owned
+OKC,2027,1,DEN,conditional,range,False,0.977,17.7,26.77,True,,ok,"Conditional | Rights: DEN, OKC | If 1-5 | If 6-30"
+OKC,2027,1,LAC,conditional,pool,False,1.0,5.2,65.12,True,,ok,"Conditional | Two most favorable of DEN 6-30, LAC and OKC (via OKC swap for LAC)"
+OKC,2027,1,OKC,owed,owed,False,0.0,,0.0,False,,,"Owed to LAC | Two most favorable of DEN 6-30, LAC and OKC (via OKC swap for LAC)"
+OKC,2027,1,SAS,conditional,range,False,0.998,27.7,16.8,True,,ok,"Conditional | Rights: SAC, OKC | If 1-16 | If 17-30 (via SAC)"
+OKC,2027,2,CHA,conditional,condition,False,0.002,34.3,0.01,True,,,"Conditional | Rights: OKC, SAC | OKC If SAS is 1-16, SAC If SAS is 17-30"
+OKC,2027,2,CHI,owned,owned,False,1.0,40.3,4.2,True,,,Owned | (via WAS to NOP to WAS to DAL)
+OKC,2027,2,OKC,owed,owed,False,0.0,,0.0,False,,,"Owed to MIA | Least favorable of HOU, IND, MIA and OKC then others to NYK, PHI and SAS (via HOU to DET to OKC; via UTA to SAS)"
+OKC,2027,2,SAC,conditional,condition,False,0.002,31.9,0.01,True,,,"Conditional | Rights: OKC, SAC | OKC If SAS is 1-16, SAC If SAS is 17-30"
+OKC,2028,1,DAL,swap,swap (counted on own pick),False,0.0,,0.0,False,,,"Swap rights | Rights: DAL, OKC | Or swap with OKC (via OKC swap for DAL)"
+OKC,2028,1,DEN,conditional,range,False,0.019,17.4,0.53,True,,ok,"Conditional | Rights: DEN, OKC | If 1-5 if not already settled with OKC | If 6-30 if not already settled"
+OKC,2028,1,OKC,swap,swap,False,1.0,11.0,43.5,True,,ok,"Swap rights | Rights: OKC, DAL | Or swap with DAL (via OKC swap for DAL)"
+OKC,2028,2,OKC,owed,owed,False,0.0,,0.0,False,,,"Owed to PHI | Two least favorable of GSW, MIL and OKC to PHI then other to BOS"
+OKC,2029,1,DEN,conditional,range,False,0.002,17.0,0.07,True,,ok,"Conditional | Rights: DEN, OKC | If 1-5 if not already settled with OKC or 1-5 if DEN conveys 1st to OKC by 2027 | If 6-30 if not already settled or 6-30 if DEN conveys 1st to OKC by 2027"
+OKC,2029,1,OKC,owned,owned,False,1.0,15.5,32.32,True,,ok,Owned
+OKC,2029,2,BOS,owned,owned,False,1.0,46.5,3.17,True,,,Owned
+OKC,2029,2,MIA,conditional,pool,False,1.0,41.8,3.52,True,,,Conditional | Less favorable of ATL and MIA the other to CHA (via OKC)
+OKC,2029,2,OKC,owned,owned,False,1.0,45.5,3.25,True,,,Owned
+OKC,2030,1,DEN,conditional,range,False,0.001,13.8,0.03,True,,ok,"Conditional | Rights: DEN, OKC | If 1-5 if not already settled with OKC or 1-5 if DEN conveys 1st to OKC by 2028 | If 6-30 if not already settled or 6-30 if DEN conveys 1st to OKC by 2028"
+OKC,2030,1,OKC,owned,owned,False,1.0,15.4,30.37,True,,ok,Owned
+OKC,2030,2,ATL,owned,owned,False,1.0,45.6,3.01,True,,,Owned
+OKC,2030,2,DEN,conditional,pool,False,1.0,45.4,3.02,True,,,"Conditional | Two least favorable picks of DEN, HOU and MIA then other to MEM (via CHA)"
+OKC,2030,2,MIA,conditional,pool,False,1.0,45.4,3.02,True,,,"Conditional | Two least favorable picks of DEN, HOU and MIA then other to MEM"
+OKC,2030,2,OKC,owned,owned,False,1.0,45.4,3.03,True,,,Owned
+OKC,2031,1,OKC,owned,owned,False,1.0,15.5,27.94,True,,ok,Owned
+OKC,2031,2,ATL,conditional,pool,False,1.0,40.2,3.15,True,,,Conditional | Most favorable of ATL and HOU 31-55 (or just ATL if HOU 56-60) (via ATL)
+OKC,2031,2,OKC,owned,owned,False,1.0,45.5,2.81,True,,,Owned
+OKC,2031,2,ORL,swap,pool,False,1.0,40.3,3.14,True,,,Swap rights | Least favorable of ORL and NOP (via ORL swap for NOP (via NOP))
+OKC,2032,1,OKC,owned,owned,False,1.0,15.6,25.85,True,,ok,Owned
+OKC,2032,2,LAL,conditional,pool,False,1.0,40.4,2.92,True,,,Conditional | More favorable of ATL and LAL then other to ATL (via ATL)
+OKC,2032,2,OKC,owned,owned,False,1.0,45.5,2.61,True,,,Owned
+OKC,2033,1,OKC,owned,owned,False,1.0,15.6,24.09,True,,ok,Owned
+OKC,2033,2,OKC,owed,owed,False,0.0,,0.0,False,,,Owed to MEM
+ORL,2027,1,ORL,owned,owned,False,1.0,14.9,33.13,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned
+ORL,2027,2,ORL,owed,owed,False,0.0,,0.0,False,,,Owed to UTA | More favorable of BOS and UTA then other to CHA (via BOS to ORL to BOS to ORL)
+ORL,2028,1,ORL,owed,owed,False,0.0,,0.0,False,,,Owed to POR | (via MEM)
+ORL,2028,2,ORL,owed,owed,False,0.0,,0.0,False,,,Owed to CHA
+ORL,2028,2,WAS,conditional,pool,False,1.0,40.4,3.9,True,,,Conditional | More favorable of LAL and WAS to ORL then other to WAS
+ORL,2029,1,MEM,conditional,swap (counted on own pick),True,0.0,,0.0,False,,,"Conditional | Rights: MEM, ORL | Or swap for ORL 3-30 (via MEM swap for ORL)"
+ORL,2029,1,ORL,conditional,swap,True,1.0,21.4,21.25,False,Stepien rule: no first in back-to-back drafts if traded,blocked,"Conditional | Rights: ORL, MEM | If 1-2 or swap 3-30 with MEM (via MEM swap for ORL"
+ORL,2029,2,ORL,conditional,range,False,0.936,46.3,2.98,True,,,"Conditional | Rights: MEM, ORL | If ORL 1-2 in 2029 | If ORL 3-30 in 2029"
+ORL,2030,1,ORL,owed,owed,False,0.0,,0.0,False,,,Owed to MEM
+ORL,2030,2,MIL,owned,owned,False,1.0,45.6,3.01,True,,,Owned
+ORL,2030,2,NOP,swap,swap (counted on own pick),False,0.0,,0.0,False,,,"Swap rights | Rights: NOP, ORL | Or swap with ORL (via ORL swap for NOP)"
+ORL,2030,2,ORL,swap,swap,False,1.0,40.5,3.37,True,,,"Swap rights | Rights: ORL, NOP | Or swap with NOP"
+ORL,2031,1,ORL,owned,owned,False,1.0,15.5,28.07,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned
+ORL,2031,2,NOP,swap,pool,False,1.0,50.6,2.47,True,,,Swap rights | Least favorable of ORL and NOP (via ORL swap for NOP (via NOP))
+ORL,2031,2,ORL,owed,owed,False,0.0,,0.0,False,,,Owed to OKC | Least favorable of ORL and NOP (via ORL swap for NOP (via NOP))
+ORL,2032,1,ORL,owned,owned,False,1.0,15.4,26.34,True,,ok,Owned
+ORL,2032,2,ORL,owned,owned,False,1.0,45.5,2.61,True,,,Owned
+ORL,2033,1,ORL,owned,owned,False,1.0,15.5,24.27,True,,ok,Owned
+ORL,2033,2,ORL,owned,owned,False,1.0,45.4,2.43,True,,,Owned
+PHI,2027,1,PHI,owned,owned,False,1.0,26.4,17.96,False,Stepien rule: depends on how protections fall; verify by hand,verify,Owned
+PHI,2027,2,MIA,conditional,pool,False,1.0,38.9,4.32,True,,,"Conditional | Most favorable of HOU, IND, MIA and OKC to PHI; then others to NYK and SAS (via HOU to DET to UTA to OKC)"
+PHI,2027,2,PHI,owed,owed,False,0.0,,0.0,False,,,"Owed to CHA | (via LAC) Second most favorable of (i) PHL, (ii) more favorable of GOS and PHX (via WAS) and (iii) most favorable of OKC, HOU, IND and MIA (via HOU to DET to OKC; via IND and MIA to OKC)"
+PHI,2027,2,PHX,conditional,pool,False,1.0,42.5,4.01,True,,,Conditional | Most favorable of GSW and PHX to PHI then other to WAS (via WAS)
+PHI,2028,1,PHI,conditional,range,False,0.106,4.7,6.64,True,,ok,"Conditional | Rights: PHI, BKN | If 1-8 or LAC or BOS (via BOS swap for LAC or PHI 1-8) | If 9-30"
+PHI,2028,2,DET,conditional,pool,True,1.0,34.6,4.36,True,,,"Conditional | Rights: DET, PHI | Least favorable of DET 31-55, CHA, LAC, MIA and NYK to UTA then others to DET | If 56-60"
+PHI,2028,2,GSW,conditional,pool,False,1.0,43.8,3.63,True,,,"Conditional | Two least favorable of GSW, MIL and OKC to PHI then other to BOS (via POR to WAS)"
+PHI,2028,2,OKC,conditional,pool,False,1.0,43.8,3.63,True,,,"Conditional | Two least favorable of GSW, MIL and OKC to PHI then other to BOS"
+PHI,2028,2,PHI,conditional,fallback,True,0.5,50.1,1.56,True,,,"Conditional | Rights: PHI, BKN | PHI pick if PHI conveys second 1st to BKN by 2028; BKN pick if PHI does not convey second 1st to BKN by 2028"
+PHI,2029,1,LAC,swap,swap (counted on own pick),True,0.0,,0.0,False,,,"Swap rights | Rights: LAC, PHI | If 1-3 | Or swap 4-30 with PHI (via PHI swap for LAC)"
+PHI,2029,1,PHI,swap,swap,True,1.0,10.1,43.19,False,Stepien rule: depends on how protections fall; verify by hand,verify,"Swap rights | Rights: PHI, LAC | Or swap with LAC 4-30 (via PHI swap for LAC)"
+PHI,2029,2,PHI,owned,owned,False,1.0,47.8,3.07,True,,,Owned
+PHI,2030,1,PHI,owned,owned,False,1.0,15.4,30.12,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned
+PHI,2030,2,PHI,owed,owed,False,0.0,,0.0,False,,,Owed to NYK | (via DAL)
+PHI,2030,2,POR,conditional,pool,False,1.0,45.6,3.01,True,,,"Conditional | Second most favorable of PHX, POR and WAS then others to BOS and WAS (via WAS to PHI)"
+PHI,2031,1,PHI,owed,owed,False,0.0,,0.0,False,,,Owed to BOS
+PHI,2031,2,PHI,owned,owned,False,1.0,45.6,2.8,True,,,Owned
+PHI,2032,1,PHI,owned,owned,False,1.0,15.6,25.76,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned
+PHI,2032,2,PHI,swap,swap,False,1.0,50.6,2.3,True,,,"Swap rights | Rights: MEM, PHI | Or MEM via MEM swap for PHI"
+PHI,2033,1,PHI,owned,owned,False,1.0,15.6,23.87,True,,ok,Owned
+PHI,2033,2,PHI,owned,owned,False,1.0,45.6,2.42,True,,,Owned
+PHX,2027,1,CLE,conditional,pool,False,1.0,25.9,18.32,True,,ok,"Conditional | Least favorable of CLE, MIN and UTA then others to MEM and UTA (via UTA)"
+PHX,2027,1,PHX,owed,owed,False,0.0,,0.0,False,,,Owed to HOU | (via BKN)
+PHX,2027,2,PHX,owed,owed,False,0.0,,0.0,False,,,Owed to PHI | Most favorable of GSW and PHX to PHI then other to WAS (via WAS)
+PHX,2028,1,PHX,swap,pool,False,1.0,24.4,18.59,True,,ok,"Swap rights | Least Favorable of WAS and BKN, PHI 9-30 and PHX (via BKN and WAS swap for PHX)"
+PHX,2028,2,PHX,owed,owed,False,0.0,,0.0,False,,,"Owed to NYK | Less favorable of CHI, IND and PHX then others to CHI and IND (via IND)"
+PHX,2029,1,CHA,conditional,pool,False,1.0,24.3,17.41,True,,ok,"Conditional | Least favorable of CHA or CLE, MIN 6-30 and UTA (via CHA swap to PHX)"
+PHX,2029,1,PHX,owed,owed,False,0.0,,0.0,False,,,"Owed to HOU | Two most favorable of BKN, DAL and PHX to HOU then other to BKN"
+PHX,2029,2,PHX,owed,owed,False,0.0,,0.0,False,,,Owed to NYK
+PHX,2030,1,PHX,conditional,pool,False,1.0,23.3,17.23,False,Stepien rule: no first in back-to-back drafts if traded,blocked,"Conditional | Least favorable of PHX, MEM and WAS"
+PHX,2030,2,PHX,owed,owed,False,0.0,,0.0,False,,,"Owed to WAS | Least favor of PHX, POR and WAS then others to BOS and PHI (via PHI)"
+PHX,2031,1,PHX,owed,owed,False,0.0,,0.0,False,,,Owed to MEM | (via UTA)
+PHX,2031,2,PHX,owed,owed,False,0.0,,0.0,False,,,Owed to CHA
+PHX,2032,1,PHX,owned,owned,False,1.0,15.4,26.15,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned | FROZEN PICK
+PHX,2032,2,PHX,conditional,pool,False,1.0,50.7,2.3,True,,,Conditional | Least favorable of HOU and PHX then other to CHI (via PHX)
+PHX,2033,1,PHX,owed,owed,False,0.0,,0.0,False,,,Owed to CHA
+PHX,2033,2,PHX,owed,owed,False,0.0,,0.0,False,,,Owed to NYK
+POR,2027,1,POR,owned,owned,False,1.0,22.4,21.64,True,,ok,Owned
+POR,2027,2,MIN,owned,owned,False,1.0,55.9,2.86,True,,,Owned | (via HOU to OKC to NYK)
+POR,2027,2,POR,owed,owed,False,0.0,,0.0,False,,,Owed to HOU | If POR 56-60 then less favorable of NOP and POR 56-60 (via POR to BOS)
+POR,2028,1,MIL,swap,swap (counted on own pick),False,0.0,,0.0,False,,,"Swap rights | Rights: MIL, POR | Or swap with POR (via POR swap for MIL)"
+POR,2028,1,ORL,owned,owned,False,1.0,15.3,34.66,True,,ok,Owned | (via MEM)
+POR,2028,1,POR,swap,swap,False,1.0,8.6,50.49,True,,ok,"Swap rights | Rights: POR, MIL | or swap with MIL"
+POR,2028,2,POR,conditional,fallback,True,0.5,48.6,1.62,True,,,"Conditional | Rights: POR, CHI | (via CHI to SAC to MEM)"
+POR,2028,2,SAC,owned,owned,False,1.0,38.8,4.03,True,,,Owned | (via CHI to SAC to MEM)
+POR,2029,1,BOS,conditional,pool,True,1.0,7.6,34.33,True,,ok,"Conditional | Most and least favorable of BOS, MIL and POR to POR then other to WAS (via BOS to POR; via MIL to POR; via POR to WAS)"
+POR,2029,1,MIL,conditional,pool,True,1.0,7.6,34.33,True,,ok,"Conditional | Most and least favorable of BOS, MIL and POR to POR then other to WAS (via BOS to POR; via MIL to POR; via POR to WAS)"
+POR,2029,1,POR,owed,owed,False,0.0,,0.0,False,,,"Owed to WAS | Second most favorable of BOS, POR and MIL then others to POR (via BOS to POR; via MIL to POR; via POR to WAS)"
+POR,2029,2,IND,conditional,pool,False,1.0,49.3,2.96,True,,,Conditional | Less favorable of IND and WAS to POR then other to IND (via NYK)
+POR,2029,2,POR,owed,owed,False,0.0,,0.0,False,,,Owed to MEM | (via PHI to IND)
+POR,2030,1,POR,swap,fallback,True,0.5,15.6,14.99,True,,ok,"Swap rights | Rights: POR, MIL | Or swap with MIL"
+POR,2030,2,POR,owed,owed,False,0.0,,0.0,False,,,"Owed to PHI | Second most favorable of PHX, POR and WAS then others to BOS and WAS (via WAS to PHI)"
+POR,2031,1,POR,owned,owned,False,1.0,15.6,27.92,False,Stepien rule: depends on how protections fall; verify by hand,verify,Owned
+POR,2031,2,POR,owned,owned,False,1.0,45.6,2.8,True,,,Owned
+POR,2032,1,POR,owned,owned,False,1.0,15.7,25.8,True,,ok,Owned
+POR,2032,2,POR,owned,owned,False,1.0,45.6,2.6,True,,,Owned
+POR,2033,1,POR,owned,owned,False,1.0,15.5,24.29,True,,ok,Owned
+POR,2033,2,POR,owned,owned,False,1.0,45.5,2.43,True,,,Owned
+SAC,2027,1,SAC,owned,owned,False,1.0,3.9,70.72,True,,ok,Owned
+SAC,2027,1,SAS,conditional,range,False,0.002,15.1,0.06,True,,ok,"Conditional | Rights: SAC, OKC | If 1-16 | If 17-30 (via SAC)"
+SAC,2027,2,CHA,conditional,condition,False,0.998,35.7,4.59,True,,,"Conditional | Rights: OKC, SAC | OKC If SAS is 1-16, SAC If SAS is 17-30"
+SAC,2027,2,SAC,conditional,condition,False,0.998,31.9,4.92,True,,,"Conditional | Rights: OKC, SAC | OKC If SAS is 1-16, SAC If SAS is 17-30"
+SAC,2028,1,SAC,owned,owned,False,1.0,9.2,49.29,True,,ok,Owned
+SAC,2028,2,SAC,owed,owed,False,0.0,,0.0,False,,,Owed to POR | (via CHI to SAC to MEM)
+SAC,2028,2,UTA,owned,owned,False,1.0,40.4,3.9,True,,,Owned | (via OKC)
+SAC,2029,1,SAC,owned,owned,False,1.0,12.5,38.63,True,,ok,Owned
+SAC,2029,2,SAC,owed,owed,False,0.0,,0.0,False,,,Owed to NYK | (via WAS to HOU)
+SAC,2030,1,SAC,owned,owned,False,1.0,15.5,29.97,True,,ok,Owned
+SAC,2030,2,MIN,owned,owned,False,1.0,45.4,3.02,True,,,Owned | (via DET to OKC)
+SAC,2030,2,SAC,owed,owed,False,0.0,,0.0,False,,,Owed to SAS | (via IND)
+SAC,2031,1,MIN,owned,owned,False,1.0,15.2,28.5,True,,ok,Owned | (via SAS)
+SAC,2031,1,SAC,swap,swap,False,1.0,20.9,18.8,True,,ok,"Swap rights | Rights: SAC, SAS | Or swap with SAS (via SAS swap for SAC)"
+SAC,2031,1,SAS,swap,swap (counted on own pick),False,0.0,,0.0,False,,,"Swap rights | Rights: SAS, SAC | Or swap for SAC"
+SAC,2031,2,SAC,owed,owed,False,0.0,,0.0,False,,,Owed to DEN | (via SAS)
+SAC,2032,1,SAC,owned,owned,False,1.0,15.5,26.01,True,,ok,Owned
+SAC,2032,2,SAC,owed,owed,False,0.0,,0.0,False,,,Owed to DEN | (via CLE)
+SAC,2033,1,SAC,owned,owned,False,1.0,15.4,24.45,True,,ok,Owned
+SAC,2033,2,SAC,owed,owed,False,0.0,,0.0,False,,,Owed to ATL
+SAS,2027,1,ATL,owned,owned,False,1.0,21.4,22.7,True,,ok,Owned
+SAS,2027,1,SAS,owed,owed,False,0.0,,0.0,False,,,"Owed to SAC, OKC | If 1-16 | If 17-30 (via SAC)"
+SAS,2027,2,SAS,conditional,pool,False,1.0,57.5,2.72,True,,,"Conditional | More favorable SAS and least favorable of HOU, IND, MIA and OKC then others to NYK and PHI (via HOU to DET to OKC; via UTA to SAS)"
+SAS,2028,1,BOS,swap,swap (counted on own pick),True,0.0,,0.0,False,,,"Swap rights | Rights: BOS, SAS | If 1 | Or swap 2-30 with SAS (via SAS swap for BOS)"
+SAS,2028,1,SAS,swap,swap,True,1.0,14.5,35.28,True,,ok,"Swap rights | Rights: SAS, BOS | Or swap with BOS 2-30 (via SAS swap for BOS)"
+SAS,2028,2,BOS,conditional,range,False,0.376,39.1,1.5,True,,,"Conditional | Rights: SAS, NYK | If 31-45 if BOS is 1 in 2028 | If 46-60 (via ORL to PHX)"
+SAS,2028,2,NOP,owned,owned,False,1.0,42.0,3.77,True,,,Owned
+SAS,2028,2,SAS,owned,owned,False,1.0,50.8,3.06,True,,,Owned
+SAS,2029,1,SAS,owned,owned,False,1.0,17.9,27.94,True,,ok,Owned
+SAS,2029,2,LAC,owned,owned,False,1.0,43.3,3.41,True,,,Owned | (via PHI)
+SAS,2029,2,NOP,owned,owned,False,1.0,43.7,3.38,True,,,Owned
+SAS,2029,2,SAS,owned,owned,False,1.0,48.0,3.06,True,,,Owned
+SAS,2030,1,SAS,conditional,pool,False,1.0,8.1,44.53,True,,ok,"Conditional | Most favorable of SAS, DAL and MIN 2-30 (via SAN swap for DAL; via SAN swap of SAN or DAL for MIN)"
+SAS,2030,2,CLE,owned,owned,False,1.0,45.4,3.03,True,,,Owned
+SAS,2030,2,SAC,owned,owned,False,1.0,45.4,3.02,True,,,Owned | (via IND)
+SAS,2030,2,SAS,owned,owned,False,1.0,45.5,3.02,True,,,Owned
+SAS,2031,1,SAC,swap,swap (counted on own pick),False,0.0,,0.0,False,,,"Swap rights | Rights: SAC, SAS | Or swap with SAS (via SAS swap for SAC)"
+SAS,2031,1,SAS,swap,swap,False,1.0,10.4,36.64,True,,ok,"Swap rights | Rights: SAS, SAC | Or swap for SAC"
+SAS,2031,2,SAS,owned,owned,False,1.0,45.7,2.79,True,,,Owned
+SAS,2032,1,SAS,owned,owned,False,1.0,15.8,25.55,True,,ok,Owned
+SAS,2032,2,SAS,owned,owned,False,1.0,45.7,2.6,True,,,Owned
+SAS,2033,1,SAS,owned,owned,False,1.0,15.6,24.04,True,,ok,Owned
+SAS,2033,2,SAS,owned,owned,False,1.0,45.6,2.42,True,,,Owned
+TOR,2027,1,TOR,swap,swap,False,1.0,10.5,42.81,True,,ok,"Swap rights | Rights: TOR, LAC | LAC right to swap"
+TOR,2027,2,TOR,owned,owned,False,1.0,40.3,4.2,True,,,Owned
+TOR,2028,1,TOR,owned,owned,False,1.0,13.4,38.81,True,,ok,Owned
+TOR,2028,2,TOR,owned,owned,False,1.0,43.4,3.66,True,,,Owned
+TOR,2029,1,TOR,owned,owned,False,1.0,14.6,34.03,True,,ok,Owned
+TOR,2029,2,TOR,owned,owned,False,1.0,44.7,3.31,True,,,Owned
+TOR,2030,1,TOR,owned,owned,False,1.0,15.6,29.82,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned
+TOR,2030,2,TOR,owed,owed,False,0.0,,0.0,False,,,Owed to LAC
+TOR,2031,1,TOR,owed,owed,False,0.0,,0.0,False,,,Owed to LAC
+TOR,2031,2,TOR,owed,owed,False,0.0,,0.0,False,,,Owed to MEM | (via NOP)
+TOR,2032,1,TOR,owned,owned,False,1.0,15.8,25.59,False,Stepien rule: no first in back-to-back drafts if traded,blocked,Owned
+TOR,2032,2,TOR,owed,owed,False,0.0,,0.0,False,,,Owed to BKN
+TOR,2033,1,TOR,owed,owed,False,0.0,,0.0,False,,,Owed to LAC
+TOR,2033,2,TOR,owed,owed,False,0.0,,0.0,False,,,Owed to LAC
+UTA,2027,1,MIN,conditional,pool,False,1.0,13.2,35.97,True,,ok,"Conditional | Second most favorable of CLE, MIN and UTA then others to MEM and PHX"
+UTA,2027,1,UTA,owed,owed,False,0.0,,0.0,False,,,"Owed to MEM | Most favorable of CLE, MIN and UTA then others to PHX and UTA (via UTA)"
+UTA,2027,2,DEN,owned,owned,False,1.0,47.5,3.58,True,,,Owned | (via CLE to CHI to BOS)
+UTA,2027,2,LAC,owned,owned,False,1.0,35.1,4.65,True,,,Owned | (via ATL to LAC)
+UTA,2027,2,LAL,owned,owned,False,1.0,56.8,2.78,True,,,Owned | If LAL does not convey 1st to UTA in 2027 or to BKN
+UTA,2027,2,ORL,conditional,pool,False,1.0,34.2,4.73,True,,,Conditional | More favorable of BOS and UTA then other to CHA (via BOS to ORL to BOS to ORL)
+UTA,2027,2,UTA,owed,owed,False,0.0,,0.0,False,,,Owed to IND | (via CLE) or to NOP if IND does not convey 1st to NOP by 2027
+UTA,2028,1,UTA,conditional,pool,True,1.0,7.0,55.52,True,,ok,Conditional | Most favorable of LAL and more favorable or CLE and UTA then other to LAL (via UTA swap for CLE and LAL)
+UTA,2028,2,CLE,owned,owned,False,1.0,44.7,3.55,True,,,Owned
+UTA,2028,2,NYK,owned,owned,False,1.0,46.3,3.42,True,,,Owned
+UTA,2028,2,UTA,owed,owed,False,0.0,,0.0,False,,,Owed to SAC | (via OKC)
+UTA,2029,1,MIN,conditional,range,False,0.884,19.4,20.84,True,,ok,"Conditional | Rights: MIN, UTA | If 1-5 | If 6-30 then two most favorable of CLE, MIN 6-30 and UTA then other to PHX"
+UTA,2029,1,UTA,conditional,pool,False,1.0,8.3,47.23,True,,ok,"Conditional | Two most favorable of CLE, MIN 6-30 and UTA then other to CHA"
+UTA,2029,2,UTA,owned,owned,False,1.0,43.2,3.42,True,,,Owned
+UTA,2030,1,LAL,swap,swap (counted on own pick),False,0.0,,0.0,False,,,"Swap rights | Rights: LAL, UTA | Or swap with UTA (via UTA swap for LAL)"
+UTA,2030,1,UTA,swap,swap,False,1.0,10.4,39.55,True,,ok,"Swap rights | Rights: UTA, LAL | Or swap for LAL (via UTA swap for LAL)"
+UTA,2030,2,LAC,conditional,pool,False,1.0,50.6,2.66,True,,,Conditional | Less favorable of LAC and UTA then other to CHA (via LAC to UTA)
+UTA,2030,2,UTA,owed,owed,False,0.0,,0.0,False,,,Owed to CHA | More favorable of LAC and UTA (via UTA)
+UTA,2031,1,LAL,owned,owned,False,1.0,15.5,27.87,True,,ok,Owned
+UTA,2031,1,UTA,owned,owned,False,1.0,15.6,27.93,True,,ok,Owned
+UTA,2031,2,CLE,conditional,pool,False,1.0,40.5,3.13,True,,,Conditional | More favorable of BOS and CLE then other to BOS (via CLE to ATL to BOS)
+UTA,2031,2,UTA,owned,owned,False,1.0,45.6,2.8,True,,,Owned
+UTA,2032,1,UTA,owned,owned,False,1.0,15.6,25.96,True,,ok,Owned
+UTA,2032,2,CLE,owned,owned,False,1.0,45.5,2.61,True,,,Owned
+UTA,2032,2,UTA,owed,owed,False,0.0,,0.0,False,,,Owed to WAS
+UTA,2033,1,LAL,owned,owned,False,1.0,15.5,24.37,True,,ok,Owned
+UTA,2033,1,UTA,owned,owned,False,1.0,15.5,24.22,True,,ok,Owned
+UTA,2033,2,UTA,owned,owned,False,1.0,45.5,2.43,True,,,Owned
+WAS,2027,1,WAS,owned,owned,False,1.0,7.4,55.83,True,,ok,Owned
+WAS,2027,2,BKN,conditional,pool,False,0.5,36.6,2.26,True,,,Conditional | More favorable of BKN and DAL to WAS then other to DET
+WAS,2027,2,BOS,conditional,pool,False,0.5,36.6,2.26,True,,,Conditional | More favorable of BKN and DAL to WAS then other to DET
+WAS,2027,2,GSW,conditional,pool,False,1.0,47.9,3.54,True,,,Conditional | Least favorable of GSW and PHX to WAS then other to PHI (via WAS to PHI)
+WAS,2027,2,WAS,owed,owed,False,0.0,,0.0,False,,,Owed to NYK | (via HOU to OKC)
+WAS,2028,1,WAS,conditional,pool,False,1.0,5.9,59.06,True,,ok,"Conditional | Most Favorable of WAS and BKN, PHI 9-30 and PHX (via BKN and WAS swap for PHX) or swap for MIL or POR"
+WAS,2028,2,DEN,conditional,range,False,0.933,47.4,3.11,True,,,"Conditional | Rights: DEN, WAS | If 31-33 | If 34-60 (via SAS to SAC)"
+WAS,2028,2,LAL,conditional,pool,False,1.0,52.1,2.95,True,,,Conditional | Less favorable of LAL and WAS then other to ORL (via LAL to WAS)
+WAS,2028,2,WAS,owed,owed,False,0.0,,0.0,False,,,Owed to ORL | More favorable of LAL and WAS to ORL then other to WAS
+WAS,2029,1,POR,conditional,pool,False,1.0,15.4,29.1,True,,ok,"Conditional | Second most favorable of BOS, POR and MIL then others to POR (via BOS to POR; via MIL to POR; via POR to WAS)"
+WAS,2029,1,WAS,owned,owned,False,1.0,14.2,34.71,True,,ok,Owned
+WAS,2029,2,LAL,owned,owned,False,1.0,47.6,3.09,True,,,Owned
+WAS,2029,2,WAS,owed,owed,False,0.0,,0.0,False,,,Owed to IND | More favorable of IND and WAS to IND then other to POR (via NYK)
+WAS,2030,1,WAS,conditional,pool,False,1.0,7.8,46.04,True,,ok,"Conditional | Most favorable of WAS, MEM and PHX"
+WAS,2030,2,GSW,conditional,fallback,True,0.5,45.3,1.51,True,,,"Conditional | Rights: GSW, WAS | GSW pick if GSW conveys 1st to WAS in 2030; WAS pick if GSW does not convey 1st to WAS in 2030"
+WAS,2030,2,PHX,owned,owned,False,1.0,45.6,3.01,True,,,"Owned | Least favor of PHX, POR and WAS then others to BOS and PHI (via PHI)"
+WAS,2030,2,WAS,owed,owed,False,0.0,,0.0,False,,,"Owed to BOS | Most favorable of PHX, POR and WAS then others to PHI and WAS (via PHI)"
+WAS,2031,1,WAS,owned,owned,False,1.0,15.6,27.79,True,,ok,Owned
+WAS,2031,2,MIA,swap,pool,False,1.0,50.7,2.47,True,,,Swap rights | More favorable of MIA and IND (via MIA swap for IND; via UTH)
+WAS,2031,2,WAS,owed,owed,False,0.0,,0.0,False,,,Owed to LAL
+WAS,2032,1,WAS,owned,owned,False,1.0,15.3,26.11,True,,ok,Owned
+WAS,2032,2,UTA,owned,owned,False,1.0,45.6,2.6,True,,,Owned
+WAS,2032,2,WAS,owed,owed,False,0.0,,0.0,False,,,Owed to LAL
+WAS,2033,1,WAS,owned,owned,False,1.0,15.7,23.96,True,,ok,Owned
+WAS,2033,2,DAL,owned,owned,False,1.0,45.4,2.43,True,,,Owned
+WAS,2033,2,WAS,owned,owned,False,1.0,45.7,2.41,True,,,Owned

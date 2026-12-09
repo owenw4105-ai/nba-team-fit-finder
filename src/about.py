@@ -25,8 +25,9 @@ its reason next to it.
    their core players 30 and older available (at the 2025-26 deadline sellers moved 3 of
    8 such players and none of 18 younger ones).
 3. **Realistic.** A player counts only if he can be traded now, his team would plausibly
-   move him, the price isn't a real asset, and there's a legal way to take his salary in
-   (matching salaries, a trade exception, or a two-way slot). This season's rookies and
+   move him, the price isn't a real asset, and there's a way to take his salary in that
+   passes the cap checks built into this tool (matching salaries, a trade exception, or a
+   two-way slot) for **both** teams. This season's rookies and
    recent top-10 picks on good teams are treated as unlikely.
 4. **Ranked.** 60% need fit (how much of the coverage gap the player closes in the
    minutes he'd likely play), 30% quality (role skill percentile and PIE), 10% cost and
@@ -39,7 +40,7 @@ seconds in 13%, and a first in 13%. So most suggestions add no pick or a second,
 first only when the price calls for it. Each card is labelled Conventional, Aggressive or
 Stretch.
 
-Among the legal packages, the builder avoids ones that leave the buyer thinner somewhere
+Among the packages that pass those checks, the builder avoids ones that leave the buyer thinner somewhere
 else: it subtracts what the outgoing players cover (at the minutes they actually play),
 adds what the new player brings, and prefers packages where no role family drops a tier.
 Cards say who **leaves** and what he covers, including standout skills like offensive
@@ -70,7 +71,7 @@ backtest keeps the older minutes rule it was run with, so its result stays as pu
 ### Big swings and "Could sell"
 The main lists only hold players a team could get cheaply. Sellers' core players aged 26
 and older (big contract or top-3 minutes) get their own lists: **Big swings** on a buyer's
-Targets page (those who cover a thin spot there and can be matched legally, with up to
+Targets page (those who cover a thin spot there and pass the cap checks, with up to
 four players going out) and **Could sell** on the seller's Team page (which buyers each
 one fits). 30 and older are marked "could be moved", 26-29 "hard to pry loose", following
 what sellers did at the 2025-26 deadline. Those are the model's assumptions, not reported
@@ -114,8 +115,12 @@ Both are recorded rather than hidden; the deal-shape approach replaced them.
 - **Demand is concentrated.** Many teams need a cheap rim protector, so the same few bigs
   appear on lots of lists. Cards say how many other teams have a player in their top 10;
   the "Most in demand" list shows the leaders.
-- **Not modeled:** trade bonuses, base-year compensation, three-team trades, and what any
-  front office privately wants.
+- **Not modeled:** trade bonuses, base-year compensation, cash in trades, three-team trades,
+  and what any front office privately wants. So a package **passes the cap checks built
+  into this tool**; that isn't a guarantee the league would approve it. Packages that leave
+  a team above 15 players because Spotrac already lists more than 15 (Houston, Phoenix and
+  Memphis in December 2026) are marked unverified. Firsts whose Stepien status depends on
+  how protections fall aren't offered until checked by hand.
 - **Predictions are frozen in January and scored after the Feb 11, 2027 deadline**, with
   the same rules as the 2025-26 test above.
 

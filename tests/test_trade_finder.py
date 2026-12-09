@@ -161,7 +161,7 @@ def test_keep_tiers_text_and_how_text():
     k = pd.DataFrame({"player_name": ["A", "B", "C"],
                       "tier": ["available", "untouchable", "prefer_keep"]})
     assert tf.keep_tiers_text(k) == {"Untouchable": "B", "Prefer to keep": "C",
-                                     "Available": "A"}
+                                     "Can be traded": "A"}         # h7l wording
     assert tf.how_text("salary matching", "A + B (from Dec 15)", "B", "possible now: x") == \
         "salary matching: send A + B (from Dec 15) · needs prefer-to-keep: B · possible now: x"
     assert tf.how_text("picks only (trade exception)", float("nan")) == \
@@ -468,6 +468,31 @@ def test_trade_preview_money_and_roster():
     w = tf.trade_preview(_bundle_for_preview(), exc_target, roster)
     assert w["roster"] == (3, 3) and w["apron"][1] == 209_000_000
     assert w["before"]["leaving"].tolist() == [False, False, True]
+
+
+def test_trade_preview_missing_salary():
+    """h7m (B4): Phoenix + a two-way target with no listed salary showed the tax bill
+    dropping to $0. A two-way contract has no cap charge (counts as $0); any other missing
+    salary is unknown, never $0."""
+    roster = pd.DataFrame({"player_name": ["Star", "Bench A"], "pos": ["PG", "C"],
+                           "mpg": [34.0, 12.0], "cap_hit": [40e6, 5e6],
+                           "two_way": [False, False]})
+    b = _bundle_for_preview()
+    b.team_cap = b.team_cap.copy()
+    b.team_cap["tax_salaries"] = 210_000_000          # a taxpayer, like Phoenix
+    two_way = pd.Series({"player_name": "Kent", "position": "F", "mpg_now": 8.0,
+                         "cap_hit": float("nan"), "route": "two-way slot"})
+    p = tf.trade_preview(b, two_way, roster)
+    assert p["apron"] == (200_000_000, 200_000_000)
+    assert p["tax_bill"][1] == p["tax_bill"][0] > 0 and p["roster"] == (3, 3)
+    unknown = pd.Series({"player_name": "Mystery", "position": "G", "mpg_now": 15.0,
+                         "cap_hit": float("nan"), "route": "picks only (trade exception)"})
+    u = tf.trade_preview(b, unknown, roster)
+    assert u["apron"][1] is None and u["tax_bill"][1] is None and u["in_salary"] is None
+    assert u["room_second_apron"][1] is None and u["tax_bill"][0] > 0
+    assert tf.incoming_charge(pd.Series({"cap_hit": None, "route": "two-way slot"})) == (0.0, True)
+    assert tf.incoming_charge(pd.Series({"cap_hit": 0.0, "route": "salary matching"})) == (0.0, True)
+    assert tf.incoming_charge(pd.Series({"cap_hit": None, "route": "salary matching"}))[1] is False
 
 
 def test_url_state_round_trip():

@@ -85,6 +85,58 @@ def team_tables(d: dict, season: str) -> pd.DataFrame:
     return tables
 
 
+def _names(text) -> list[str]:
+    from src.trade_finder import outgoing_names
+    return outgoing_names(text) if isinstance(text, str) else []
+
+
+def mark_unverified(t: pd.DataFrame, buyer: str, d: dict) -> pd.DataFrame:
+    """h7l (QA L1, ChatGPT: "mark as unverified rather than passing all checks"): a deal
+    that leaves either team above 15 standard players because the team already shows more
+    than 15 on Spotrac (Houston, Phoenix and Memphis at 16 in December 2026: $0
+    non-guaranteed listings or a hardship signing) isn't presented as passing. $0 deals
+    still count toward the roster; nothing is excluded automatically."""
+    if t is None or not len(t):
+        return t
+    t = t.copy()
+    caps = other_caps(d)
+    notes = []
+    for _, r in t.iterrows():
+        n_sent = len(_names(r.get("send_out")))
+        n_back = len(_names(r.get("returns")))
+        b0 = caps[buyer].standard_roster if buyer in caps else 15
+        s0 = caps[r["team_slug"]].standard_roster if r["team_slug"] in caps else 15
+        two_way = str(r.get("route", "")).startswith("two-way")
+        b1 = b0 + (0 if two_way else 1) + n_back - n_sent - len(_names(r.get("waive")))
+        s1 = s0 - 1 - n_back + n_sent - len(_names(r.get("other_waive")))
+        why = []
+        if b0 > 15 and b1 > 15:
+            why.append(f"{abbr(buyer)} lists {b0} standard players")
+        if s0 > 15 and s1 > 15:
+            why.append(f"{abbr(r['team_slug'])} lists {s0} standard players")
+        notes.append(("Unverified roster count: " + "; ".join(why)
+                      + " on Spotrac (not confirmed); the deal would leave it above 15")
+                     if why else "")
+    t["unverified"] = notes
+    return t
+
+
+def abbr(slug: str) -> str:
+    from src.ui import TEAM_COLORS
+    return TEAM_COLORS.get(slug, (slug,))[0]
+
+
+def other_caps(d: dict) -> dict:
+    """h7l: team_slug -> TeamCap for every team (the other side's salary check)."""
+    if "caps" not in d:
+        from src.cap_rules import TeamCap
+        d["caps"] = {r["team_slug"]: TeamCap(r["team_slug"], int(r["cap_allocations"]),
+                                             int(r["tax_salaries"]), int(r["apron_salaries"]),
+                                             int(r["standard_players"]))
+                     for _, r in d["team_cap"].iterrows()}
+    return d["caps"]
+
+
 def team_views(d: dict, tables: pd.DataFrame) -> dict:
     """h7i: team_slug -> rotation view (src.package_fit), built once per run."""
     if "views" not in d:
@@ -171,7 +223,8 @@ def build_team(slug: str, d: dict, tables: pd.DataFrame, season: str,
     budget = dataclasses.replace(budget, contract_status=dict(zip(mine["player_name"],
                                                                   mine["status"])),
                                  no_waive=rookie_firsts(mine, d.get("player_index"), season),
-                                 other_rooms=other_rooms(d, season))
+                                 other_rooms=other_rooms(d, season),
+                                 other_caps=other_caps(d))
     if d.get("coverage") is not None:          # h7e: what each package costs in coverage
         views = team_views(d, tables)            # h7i: every team's rotation, both sides
         budget = dataclasses.replace(budget, coverage=views.get(slug), other_views=views)
@@ -188,6 +241,8 @@ def build_team(slug: str, d: dict, tables: pd.DataFrame, season: str,
     a = cp.add_packages(a, d.get("pick_values"), slug, d.get("deal_sides"))
     t = tables[tables["team_slug"] == slug]
     targets = tg.rank(a, d["roles"], needs, t, d["last"], d["skills"], d.get("role_scores"))
+    targets = mark_unverified(targets, slug, d)          # h7l (QA L1)
+    stars = mark_unverified(stars, slug, d)
     big, per = vacated_split(t, d["roles"])
     upside = (up.rank(a, d["player_index"], d["last"], d["roles"], big, per)
               if d["player_index"] is not None else pd.DataFrame())

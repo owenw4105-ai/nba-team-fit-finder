@@ -61,7 +61,7 @@ TEAMS = sorted(ABBR.values())
 ALIASES = {"GOS": "GSW", "PHL": "PHI", "UTH": "UTA", "SAN": "SAS", "BRK": "BKN"}
 TEAM_RE = r"\b([A-Z]{3})\b"
 COLUMNS = ["holder", "year", "round", "original", "status", "method", "approx", "p_pick",
-           "exp_slot", "value", "tradable", "trade_note", "note"]
+           "exp_slot", "value", "tradable", "trade_note", "stepien", "note"]
 
 
 # --- draft value ---------------------------------------------------------------------------
@@ -396,29 +396,63 @@ def evaluate(r, ctx: Context) -> dict:
 
 # --- Stepien rule --------------------------------------------------------------------------
 def stepien(values: pd.DataFrame) -> pd.DataFrame:
-    """Mark which firsts each team can trade without leaving back-to-back years empty.
-    A first counts toward the rule only if the team is sure to get it (p_pick = 1)."""
+    """Which firsts each team can trade under the Stepien rule (a team may not be left
+    without a first-round pick in back-to-back future drafts).
+
+    h7l (QA B2, ChatGPT review 2026-12-08): every first is checked, including ones that may
+    not convey, and protections are read as outcomes, not probabilities (conveyance
+    probabilities stay a valuation input only). With this pick traded, a draft year is
+    **sure** if the team holds a first it gets in every outcome (p_pick = 1), **empty** if it
+    holds none it could get, and **uncertain** otherwise (only protected or conditional
+    firsts). Trading the pick is:
+
+    * ``ok`` when no two neighbouring years around it could both be empty;
+    * ``blocked`` when two neighbouring years would be empty for sure;
+    * ``verify`` when it depends on how protections fall: not offered in packages, and
+      noted for a check by hand (the Clippers' 2027 OKC first and the Heat's 2028 first
+      were offered before h7l).
+
+    Seconds are always tradable."""
     v = values.copy()
     v["tradable"] = False
     v["trade_note"] = ""
+    v["stepien"] = ""
     gets = v["method"].isin(["owned", "range", "condition", "swap", "swap right", "pool",
                              "fallback"]) & (v["p_pick"] > 0)
     v.loc[gets & (v["round"] == 2), "tradable"] = True
-    sure = v[(v["round"] == 1) & (v["p_pick"] >= 0.999)]
-    for holder, g in v[gets & (v["round"] == 1)].groupby("holder"):
-        sure_years = sure.loc[sure["holder"] == holder, "year"].value_counts().to_dict()
+    firsts = v[gets & (v["round"] == 1)]
+    for holder, g in firsts.groupby("holder"):
         for i, r in g.iterrows():
-            if r["p_pick"] < 0.999 or sure_years.get(r["year"], 0) > 1:
-                v.at[i, "tradable"] = True
-                continue
+            others = g.drop(index=i)
 
-            def has(y: int) -> bool:
-                return y > LAST_TRACKED or sure_years.get(y, 0) > 0
+            def state(y: int) -> str:
+                if y > LAST_TRACKED or y < FIRST_YEAR:
+                    return "sure"
+                mine = others[others["year"] == y]
+                if (mine["p_pick"] >= 0.999).any():
+                    return "sure"
+                return "uncertain" if len(mine) else "empty"
 
-            gap = (r["year"] > FIRST_YEAR and not has(r["year"] - 1)) or not has(r["year"] + 1)
-            v.at[i, "tradable"] = not gap
-            if gap:
-                v.at[i, "trade_note"] = "Stepien rule: no sure first in the next or previous draft"
+            y = int(r["year"])
+            pairs = [(y - 1, y), (y, y + 1)]
+            worst = []
+            for a, b in pairs:
+                sa, sb = state(a), state(b)
+                if sa == "sure" or sb == "sure":
+                    worst.append("ok")
+                elif sa == "empty" and sb == "empty":
+                    worst.append("blocked")
+                else:
+                    worst.append("verify")
+            result = ("blocked" if "blocked" in worst else
+                      "verify" if "verify" in worst else "ok")
+            v.at[i, "stepien"] = result
+            v.at[i, "tradable"] = result == "ok"
+            if result == "blocked":
+                v.at[i, "trade_note"] = "Stepien rule: no first in back-to-back drafts if traded"
+            elif result == "verify":
+                v.at[i, "trade_note"] = ("Stepien rule: depends on how protections fall; "
+                                         "verify by hand")
     return v
 
 

@@ -141,7 +141,7 @@ def load_team(team: str, season="2026-27", folder: Path = PROCESSED_DIR,
 
 
 TIER_LABELS = {"untouchable": "Untouchable", "prefer_keep": "Prefer to keep",
-               "available": "Available"}
+               "available": "Can be traded"}     # h7l: not "Available" (Big swings)
 
 
 def keep_tiers_text(keep: pd.DataFrame) -> dict[str, str]:
@@ -617,7 +617,9 @@ def pick_cells(values: pd.DataFrame, team: str) -> dict[tuple[int, int], list[di
                      "slot": r["exp_slot"], "value": r["value"], "note": note,
                      "conditional": r["status"] == "conditional",
                      "locked": bool(r["round"] == 1 and r["p_pick"] > 0 and not r["tradable"]
-                                    and item["kind"] != "owed")})
+                                    and item["kind"] != "owed"),
+                     # h7l: Stepien depends on how protections fall: check by hand
+                     "verify": str(r.get("stepien", "")) == "verify"})
         cells.setdefault((int(r["year"]), int(r["round"])), []).append(item)
     return cells
 
@@ -796,8 +798,20 @@ def returns_lookup(team, names: list[str], season="2026-27",
     k = k[k["team_slug"] == team].set_index("player_name")
     return [{"player_name": n, "pos": "", "new": True,
              "mpg": k["mpg_now"].get(n) if "mpg_now" in k else None,
-             "cap_hit": float(k["cap_hit"].get(n) or 0) if "cap_hit" in k else 0.0}
+             "cap_hit": k["cap_hit"].get(n) if "cap_hit" in k else None}   # h7m: None = unknown
             for n in names]
+
+
+def incoming_charge(target) -> tuple[float, bool]:
+    """h7m (B4): the incoming player's cap charge and whether it is known. A listed cap hit
+    is used as is. A two-way contract carries no cap or tax charge, so a missing salary on
+    the two-way route counts as $0. Any other missing salary is unknown (not $0)."""
+    v = target.get("cap_hit")
+    if v is not None and not pd.isna(v):
+        return float(v), True
+    if str(target.get("route") or "").startswith("two-way"):
+        return 0.0, True
+    return 0.0, False
 
 
 def trade_preview(b: Bundle, target, roster: pd.DataFrame, season="2026-27") -> dict:
@@ -814,17 +828,22 @@ def trade_preview(b: Bundle, target, roster: pd.DataFrame, season="2026-27") -> 
     std = roster[~roster["two_way"]] if len(roster) else roster
     gone = std[std["player_name"].isin(out)]
     out_salary = float(std.loc[std["player_name"].isin(traded), "cap_hit"].fillna(0).sum())
-    in_salary = float(target.get("cap_hit") or 0)
+    in_salary, known = incoming_charge(target)
     count0 = int(b.team_cap["standard_players"])
     incoming = [{"player_name": target.get("player_name"), "pos": target.get("position"),
-                 "mpg": target.get("mpg_now"), "cap_hit": in_salary, "new": True}]
+                 "mpg": target.get("mpg_now"), "cap_hit": target.get("cap_hit"), "new": True}]
     back = outgoing_names(target.get("returns"))      # h7j: players coming back too
     if back:
         their = returns_lookup(target.get("team_slug"), back, season)
         incoming += their
-        in_salary += float(sum(r["cap_hit"] or 0 for r in their))
+        caps = [r["cap_hit"] for r in their]
+        known = known and not any(c is None or pd.isna(c) for c in caps)
+        in_salary += float(sum(c for c in caps if c is not None and not pd.isna(c)))
     apron0, tax0 = int(b.team_cap["apron_salaries"]), int(b.team_cap["tax_salaries"])
-    apron1, tax1 = apron0 + in_salary - out_salary, tax0 + in_salary - out_salary
+    if known:
+        apron1, tax1 = apron0 + in_salary - out_salary, tax0 + in_salary - out_salary
+    else:                       # h7m (B4): an unknown salary is shown as unknown, never as $0
+        apron1 = tax1 = None
     keep = std[~std["player_name"].isin(out)][["player_name", "pos", "mpg", "cap_hit"]]
     after = pd.concat([keep.assign(new=False), pd.DataFrame(incoming)], ignore_index=True)
     after = after.sort_values("mpg", ascending=False, na_position="last").reset_index(drop=True)
@@ -835,10 +854,11 @@ def trade_preview(b: Bundle, target, roster: pd.DataFrame, season="2026-27") -> 
             leaving=std["player_name"].isin(out)).reset_index(drop=True),
         "after": after, "out": out, "missing_out": [n for n in out if n not in
                                                      set(gone["player_name"])],
-        "out_salary": out_salary, "in_salary": in_salary,
+        "out_salary": out_salary, "in_salary": in_salary if known else None,
         "apron": (apron0, apron1), "tax_salary": (tax0, tax1),
-        "tax_bill": (luxury_tax(tax0, cy), luxury_tax(tax1, cy)),
-        "room_second_apron": (cy.second_apron - apron0, cy.second_apron - apron1),
+        "tax_bill": (luxury_tax(tax0, cy), luxury_tax(tax1, cy) if known else None),
+        "room_second_apron": (cy.second_apron - apron0,
+                              cy.second_apron - apron1 if known else None),
         "roster": (count0, count0 - len(gone) + len(back) + (
             0 if str(target.get("route")).startswith("two-way") else 1)),
         "fills": fills, "picks": picks if isinstance(picks, str) and picks else "",

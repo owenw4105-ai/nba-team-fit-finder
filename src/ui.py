@@ -488,7 +488,7 @@ def _card(r, rank: int, team_ids: dict, tags: str, bar: str) -> str:
     prim = colors(r["team_slug"])[1]
     keep = _text(r.get("uses_keep"))
     warn = [w for w in (_injury(r), short_note(r), thin_warning(r), roster_warning(r),
-                        other_roster_warning(r)) if w]
+                        other_roster_warning(r), _text(r.get("unverified"))) if w]
     return f"""<div class="card" style="--seller:{prim};--seller-tint:{tint(prim, .14)}">
 {_shot(r)}
 <div class="body">{corner(r)}
@@ -832,8 +832,11 @@ def _chip(p: dict, team_abbr: str, team_ids_by_abbr: dict) -> str:
     if p["p"] < 0.95:
         bits.append(f"{p['p']:.0%} likely")
     extra = f' <small>{esc(", ".join(bits))}</small>' if bits else ""
-    lock = ' <span class="lock" title="Stepien rule: can\'t be traded right now">LOCKED</span>' \
-        if p.get("locked") else ""
+    lock = (' <span class="lock" title="Stepien rule: whether it can be traded depends on how '
+            'protections fall; not used in packages until checked by hand">VERIFY</span>'
+            if p.get("verify") else
+            ' <span class="lock" title="Stepien rule: can\'t be traded right now">LOCKED</span>'
+            if p.get("locked") else "")
     tip = p.get("note", "") + (f" | value {p['value']:.1f} pts" if pd.notna(p.get("value"))
                                else "")
     cls = "chip " + ("own" if p["kind"] == "own" else "acq") + (" cond" if p["conditional"]
@@ -856,7 +859,8 @@ def pick_grid(cells: dict, team_slug: str, team_ids: dict, first_year: int,
     legend = ('<div class="legend">Filled: their own pick. Outlined: a pick from another team. '
               'Dashed: protected or conditional. Struck through: owed to another team. '
               '~# is the expected draft slot from 5,000 simulated drafts. LOCKED: a first the '
-              'Stepien rule stops them trading now. Hover a pick for its full terms.</div>')
+              'Stepien rule stops them trading now. VERIFY: depends on how protections fall, '
+              'so it isn\'t offered until checked by hand. Hover a pick for its full terms.</div>')
     return ('<table class="tbl picks"><tr><th></th><th>1st round</th><th>2nd round</th></tr>'
             + "".join(rows) + "</table>" + legend)
 
@@ -923,6 +927,10 @@ def _roster_rows(df: pd.DataFrame, flag: str) -> str:
 
 def _money_box(label: str, pair: tuple, better_lower: bool = True) -> str:
     a, b = pair
+    if b is None or pd.isna(b):                 # h7m (B4): a salary in the deal is unknown
+        return (f'<div><div class="lab">{esc(label)}</div><div class="num">unknown</div>'
+                f'<div class="chg">from {money(a)} (a salary in the deal isn\'t listed)'
+                '</div></div>')
     d = b - a
     sign = "+" if d > 0 else "−" if d < 0 else ""
     chg = "no change" if abs(d) < 1 else f"{sign}{money(abs(d))}"
@@ -1003,7 +1011,7 @@ PANEL_CSS = """<style>
 
 TIER_TEXT = {"Untouchable": ("untouchable", "Untouchable"),
              "Prefer to keep": ("prefer_keep", "Prefer to keep"),
-             "Available": ("available", "Available")}
+             "Can be traded": ("available", "Can be traded")}
 
 
 def _num1(x) -> str:

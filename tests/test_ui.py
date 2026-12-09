@@ -200,6 +200,11 @@ def test_trade_preview_html():
     h = ui.trade_preview(p, "Oklahoma City Thunder", "Utah Jazz")
     assert '<tr class="leaving"><td>B</td>' in h and '<tr class="new"><td>N</td>' in h
     assert "no change" in h and "14/15" in h and "from 15/15" in h
+    # h7m (B4): an unknown salary shows as unknown, not as a drop to $0
+    p2 = {**p, "apron": (200e6, None), "tax_bill": (5e6, None),
+          "room_second_apron": (10e6, None)}
+    h2 = ui.trade_preview(p2, "Phoenix Suns", "Portland Trail Blazers")
+    assert h2.count(">unknown<") == 3 and "$0" not in h2 and "listed)" in h2
 
 
 def test_cards_can_be_links():

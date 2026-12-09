@@ -129,6 +129,9 @@ class Budget:
     other_rooms: dict = field(default_factory=dict)
     # h7i: every team's rotation view (src.package_fit), for the other side of the deal
     other_views: dict = field(default_factory=dict)
+    # h7l (QA B1): every team's cap position, so the other side's salary matching is
+    # checked too; empty = not checked (the single-team OKC path)
+    other_caps: dict = field(default_factory=dict)
 
 
 def _restriction_date(text) -> date | None:
@@ -468,6 +471,16 @@ def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
         return {**base, "route": ROUTE_TWO_WAY if ok else ROUTE_NONE, "send_out": "",
                 "tax_change": 0.0, "roster_note": "" if ok else "two-way slots full (3/3)",
                 "route_note": "two-way contracts don't count against the cap"}
+    their_cap = b.other_caps.get(r.get("team_slug"))
+
+    def their_side_ok(sal: list) -> bool:
+        """h7l (QA B1): the other team sends ``hit`` and takes ``sal`` back; it has to
+        pass the same salary rules (before h7l only the buyer was checked, and 830 of
+        2,293 packages broke them for the other team)."""
+        if their_cap is None:
+            return True
+        return check_trade(their_cap, [hit], list(sal), cy).legal
+
     options = []   # (keep names, k, tax, route, send names, chk, label, when)
     for tpe in sorted(b.exceptions, key=lambda t: t.amount):
         chk = check_trade(b.cap, [], [hit], cy, tpe=tpe)
@@ -484,7 +497,8 @@ def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
                 continue
             sal = [s for _, s, _ in combo]
             chk = check_trade(b.cap, sal, [hit], cy)
-            if chk.legal and b.cap.apron_salary + hit - sum(sal) <= b.budget_line:
+            if chk.legal and b.cap.apron_salary + hit - sum(sal) <= b.budget_line \
+                    and their_side_ok(sal):
                 names = tuple(n for n, _, _ in combo)
                 keep = tuple(n for n in names if b.tiers.get(n) == KEEP_PREFER)
                 options.append((keep, k, chk.tax_change, ROUTE_MATCH, names, chk, "", when))

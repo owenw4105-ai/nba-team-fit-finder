@@ -184,7 +184,8 @@ if page == "targets":
                     "See who it could sell on the Team page.")
         elif len(swings):
             st.caption("Sellers' core players aged 26 and older who cover one of this team's "
-                       "thin spots, with a legal package (up to 4 players; rotation players "
+                       "thin spots, with a package that passes the cap checks built into this tool "
+                       "(up to 4 players; rotation players "
                        "and keepers can go in a deal this size). 'Could be moved' and 'Hard "
                        "to pry loose' are the model's assumptions from the seller's posture "
                        "and the player's age (hover the label), not reported availability. "
@@ -453,7 +454,7 @@ if page == "team":
                    "seller. 'Could be moved' (30 and older) and 'Hard to pry loose' (26-29) are "
                    "model assumptions, not reported availability. "
                    "'Teams it fits': contenders and middle teams where he covers a thin spot "
-                   "and a legal package exists. Descriptive, not a prediction: at the 2025-26 "
+                   "and a package passes the cap checks built into this tool. Descriptive, not a prediction: at the 2025-26 "
                    "deadline sellers moved 3 of 8 core players aged 30+ and none younger.")
     with st.expander("Full roster table"):
         if len(roster):
