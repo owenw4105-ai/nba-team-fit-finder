@@ -127,6 +127,13 @@ git push --atomic origin main freeze-2027-01
 ```
 - [ ] The branch is **main**.
 - The push sends the commit and the tag together, or neither. **The push is the publication.**
+- **If the push hits a network error,** don't retry or recover blindly. First check what GitHub has:
+```
+git ls-remote origin refs/heads/main refs/tags/freeze-2027-01
+git rev-parse HEAD
+```
+  - **Remote main matches `HEAD` and the tag is listed:** the push was accepted, and the predictions **are published**. Go to step 11 and follow the after-push rules.
+  - **Neither is there:** nothing was published. Push again once the network is back.
 
 ## 11. Write the publication receipt (right after the push)
 
@@ -152,7 +159,10 @@ Copy `freeze-2027-01.zip` to a cloud drive or USB. It stays out of GitHub.
 
 **After the export, before the push (steps 6–9).** Nothing is public yet, so everything can be undone.
 1. If the tag exists, delete it: `git tag -d freeze-2027-01`
-2. If the frozen commit exists, undo it and keep the data commit: `git reset --hard HEAD~1`
+2. If the frozen commit exists, undo it and keep the data commit.
+   - First confirm HEAD **is** the frozen commit: `git log -1 --format=%s` must print "Freeze January 2027 predictions".
+   - If it prints anything else, stop and work out where you are before resetting.
+   - Then: `git reset --hard HEAD~1`
 3. If the export ran but wasn't committed, remove the frozen folder: `rm -rf data/processed/freeze_2027-01`
    - The export never overwrites, so this step is required before exporting again.
 4. If an archive was built, move it aside: `mv ../freeze-archives/freeze-2027-01.zip ../freeze-archives/failed-$(date +%H%M).zip`
