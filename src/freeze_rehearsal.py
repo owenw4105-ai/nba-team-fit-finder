@@ -39,6 +39,36 @@ class Stop(Exception):
     pass
 
 
+BACKTEST_DIR = "data/processed/backtest_2025-26"
+# Display-only columns added to the coverage table after h7c was committed (h7k: the
+# "lower confidence" label now also covers finishing and creation, with a reason). They
+# never feed the tiers, the tests or the report, so they aren't part of "h7c unchanged".
+LABEL_COLUMNS = ("confidence", "confidence_note")
+
+
+def backtest_unchanged(repo: Path) -> list[str]:
+    """Differences between a rerun backtest and the committed h7c files: every file
+    byte-identical, except that coverage_feb4.csv may differ in the label columns only."""
+    import io
+
+    import pandas as pd
+    out = []
+    status = sh(["git", "status", "--porcelain", BACKTEST_DIR], repo).splitlines()
+    for line in status:
+        path = line[3:].strip()
+        if not path.endswith("coverage_feb4.csv") or not line.startswith(" M"):
+            out.append(line.strip())
+            continue
+        old = pd.read_csv(io.StringIO(sh(["git", "show", f"HEAD:{path}"], repo)))
+        new = pd.read_csv(repo / path)
+        keep = [c for c in old.columns if c not in LABEL_COLUMNS]
+        extra = [c for c in new.columns if c not in old.columns and c not in LABEL_COLUMNS]
+        if extra or [c for c in keep if c not in new.columns] or len(old) != len(new) or \
+                not old[keep].astype(str).equals(new[keep].astype(str)):
+            out.append(f"{line.strip()} (beyond the label columns)")
+    return out
+
+
 def sh(cmd: list[str], cwd: Path, ok_codes=(0,), quiet=True) -> str:
     r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
     if r.returncode not in ok_codes:
@@ -144,11 +174,10 @@ def run(no_raw: bool = False) -> int:
         if no_raw:
             return "SKIPPED (--no-raw: the h7c raw download isn't on this machine)"
         py(["src.backtest"], check)
-        changed = sh(["git", "status", "--porcelain", "data/processed/backtest_2025-26"],
-                     check).strip()
-        if changed:
-            raise Stop("the h7c backtest output changed:\n" + changed)
-        return "backtest output identical to the committed h7c files"
+        problems = backtest_unchanged(check)
+        if problems:
+            raise Stop("the h7c backtest output changed:\n" + "\n".join(problems))
+        return "h7c results identical to the committed files (display labels aside)"
 
     def publish():
         sh(["git", "init", "-q", "--bare", str(origin)], work)
@@ -191,7 +220,14 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--no-raw", action="store_true",
                     help="machines without data/raw: skip the offline rebuild and backtest")
+    ap.add_argument("--check-backtest", action="store_true",
+                    help="only check this folder's rerun backtest against the h7c files")
     args = ap.parse_args(argv)
+    if args.check_backtest:
+        problems = backtest_unchanged(Path.cwd())
+        print("h7c results unchanged (display labels aside)." if not problems
+              else "h7c backtest output changed:\n" + "\n".join(problems))
+        sys.exit(1 if problems else 0)
     sys.exit(run(args.no_raw))
 
 

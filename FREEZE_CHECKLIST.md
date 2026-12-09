@@ -108,14 +108,14 @@ python -m src.refresh
 python -m src.freeze_export --out "$WORK/repro"
 python -m src.freeze_export --compare data/processed/freeze_2027-01 "$WORK/repro"
 python -m src.backtest
-git status --short data/processed/backtest_2025-26
+python -m src.freeze_rehearsal --check-backtest
 cd "$REPO"
 ```
 - [ ] Restore reports that every file matches the manifest.
 - [ ] The environment matches.
 - [ ] QA shows 0 violations, and every test passes.
 - [ ] The compare prints **Identical (within 1e-9)**.
-- [ ] The backtest folder shows no changes, so h7c is preserved.
+- [ ] "h7c results unchanged". Every backtest file is byte-identical. The one exception: `coverage_feb4.csv` may differ in its display-only confidence label columns, which were added after h7c was committed.
 
 Turn the Wi-Fi back on.
 
