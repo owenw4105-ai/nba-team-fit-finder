@@ -73,8 +73,11 @@ one fits). 30 and older are marked "could be moved", 26-29 "hard to pry loose", 
 what sellers did at the 2025-26 deadline. Those are the model's assumptions, not reported
 availability. The price is a real asset, firsts or young players;
 the app doesn't guess how many, but lists the buyer's tradable firsts that are likely to
-convey. Star deals can send up to four players; the seller usually sends players back in
-those, which the builder doesn't model yet, so many are flagged for its roster.
+convey. Star deals can send up to four players. When a full seller can't fit them, the
+builder tries adding the fewest players coming back (non-core, fewest minutes first) and
+re-checks salary, aprons and both rosters; it's labelled an expanded star package. Most
+still fail, usually because the buyer's salary matching has no room for even a minimum
+contract coming back, and those stay flagged.
 
 ### How the needs were tested
 I ran the needs model, frozen, on what was known the day before the 2025-26 deadline

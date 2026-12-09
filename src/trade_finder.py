@@ -787,6 +787,19 @@ def outgoing_names(send_out) -> list[str]:
     return [n.strip() for n in _WHEN.sub("", send_out).split(" + ") if n.strip()]
 
 
+def returns_lookup(team, names: list[str], season="2026-27",
+                   folder: Path = PROCESSED_DIR) -> list[dict]:
+    """h7j: rows for the players a seller sends back (salary and minutes from the keep
+    tiers file; position left blank if unknown)."""
+    p = folder / f"keep_tiers_{season}.csv"
+    k = pd.read_csv(p) if p.exists() else pd.DataFrame(columns=["team_slug", "player_name"])
+    k = k[k["team_slug"] == team].set_index("player_name")
+    return [{"player_name": n, "pos": "", "new": True,
+             "mpg": k["mpg_now"].get(n) if "mpg_now" in k else None,
+             "cap_hit": float(k["cap_hit"].get(n) or 0) if "cap_hit" in k else 0.0}
+            for n in names]
+
+
 def trade_preview(b: Bundle, target, roster: pd.DataFrame, season="2026-27") -> dict:
     """What the buyer looks like if the deal on the card happens, using only the deal's
     own pieces: who goes out, who comes in, and the money. No minutes projection.
@@ -802,13 +815,18 @@ def trade_preview(b: Bundle, target, roster: pd.DataFrame, season="2026-27") -> 
     gone = std[std["player_name"].isin(out)]
     out_salary = float(std.loc[std["player_name"].isin(traded), "cap_hit"].fillna(0).sum())
     in_salary = float(target.get("cap_hit") or 0)
+    count0 = int(b.team_cap["standard_players"])
+    incoming = [{"player_name": target.get("player_name"), "pos": target.get("position"),
+                 "mpg": target.get("mpg_now"), "cap_hit": in_salary, "new": True}]
+    back = outgoing_names(target.get("returns"))      # h7j: players coming back too
+    if back:
+        their = returns_lookup(target.get("team_slug"), back, season)
+        incoming += their
+        in_salary += float(sum(r["cap_hit"] or 0 for r in their))
     apron0, tax0 = int(b.team_cap["apron_salaries"]), int(b.team_cap["tax_salaries"])
     apron1, tax1 = apron0 + in_salary - out_salary, tax0 + in_salary - out_salary
-    count0 = int(b.team_cap["standard_players"])
-    incoming = {"player_name": target.get("player_name"), "pos": target.get("position"),
-                "mpg": target.get("mpg_now"), "cap_hit": in_salary, "new": True}
     keep = std[~std["player_name"].isin(out)][["player_name", "pos", "mpg", "cap_hit"]]
-    after = pd.concat([keep.assign(new=False), pd.DataFrame([incoming])], ignore_index=True)
+    after = pd.concat([keep.assign(new=False), pd.DataFrame(incoming)], ignore_index=True)
     after = after.sort_values("mpg", ascending=False, na_position="last").reset_index(drop=True)
     fills = [f.strip() for f in str(target.get("fills") or "").split(";") if f.strip()]
     picks = target.get("send_picks")
@@ -821,8 +839,8 @@ def trade_preview(b: Bundle, target, roster: pd.DataFrame, season="2026-27") -> 
         "apron": (apron0, apron1), "tax_salary": (tax0, tax1),
         "tax_bill": (luxury_tax(tax0, cy), luxury_tax(tax1, cy)),
         "room_second_apron": (cy.second_apron - apron0, cy.second_apron - apron1),
-        "roster": (count0, count0 - len(gone) + (0 if str(target.get("route")).startswith(
-            "two-way") else 1)),
+        "roster": (count0, count0 - len(gone) + len(back) + (
+            0 if str(target.get("route")).startswith("two-way") else 1)),
         "fills": fills, "picks": picks if isinstance(picks, str) and picks else "",
         "route": str(target.get("route") or ""),
     }

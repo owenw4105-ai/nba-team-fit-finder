@@ -380,6 +380,9 @@ def how_line(r) -> str:
     s = "Send " + " + ".join([short_name(n) for n in names if n] + ([picks] if picks else []))
     if m:
         s += f", from {m.group(1)}"
+    back = _text(r.get("returns"))           # h7j: an expanded star package
+    if back:
+        s += "; get back " + " + ".join(short_name(n) for n in back.split(" + "))
     return s + _waive_part(r)
 
 
@@ -508,8 +511,10 @@ def star_row(r) -> str:
         return ""
     from src.big_swings import STAR_TIP
     price = _text(r.get("star_price"))
+    expanded = _text(r.get("expanded_note"))
     return (f'<div class="row loses"><b title="{esc(STAR_TIP)}">{esc(tier)}</b>'
-            + (f" · price: {esc(price)}" if price else "") + "</div>")
+            + (f" · price: {esc(price)}" if price else "") + "</div>"
+            + (f'<div class="row loses"><i>{esc(expanded)}</i></div>' if expanded else ""))
 
 
 def minutes_lines(txt) -> list[str]:

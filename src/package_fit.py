@@ -254,7 +254,7 @@ def minutes_text(view: CoverageView, names, arrivals) -> str:
     for n, b0, b1 in zip(view.names, view.base, m):
         if abs(b1 - b0) >= MINUTES_SHOWN:
             rows.append((n, b0, b1, "leaves" if n in leaving else ""))
-    rows.sort(key=lambda r: -abs(r[2] - r[1]))
+    rows.sort(key=lambda r: (-round(abs(r[2] - r[1]), 3), r[0]))   # same order anywhere
     return "; ".join(f"{n} {b0:.0f} -> {b1:.0f}" + (f" ({tag})" if tag else "")
                      for n, b0, b1, tag in rows)
 
