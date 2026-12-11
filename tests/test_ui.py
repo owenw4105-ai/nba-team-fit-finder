@@ -1,4 +1,5 @@
 """App look and feel (src/ui.py): labels and HTML pieces. No network."""
+import pytest
 import pandas as pd
 
 from src import ui
@@ -354,3 +355,97 @@ def test_card_keeps_every_piece_of_information():
     assert '<span class="price">+ a 2nd</span>' in foot and "plaus aggr" in foot
     assert ">Full view<" in foot and "<a " not in foot                # one link: the card
     assert c.index('class="top"') < c.index('class="body"') < c.index('class="foot"')
+
+
+# --- h7x: weights readouts, the role-family table ----------------------------------------
+
+def _implied_shares(weights, skill, cost, move_known=True):
+    """The weights score_targets really applies, read back from its output: score is
+    linear in the components, so feeding unit components recovers each share."""
+    import numpy as np
+    from src.targets import score_targets
+    base = {"need_score": 0.0, "skill_pct": 0.0, "pie_pct": 0.0, "price_score": 0.0,
+            "tax_score": 0.0, "move_score": 0.0 if move_known else np.nan}
+    def run(**one):
+        row = pd.DataFrame([{**base, **one}])
+        return score_targets(row, weights, {"skill": skill, "pie": 100 - skill}, cost).iloc[0]
+    w = {"need": run(need_score=1.0)["score"]}
+    q = run(skill_pct=1.0, pie_pct=0.0)["quality_pct"]
+    c = {k: run(**{f"{k}_score": 1.0})["cost_score"] for k in ("price", "tax", "move")
+         if move_known or k != "move"}
+    return w, q, c
+
+
+@pytest.mark.parametrize("weights,skill,cost,move_known", [
+    ({"need": 60, "quality": 30, "cost": 10}, 70, {"price": 33, "tax": 33, "move": 33}, True),
+    ({"need": 0, "quality": 0, "cost": 0}, 0, {"price": 0, "tax": 0, "move": 0}, True),
+    ({"need": 5, "quality": 0, "cost": 95}, 100, {"price": 0, "tax": 0, "move": 0}, True),
+    ({"need": 40, "quality": 40, "cost": 20}, 55, {"price": 10, "tax": 30, "move": 60}, False),
+    ({"need": 40, "quality": 40, "cost": 20}, 55, {"price": 0, "tax": 0, "move": 60}, False),
+])
+def test_weight_readouts_match_the_ranking(weights, skill, cost, move_known):
+    used = ui.ranking_shares(weights, skill, cost, move_known)
+    w, q, c = _implied_shares(weights, skill, cost, move_known)
+    assert used["main"]["need"] == pytest.approx(w["need"])
+    assert used["quality"]["skill"] == pytest.approx(q)
+    for k, v in c.items():
+        assert used["cost"][k] == pytest.approx(v), k
+    assert sum(used["main"].values()) == pytest.approx(1)
+    if move_known:
+        assert sum(used["cost"].values()) == pytest.approx(1)
+    else:      # no move data: the readout says so instead of showing a share
+        assert "likely to move not used" in ui.cost_readout(used["cost"], False)
+
+
+def test_weight_bar_shows_every_share():
+    bar = ui.weight_bar({"need": 0.6, "quality": 0.3, "cost": 0.1})
+    assert 'width:60.00%' in bar and 'width:30.00%' in bar and 'width:10.00%' in bar
+    assert "Need fit <b>60%</b>" in bar and "Cost & availability <b>10%</b>" in bar
+    even = ui.ranking_shares({"need": 0, "quality": 0, "cost": 0}, 50, {"price": 1,
+                             "tax": 1, "move": 1})["main"]
+    assert ui.weight_bar(even).count("<b>33%</b>") == 3
+
+
+def test_families_table_keeps_every_value_and_escapes():
+    view = pd.DataFrame({
+        "Family": ["Shooting", "Creation <b>", "Size (bigs)"],
+        "Status": ["Need", "Weaker than most (lower confidence)", "Not enough data"],
+        "Situation": ["Some coverage, not enough minutes", "", ""],
+        "Rank": ["25 of 30", "23 of 30", "10 of 30"],
+        "Covered": ["86 / 96 mpg", "69 / 48 mpg", "74 / 48 mpg"],
+        "Inside the family": ["Spot-up 75 · Movement 42", "", ""],
+        "Who covers it": ["Jared McCain 28 (71) & co", "", ""],
+        "Team stat (league rank)": ["3-point attempt rate 35.9% (29th)", "", ""]})
+    h = ui.families_table(view)
+    for c in view.columns:
+        assert ui.esc(c) in h
+    for v in view.drop(columns="Status").to_numpy().ravel():
+        assert ui.esc(v) in h, v
+    assert "Creation <b>" not in h and "Creation &lt;b&gt;" in h
+    assert "&amp; co" in h
+    assert '<span class="st need">Need</span>' in h
+    assert ('<span class="st moderate">Weaker than most</span>'
+            '<span class="lowc">lower confidence</span>') in h
+    assert '<span class="st nodata">Not enough data</span>' in h
+    assert h.count('class="num"') == 2 + 2 * len(view)        # two headers + two per row
+    assert h.count("<tr>") == len(view) + 1
+    assert ui.families_table(pd.DataFrame()) == ""
+
+
+def test_families_table_on_real_coverage_view():
+    """Every value of the app's own table survives, for every team that has coverage."""
+    from src import trade_finder as tf
+    for team in ("oklahoma-city-thunder", "portland-trail-blazers", "memphis-grizzlies"):
+        try:
+            cov = tf.coverage_table(team)
+        except Exception:
+            pytest.skip("no processed coverage data")
+        for horizon in ("now", "full_health"):
+            v = tf.coverage_view(cov, horizon, tf.team_stats_row(team))
+            h = ui.families_table(v)
+            for col in v.columns:
+                for x in v[col]:
+                    x = str(x).replace(ui.LOWER_CONF, "")
+                    assert ui.esc(x) in h, (team, col, x)
+            assert h.count("lower confidence") == v["Status"].str.endswith(
+                ui.LOWER_CONF).sum()

@@ -135,7 +135,7 @@ def test_weight_sliders_rerank_the_targets():
     at = AppTest.from_file(PAGE, default_timeout=120).run()
     assert not at.exception, at.exception
     labels = [s.label for s in at.slider]
-    assert "Need fit" in labels and "Cost: likely to move" in labels
+    assert "Need fit" in labels and "Likely to move" in labels
     table = lambda: next(d for d in at.dataframe if "Moved last deadline" in d.value)  # noqa: E731
     before = table().value["Player"].tolist()
     need = next(s for s in at.slider if s.label == "Need fit")
@@ -352,10 +352,24 @@ def test_filters_come_back_from_the_url():
     at.query_params.update({"team": "oklahoma-city-thunder", "price": "2", "maxsal": "10"})
     at.run()
     assert not at.exception, at.exception
-    price = next(m for m in at.multiselect if m.label == "Price")
+    price = next(g for g in at.button_group if g.label == "Price")      # h7x: chips
     assert [v[0] for v in price.value] == ["2"]
+    how = next(g for g in at.button_group if g.label == "How")
+    assert len(how.value) == len(how.options)                          # URL had no "how"
     assert next(s for s in at.slider if s.label == "Max salary ($M)").value == 10.0
     assert at.query_params["price"] in ("2", ["2"]) and at.query_params["maxsal"] in ("10", ["10"])
+
+
+@pytest.mark.skipif(not LEAGUE, reason="run python -m src.league_targets first")
+def test_empty_price_chips_mean_no_players():
+    at = AppTest.from_file(PAGE, default_timeout=120)
+    at.query_params.update({"team": "oklahoma-city-thunder"})
+    at.run()
+    count = lambda: next(c.value for c in at.caption if "realistic players" in c.value)  # noqa
+    assert not count().startswith("0 ")
+    next(g for g in at.button_group if g.label == "Price").set_value([]).run()
+    assert not at.exception, at.exception
+    assert count().startswith("0 realistic players")
 
 
 def test_outgoing_names():

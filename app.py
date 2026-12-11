@@ -75,8 +75,9 @@ if page == "targets":
             for tab, horizon in zip(st.tabs(["Right now", "When everyone is healthy"]),
                                     ("now", "full_health")):
                 with tab:
-                    st.dataframe(tf.coverage_view(cov, horizon, tstats), hide_index=True,
-                                 width="stretch")
+                    st.html('<div class="ff">'
+                            + ui.families_table(tf.coverage_view(cov, horizon, tstats))
+                            + "</div>")
             st.caption("Covered = minutes a night from players who do the job (role score "
                        "65+ counts fully, 45 or less not at all; each player counted once "
                        "per family, at his best role in it). Inside a family, each kind is "
@@ -109,25 +110,39 @@ if page == "targets":
             with st.expander("Adjust the ranking (weights)"):
                 st.caption("Defaults are hand-set starting points. Each group is rescaled to "
                            "add up to 100%, so only the balance between sliders matters.")
-                w1, w2, w3 = st.columns(3)
+                bar_slot = st.empty()
+                main = st.container(key="ff-wmain")
+                w1, w2, w3 = main.columns(3)
                 weights = {"need": w1.slider("Need fit", 0, 100, w0[0], 5, key=f"w_need_{team}"),
                            "quality": w2.slider("Quality", 0, 100, w0[1], 5,
                                                 key=f"w_quality_{team}"),
                            "cost": w3.slider("Cost & availability", 0, 100, w0[2], 5,
                                              key=f"w_cost_{team}")}
-                q1, c1, c2, c3 = st.columns(4)
-                skill = q1.slider("Quality: role skill vs PIE (% role skill)", 0, 100, w0[3], 5,
-                                  key=f"w_skill_{team}")
-                cost = {"price": c1.slider("Cost: price tier", 0, 100, w0[4], 5,
+                move_known = not t["move_score"].isna().all()
+                gq, gc = st.columns([1, 3], gap="medium")
+                qbox = gq.container(key="ff-wq")
+                qbox.html('<div class="ff"><p class="wgroup">Quality breakdown</p></div>')
+                skill = qbox.slider("Role skill vs PIE (% role skill)", 0, 100, w0[3], 5,
+                                    key=f"w_skill_{team}")
+                cbox = gc.container(key="ff-wc")
+                cbox.html('<div class="ff"><p class="wgroup">Cost &amp; availability '
+                          'breakdown</p></div>')
+                c1, c2, c3 = cbox.columns(3)
+                cost = {"price": c1.slider("Price tier", 0, 100, w0[4], 5,
                                            key=f"w_price_{team}"),
-                        "tax": c2.slider("Cost: luxury tax", 0, 100, w0[5], 5,
+                        "tax": c2.slider("Luxury tax", 0, 100, w0[5], 5,
                                          key=f"w_tax_{team}"),
-                        "move": c3.slider("Cost: likely to move", 0, 100, w0[6], 5,
+                        "move": c3.slider("Likely to move", 0, 100, w0[6], 5,
                                           key=f"w_move_{team}")}
+                used = ui.ranking_shares(weights, skill, cost, move_known)
+                qbox.html('<div class="ff">' + ui.quality_readout(used["quality"]) + "</div>")
+                cbox.html('<div class="ff">' + ui.cost_readout(used["cost"], move_known)
+                          + "</div>")
+                bar_slot.html('<div class="ff">' + ui.weight_bar(used["main"]) + "</div>")
             t = tf.rescore(t, weights, {"skill": skill, "pie": 100 - skill}, cost)
             weights_list = [weights["need"], weights["quality"], weights["cost"], skill,
                             cost["price"], cost["tax"], cost["move"]]
-            shares = {k: v / (sum(weights.values()) or 1) for k, v in weights.items()}
+            shares = ui.ranking_shares(weights, skill, cost)["main"]
             rank_note = (f"Ranked {shares['need']:.0%} need fit (now + lasting), "
                          f"{shares['quality']:.0%} quality ({skill}% role skill, "
                          f"{100 - skill}% PIE), {shares['cost']:.0%} cost & availability.")
@@ -136,14 +151,16 @@ if page == "targets":
             rank_note = ("Ranked 60% need fit, 30% quality, 10% cost (rebuild targets to "
                          "adjust the weights).")
         filters = st.container(key="ff-filters")
-        f1, f2, f3 = filters.columns(3)
+        f1, f2, f3 = filters.columns([5, 4, 3], gap="medium")
         tiers = sorted(t["price_tier"].dropna().unique())
         routes = sorted(t["route"].dropna().unique())
         sal_top = float(round(t["cap_hit"].max() / 1e6 + 0.5))
-        pick_tiers = f1.multiselect("Price", tiers, default=tf.decode_price(qp.get("price"), tiers),
-                                    format_func=lambda s: s[2:], key=f"price_{team}")
-        pick_routes = f2.multiselect("How", routes, default=tf.decode_how(qp.get("how"), routes),
-                                     key=f"how_{team}")
+        pick_tiers = f1.pills("Price", tiers, selection_mode="multi",
+                              default=tf.decode_price(qp.get("price"), tiers),
+                              format_func=lambda s: s[2:], key=f"price_{team}") or []
+        pick_routes = f2.pills("How", routes, selection_mode="multi",
+                               default=tf.decode_how(qp.get("how"), routes),
+                               key=f"how_{team}") or []
         max_sal = f3.slider("Max salary ($M)", 0.0, sal_top,
                             tf.decode_maxsal(qp.get("maxsal"), sal_top, sal_top), 0.5,
                             key=f"maxsal_{team}")

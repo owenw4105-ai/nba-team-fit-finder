@@ -276,6 +276,50 @@ def css(team_slug: str, fonts: str = FONTS) -> str:
 .ff .deal {{ color:var(--muted); }}
 .ff .deal b.conv {{ color:#1D6B3A; }} .ff .deal b.aggr {{ color:#8A5A00; }}
 .ff .deal b.stretch {{ color:#B42318; }}
+.ff .wbar {{ display:flex; height:12px; border-radius:6px; overflow:hidden;
+  background:rgba(128,128,128,.15); margin:2px 0 6px; }}
+.ff .wbar span {{ display:block; height:100%; }}
+.ff .wbar .s0 {{ background:var(--team); }}
+.ff .wbar .s1 {{ background:var(--team); opacity:.55; }}
+.ff .wbar .s2 {{ background:var(--team); opacity:.25; }}
+.ff .wleg {{ display:flex; flex-wrap:wrap; gap:4px 18px; font-size:14px; }}
+.ff .wleg i {{ display:inline-block; width:10px; height:10px; border-radius:2px;
+  background:var(--team); margin-right:6px; vertical-align:0; }}
+.ff .wleg .s1 i {{ opacity:.55; }} .ff .wleg .s2 i {{ opacity:.25; }}
+.ff .wleg b {{ font-weight:600; }}
+.ff .wread {{ font-size:13px; opacity:.75; }}
+.ff .wgroup {{ font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:600;
+  margin:0; }}
+.ff table.fam {{ width:100%; border-collapse:collapse; font-size:14px; line-height:1.4;
+  table-layout:fixed; }}
+.ff table.fam th {{ text-align:left; font-weight:600; font-size:13px; opacity:.75;
+  padding:6px 10px; border-bottom:1px solid var(--rule); vertical-align:bottom; }}
+.ff table.fam td {{ padding:8px 10px; border-bottom:1px solid var(--rule);
+  vertical-align:top; overflow-wrap:anywhere; }}
+.ff table.fam tbody tr:nth-child(even) td {{ background:rgba(128,128,128,.045); }}
+.ff table.fam .num {{ text-align:right; white-space:nowrap; font-family:inherit;
+  font-variant-numeric:tabular-nums; }}
+.ff table.fam td.fname {{ font-weight:600; }}
+.ff .st {{ display:inline-block; font-size:13px; font-weight:600; padding:0 8px;
+  border-radius:9px; white-space:nowrap; }}
+.ff .st.need {{ background:rgba(180,35,24,.12); color:#B42318; }}
+.ff .st.moderate {{ background:rgba(200,130,0,.14); color:#8A5A00; }}
+.ff .st.ok {{ background:rgba(128,128,128,.14); color:inherit; opacity:.85; }}
+.ff .st.nodata {{ background:transparent; border:1px dashed rgba(128,128,128,.6);
+  color:inherit; opacity:.8; }}
+.ff .lowc {{ display:block; font-size:12.5px; font-style:italic; opacity:.7; margin-top:3px; }}
+@media (max-width:900px) {{
+  .ff table.fam, .ff table.fam tbody, .ff table.fam tr {{ display:block; width:auto; }}
+  .ff table.fam thead {{ display:none; }}
+  .ff table.fam tr {{ padding:8px 0; border-bottom:1px solid var(--rule); }}
+  .ff table.fam td, .ff table.fam td.num {{ display:flow-root; border:0;
+    padding:2px 0 2px 9.5em; background:none !important; text-align:left;
+    white-space:normal; }}
+  .ff table.fam td::before {{ content:attr(data-l); float:left; width:9em;
+    margin-left:-9.5em; opacity:.65; font-size:13px; font-weight:400; font-style:normal; }}
+  .ff table.fam td:empty {{ display:none; }}
+  .ff table.fam td.fname {{ padding-left:0; font-size:16px; }}
+  .ff table.fam td.fname::before {{ content:none; }} }}
 @media (max-width:1100px) {{ .ff .needs {{ grid-template-columns:1fr; gap:12px; }} }}
 @media (max-width:760px) {{ .ff .band {{ grid-template-columns:1fr; gap:12px;
   padding:16px; min-width:0; }}
@@ -716,6 +760,87 @@ def upside_cards(upside: pd.DataFrame, team_ids: dict, n: int = 6, href=None) ->
 
 POSTURE_LABEL = {"buyer": "Contender", "middle": "Middle", "seller": "Seller"}
 
+# --- h7x: ranking-weight split and the role-family table ---------------------------------
+
+WEIGHT_LABELS = (("need", "Need fit"), ("quality", "Quality"), ("cost", "Cost & availability"))
+
+
+def ranking_shares(weights: dict, skill: float, cost: dict, move_known: bool = True) -> dict:
+    """The shares the ranking actually uses, from the slider values: the same rescaling as
+    src.targets.score_targets (each group sums to 100%; an all-zero group splits evenly;
+    'likely to move' drops out when no player has move data). Display only."""
+    from src.targets import _share
+    c = dict(cost)
+    if not move_known:
+        c["move"] = 0.0
+    return {"main": _share(dict(weights)),
+            "quality": _share({"skill": skill, "pie": 100 - skill}),
+            "cost": _share(c), "move_known": move_known}
+
+
+def weight_bar(main: dict) -> str:
+    """Stacked bar and legend of the three main weights (already normalized)."""
+    segs = "".join(f'<span class="s{i}" style="width:{main[k] * 100:.2f}%"></span>'
+                   for i, (k, _) in enumerate(WEIGHT_LABELS))
+    leg = "".join(f'<span class="s{i}"><i></i>{lab} <b>{main[k]:.0%}</b></span>'
+                  for i, (k, lab) in enumerate(WEIGHT_LABELS))
+    return (f'<div class="wbar" role="img" aria-label="Ranking split: '
+            + ", ".join(f"{lab} {main[k]:.0%}" for k, lab in WEIGHT_LABELS)
+            + f'">{segs}</div><div class="wleg">{leg}</div>')
+
+
+def quality_readout(q: dict) -> str:
+    return f'<div class="wread">{q["skill"]:.0%} role skill, {q["pie"]:.0%} PIE</div>'
+
+
+def cost_readout(c: dict, move_known: bool = True) -> str:
+    parts = [f'price tier {c["price"]:.0%}', f'luxury tax {c["tax"]:.0%}',
+             f'likely to move {c["move"]:.0%}' if move_known
+             else "likely to move not used (no data)"]
+    return f'<div class="wread">Used as: {", ".join(parts)}</div>'
+
+
+FAM_STATUS_CLASS = {"Need": "need", "Weaker than most": "moderate", "Fine": "ok",
+                    "Not enough data": "nodata"}
+FAM_NUMERIC = ("Rank", "Covered")
+FAM_WIDTHS = {"Family": "11%", "Status": "11%", "Situation": "11%", "Rank": "7%",
+              "Covered": "9%", "Inside the family": "15%", "Who covers it": "19%",
+              "Team stat (league rank)": "17%"}
+LOWER_CONF = " (lower confidence)"
+
+
+def families_table(view: pd.DataFrame) -> str:
+    """The role-family table (src.trade_finder.coverage_view output) as HTML: the same
+    columns and values, every cell escaped; the status becomes a label and the
+    lower-confidence caveat its own line under it. Stacks into blocks on narrow screens."""
+    if view is None or not len(view):
+        return ""
+    cols = list(view.columns)
+    head = "".join(f'<th scope="col" style="width:{FAM_WIDTHS.get(c, "auto")}"'
+                   + (' class="num"' if c in FAM_NUMERIC else "") + f">{esc(c)}</th>"
+                   for c in cols)
+    rows = []
+    for _, r in view.iterrows():
+        cells = []
+        for c in cols:
+            v = "" if pd.isna(r[c]) else str(r[c])
+            if c == "Status":
+                low = v.endswith(LOWER_CONF)
+                base = v[:-len(LOWER_CONF)] if low else v
+                inner = (f'<span class="st {FAM_STATUS_CLASS.get(base, "ok")}">{esc(base)}'
+                         f'</span>' + ('<span class="lowc">lower confidence</span>'
+                                       if low else ""))
+                cells.append(f'<td data-l="{esc(c)}">{inner}</td>')
+            elif c == "Family":
+                cells.append(f'<td class="fname">{esc(v)}</td>')
+            else:
+                cls = ' class="num"' if c in FAM_NUMERIC else ""
+                cells.append(f'<td data-l="{esc(c)}"{cls}>{esc(v)}</td>')
+        rows.append("<tr>" + "".join(cells) + "</tr>")
+    return (f'<table class="fam"><thead><tr>{head}</tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table>')
+
+
 TEAM_CSS = """<style>
 .stMainBlockContainer, .block-container { padding-top:3rem !important; max-width:1560px !important;
   margin-left:auto !important; margin-right:auto !important;
@@ -726,6 +851,21 @@ TEAM_CSS = """<style>
   padding:10px 16px 6px; gap:4px; }
 .st-key-ff-filters [data-testid="stWidgetLabel"] p { font-size:14px; font-weight:600; }
 .st-key-ff-filters [data-testid="stHorizontalBlock"] { gap:20px; }
+.st-key-ff-filters [data-testid="stHorizontalBlock"] { flex-wrap:wrap; row-gap:4px; }
+.st-key-ff-filters [data-testid="stColumn"] { min-width:min(280px,100%); }
+.st-key-ff-filters [data-testid="stButtonGroup"] > div { flex-wrap:wrap !important;
+  overflow:visible !important; row-gap:6px; }
+.st-key-ff-filters [data-testid="stButtonGroup"] button { min-height:30px; }
+.st-key-ff-filters [data-testid="stButtonGroup"] button p { font-size:13.5px; }
+.st-key-ff-filters [data-testid="stButtonGroup"] button[aria-pressed="true"] {
+  background:#5B6B80; border-color:#5B6B80; }
+.st-key-ff-filters [data-testid="stButtonGroup"] button[aria-pressed="true"] p { color:#fff; }
+.st-key-ff-filters [data-testid="stButtonGroup"] button[aria-pressed="false"] p { opacity:.75; }
+.st-key-ff-wq, .st-key-ff-wc { background:rgba(128,128,128,.07); border-radius:6px;
+  padding:10px 14px 4px; gap:2px; }
+.st-key-ff-wmain [data-testid="stWidgetLabel"] p { font-size:16px; font-weight:600; }
+.st-key-ff-wq [data-testid="stWidgetLabel"] p,
+.st-key-ff-wc [data-testid="stWidgetLabel"] p { font-size:14px; }
 .stTabs [data-testid="stTab"] p { font-size:17px !important; font-weight:600; }
 .ff details.switch { margin-left:auto; }
 .ff details.switch > summary { list-style:none; cursor:pointer; padding:8px 4px 8px 16px;
