@@ -449,3 +449,9 @@ def test_families_table_on_real_coverage_view():
                     assert ui.esc(x) in h, (team, col, x)
             assert h.count("lower confidence") == v["Status"].str.endswith(
                 ui.LOWER_CONF).sum()
+
+
+def test_full_view_label_only_on_linked_cards():
+    css = ui.css("oklahoma-city-thunder")
+    assert "display:none;" in css.split(".ff .card .open {")[1].split("}")[0]
+    assert ".ff a.cardlink .card .open { display:inline; }" in css

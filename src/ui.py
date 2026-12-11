@@ -255,8 +255,9 @@ def css(team_slug: str, fonts: str = FONTS) -> str:
 .ff .plaus {{ font-size:14px; font-weight:600; }}
 .ff .plaus.conv {{ color:#1D6B3A; }} .ff .plaus.aggr {{ color:#8A5A00; }}
 .ff .plaus.stretch {{ color:#B42318; }}
-.ff .card .open {{ margin-left:auto; font-size:14px; font-weight:600; color:var(--ink);
+.ff .card .open {{ margin-left:auto; display:none; font-size:14px; font-weight:600; color:var(--ink);
   text-decoration:underline; text-underline-offset:3px; white-space:nowrap; }}
+.ff a.cardlink .card .open {{ display:inline; }}
 .ff .why {{ color:var(--muted); }}
 .ff .q {{ display:flex; align-items:center; gap:8px; margin:2px 0 2px; font-size:14px; }}
 .ff .q .bar {{ flex:0 0 80px; height:6px; background:#E6E9EE; border-radius:3px; }}

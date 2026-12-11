@@ -535,6 +535,26 @@ def test_player_link_and_find():
 
 
 @pytest.mark.skipif(not LEAGUE, reason="run python -m src.league_targets first")
+@pytest.mark.parametrize("team", ["oklahoma-city-thunder", "portland-trail-blazers"])
+def test_big_swings_popup_has_an_overview(team):
+    """Big swings players aren't in the team's target file; the Overview comes from the
+    swings row itself instead of 'No details for this player.'"""
+    sw = tf.swings_for(team, tf.league_swings())
+    if not len(sw):
+        pytest.skip("no big swings for this team")
+    row = sw.iloc[0]
+    at = AppTest.from_file(PAGE, default_timeout=120)
+    at.query_params.update({"team": team, "list": "swings",
+                            "player": str(int(row["nba_player_id"]))})
+    at.run()
+    assert not at.exception, at.exception
+    text = " ".join(m.value for m in at.markdown)
+    assert "**Team:** " + tf.team_name(row["team_slug"]) in text
+    assert "**Price:**" in text and "**Minutes:**" in text and "**Offense:**" in text
+    assert not any("No details for this player" in c.value for c in at.caption)
+
+
+@pytest.mark.skipif(not LEAGUE, reason="run python -m src.league_targets first")
 def test_roster_popup_has_no_trade_tab():
     r = tf.roster_view("oklahoma-city-thunder")
     pid = str(int(r["player_id"].dropna().iloc[0]))

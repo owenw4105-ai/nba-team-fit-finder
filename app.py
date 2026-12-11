@@ -340,6 +340,43 @@ def show_season_stats(ppid):
         st.info("No NBA games this season or last.")
 
 
+def row_detail(row, roles) -> dict:
+    """Overview fields from the pop-up's own row, for players who aren't in the team's
+    trade-target file (the Big swings list). Display only: the same wording as
+    tf.player_detail, from values the row already carries."""
+    def txt(x):
+        return x if isinstance(x, str) and x.strip() and x != "nan" else ""
+    r = roles[roles["player_id"] == row.get("nba_player_id")]
+    r = r.iloc[0] if len(r) else pd.Series(dtype=object)
+    n_pk = row.get("n_packages")
+    price = txt(row.get("star_price")) or txt(row.get("price_tier"))[2:]
+    why = "; ".join(x for x in (txt(row.get("star_tier")), txt(row.get("star_reason"))) if x)
+    return {
+        "team": f"{tf.team_name(row['team_slug'])} ({row.get('team_record', '')})",
+        "contract": f"{tf.money(row['cap_hit'])} this season",
+        "tradable": (f"from {row['available_from']}" if txt(row.get("available_from"))
+                     else "yes"),
+        "price": price + (f" ({why})" if why else ""),
+        "route": tf.how_text(row.get("route"), row.get("send_out"),
+                             txt(row.get("uses_keep")), txt(row.get("now_option"))),
+        "packages": (f"{int(n_pk)} legal package(s) before the deadline"
+                     + (f"; others: {row['other_packages']}"
+                        if txt(row.get("other_packages")) else ""))
+        if pd.notna(n_pk) and n_pk else "",
+        "tax": tf.tax_text(row.get("tax_change")),
+        "roster": txt(row.get("roster_note")),
+        "minutes": (f"{row['mpg_now']:.1f} mpg this season" if pd.notna(row.get("mpg_now"))
+                    else "no minutes this season"),
+        "minutes_last": (f"{row['mpg_last']:.1f} mpg last season"
+                         if pd.notna(row.get("mpg_last")) else ""),
+        "offense": f"{r.get('off_primary', '—')}"
+                   + (f" / {r['off_secondary']}" if txt(r.get("off_secondary")) else "")
+                   + (f" ({r['off_evidence']})" if txt(r.get("off_evidence")) else ""),
+        "defense": f"{r.get('def_primary', '—')}"
+                   + (f" ({r['def_evidence']})" if txt(r.get("def_evidence")) else ""),
+    }
+
+
 def player_body(kind: str):
     label, pool = POOLS[kind]
     ids = [str(int(x)) for x in pd.to_numeric(pool["nba_player_id"], errors="coerce").dropna()]
@@ -364,7 +401,8 @@ def player_body(kind: str):
     p_over, p_pct, p_stats, p_trade = st.tabs(
         ["Overview", "Percentiles", "Season stats", "If this trade happens"])
     with p_over:
-        d = tf.player_detail(b, name)
+        d = tf.player_detail(b, name) or (row_detail(row, b.roles) if kind == "swings"
+                                           else {})
         if d:
             st.markdown(f"**Team:** {d['team']}  \n**Contract:** {d['contract']}  \n"
                         f"**Tradable now:** {d['tradable']}")
