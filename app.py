@@ -64,8 +64,8 @@ st.caption(f"Data as of {b.as_of}. Salaries from Spotrac, stats from NBA.com, in
 if page == "targets":
     # ---------------------------------------------------------------- needs
     tstats = tf.team_stats_row(team)
-    st.html('<div class="ff"><h2>Where the rotation is thin</h2>'
-            + ui.needs_block(b.needs, team_stats=tstats) + "</div>")
+    st.html('<div class="ff"><h2>Where the rotation is thin</h2><div class="section">'
+            + ui.needs_block(b.needs, team_stats=tstats) + "</div></div>")
     st.caption("Thin spots in the rotation, not predictions of trades: tested against the "
                "2025-26 deadline, these did no better than chance at anticipating who bought "
                "whom (see How it works).")
@@ -135,7 +135,8 @@ if page == "targets":
             w_default = None
             rank_note = ("Ranked 60% need fit, 30% quality, 10% cost (rebuild targets to "
                          "adjust the weights).")
-        f1, f2, f3 = st.columns(3)
+        filters = st.container(key="ff-filters")
+        f1, f2, f3 = filters.columns(3)
         tiers = sorted(t["price_tier"].dropna().unique())
         routes = sorted(t["route"].dropna().unique())
         sal_top = float(round(t["cap_hit"].max() / 1e6 + 0.5))
@@ -148,7 +149,7 @@ if page == "targets":
                             key=f"maxsal_{team}")
         all_targets = tf.league_targets()
         demand = tf.demand_counts(all_targets)
-        ts_on = st.toggle("Team-specific: favor players fewer teams are chasing",
+        ts_on = filters.toggle("Team-specific: favor players fewer teams are chasing",
                           value=qp.get("ts") == "1", key=f"ts_{team}",
                           help="Moves players who are top-10 targets for many teams down a "
                                "little, so the list is more this team's own. Only the order "

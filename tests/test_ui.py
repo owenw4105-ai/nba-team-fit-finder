@@ -320,3 +320,37 @@ def test_how_line_and_card_show_the_waiver():
     assert ui.roster_warning({"roster_note": "roster full: cut or trade a rotation player "
                                              "(no end-of-bench player to waive)"})
     assert ui.roster_warning({"roster_note": "roster full: waive X"}) == ""
+
+
+# --- h7w presentation pass ----------------------------------------------------------------
+
+def test_team_colors_are_readable_for_small_text():
+    """White text on every team color (bands, need-filling tags, own picks) and every team
+    color as text on white (rank numbers) reach WCAG AA for small text."""
+    for slug, (_, prim, _) in ui.TEAM_COLORS.items():
+        c = ui.readable(prim)
+        assert ui.contrast(c, "#FFFFFF") >= 4.5, slug
+        assert c == prim.upper() or ui.contrast(prim, "#FFFFFF") < 4.5, slug   # only fixes
+    assert ui.readable("#E03A3E") != "#E03A3E"                       # Portland is darkened
+    assert ui.readable("#0E2240") == "#0E2240"                       # Denver unchanged
+    assert "--team:#0E2240" in ui.css("denver-nuggets")
+
+
+def test_card_keeps_every_piece_of_information():
+    r = pd.Series({"player_name": "A B", "nba_player_id": 1, "team_slug": "utah-jazz",
+                   "team_record": "5-18", "age": 29, "cap_hit": 3.9e6, "role": "Spot-up spacer",
+                   "route": "salary matching", "send_out": "Nikola Topic", "send_picks": "",
+                   "sweetener": "1 second", "plausibility": "Aggressive", "quality_pct": 0.5,
+                   "loses": "Kenrich Williams (shooting)", "demand_other": 9,
+                   "other_note": "they'd have to cut a rotation player to fit the extra players",
+                   "leaves_thin": "Size (bigs)", "uses_keep": "Alex Caruso"})
+    c = ui.target_card(r, 3, {}, {"Spot-up shooter"})
+    for piece in ("How:</b> Send N. Topic", "(costs A. Caruso, a keeper)",
+                  "Loses:</b> Kenrich Williams (shooting)", "top-10 target for 9 other teams",
+                  "UTA: they&#x27;d have to cut a rotation player to fit the extra players",
+                  "leaves Size (bigs) a tier thinner", 'class="tag fit"', "Quality 50%"):
+        assert piece in c, piece
+    foot = c[c.index('<div class="foot">'):]
+    assert '<span class="price">+ a 2nd</span>' in foot and "plaus aggr" in foot
+    assert ">Full view<" in foot and "<a " not in foot                # one link: the card
+    assert c.index('class="top"') < c.index('class="body"') < c.index('class="foot"')

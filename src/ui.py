@@ -125,6 +125,31 @@ def tint(hex_color: str, alpha: float) -> str:
     return f"rgba({r},{g},{b},{alpha})"
 
 
+def _lum(hex_color: str) -> float:
+    h = hex_color.lstrip("#")
+    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def contrast(a: str, b: str) -> float:
+    """WCAG contrast ratio between two hex colors (1 to 21)."""
+    hi, lo = sorted((_lum(a), _lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def readable(hex_color: str, against: str = "#FFFFFF", ratio: float = 4.5) -> str:
+    """The team color, darkened just enough for small text on (or white text over) it to
+    reach the contrast ratio. Unchanged for every team color that already passes."""
+    h = hex_color.lstrip("#")
+    rgb = [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+    out = "#" + h.upper()
+    while contrast(out, against) < ratio and any(rgb):
+        rgb = [max(0, int(v * 0.96)) for v in rgb]
+        out = "#" + "".join(f"{v:02X}" for v in rgb)
+    return out
+
+
 def initials(name: str) -> str:
     parts = [p for p in re.split(r"\s+", str(name)) if p and p[0].isalpha()]
     return (parts[0][0] + (parts[-1][0] if len(parts) > 1 else "")).upper() if parts else "?"
@@ -150,10 +175,12 @@ FONTS = ("@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed
 
 def css(team_slug: str, fonts: str = FONTS) -> str:
     _, prim, sec = colors(team_slug)
+    prim = readable(prim)
     return f"""<style>{fonts}
 .ff {{ --team:{prim}; --team2:{sec}; --ink:#1B1F27; --muted:#5B6472; --line:#E3E6EB;
-  --paper:#FFFFFF; --wash:#F3F5F8; font-family:'Source Sans 3',system-ui,sans-serif;
-  color:inherit; font-size:15px; line-height:1.45; }}
+  --paper:#FFFFFF; --wash:#F3F5F8; --panel:rgba(128,128,128,.07);
+  --rule:rgba(128,128,128,.28); font-family:'Source Sans 3',system-ui,sans-serif;
+  color:inherit; font-size:16px; line-height:1.45; }}
 .ff .card {{ color:var(--ink); }}
 .ff h1,.ff h2,.ff .num,.ff .name {{ font-family:'Barlow Condensed','Arial Narrow',sans-serif; }}
 .ff .band {{ display:grid; grid-template-columns:auto 1fr auto; gap:20px; align-items:center;
@@ -162,83 +189,107 @@ def css(team_slug: str, fonts: str = FONTS) -> str:
 .ff .band .logo {{ width:76px; height:76px; background:#fff center/62px no-repeat;
   border-radius:50%; }}
 .ff .band h1 {{ font-size:44px; line-height:1; margin:0; font-weight:700; color:#fff; }}
-.ff .band .sub {{ margin-top:6px; opacity:.92; font-size:16px; }}
+.ff .band .sub {{ margin-top:6px; opacity:.95; font-size:16px; }}
 .ff .badge {{ display:inline-block; padding:1px 9px; border-radius:999px; font-weight:600;
-  font-size:13px; background:rgba(255,255,255,.18); margin-left:8px; }}
-.ff .band .sub .more {{ margin-left:14px; font-size:14px; opacity:.9; white-space:nowrap; }}
+  font-size:14px; background:rgba(255,255,255,.2); margin-left:8px; }}
+.ff .band .sub .more {{ margin-left:14px; font-size:15px; white-space:nowrap; }}
 .ff .band .sub .more b {{ font-weight:600; }}
-.ff .stats {{ display:flex; gap:26px; text-align:right; }}
-.ff .stats .num {{ font-size:34px; font-weight:600; line-height:1; }}
-.ff .stats .lab {{ font-size:13px; opacity:.85; }}
-.ff h2 {{ font-size:26px; font-weight:600; margin:26px 0 10px; color:inherit; }}
-.ff .needs {{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }}
-.ff .needs h3 {{ font-size:15px; font-weight:600; margin:0 0 8px; opacity:.7; }}
+.ff .stats {{ display:flex; gap:28px; text-align:right; }}
+.ff .stats .num {{ font-size:36px; font-weight:600; line-height:1; }}
+.ff .stats .lab {{ font-size:14px; opacity:.9; }}
+.ff h2 {{ font-size:28px; font-weight:600; line-height:1.1; margin:4px 0 12px;
+  padding-bottom:6px; border-bottom:1px solid var(--rule); color:inherit; }}
+.ff .section {{ background:var(--panel); border-radius:6px; padding:14px 18px 12px; }}
+.ff .needs {{ display:grid; grid-template-columns:1fr 1fr; gap:32px; }}
+.ff .needs h3 {{ font-size:15px; font-weight:600; margin:0 0 4px; opacity:.75; }}
 .ff .need {{ display:grid; grid-template-columns:160px 1fr 200px; gap:12px;
-  align-items:center; padding:5px 0; border-bottom:1px solid rgba(128,128,128,.25); }}
+  align-items:center; padding:5px 0 4px; border-bottom:1px solid var(--rule); }}
+.ff .need:last-child {{ border-bottom:0; }}
 .ff .need .bar {{ height:8px; background:rgba(128,128,128,.2); border-radius:4px;
   overflow:hidden; }}
 .ff .need .bar span {{ display:block; height:100%; background:var(--team); }}
-.ff .need .when {{ font-size:13px; opacity:.7; text-align:right; }}
-.ff .need .who {{ grid-column:1 / -1; font-size:13px; opacity:.7; margin-top:-3px; }}
+.ff .need .when {{ font-size:14px; opacity:.8; text-align:right; }}
+.ff .need .who {{ grid-column:1 / -1; font-size:14px; opacity:.8; margin-top:-4px;
+  line-height:1.35; }}
 .ff .need.moderate .bar span {{ opacity:.45; }}
 .ff .needs .need {{ grid-template-columns:minmax(150px,1.3fr) 1fr minmax(150px,1fr); }}
-.ff .tierb {{ font-size:11.5px; font-weight:600; padding:1px 7px; border-radius:9px;
+.ff .tierb {{ font-size:13px; font-weight:600; padding:0 7px; border-radius:9px;
   margin-left:6px; white-space:nowrap; display:inline-block; background:rgba(180,35,24,.12); color:#B42318; }}
-.ff .tierb.moderate {{ background:rgba(128,128,128,.18); color:inherit; opacity:.8; }}
-.ff .need .teamstat {{ opacity:.85; font-style:italic; }}
-.ff .row.loses {{ font-size:13px; color:var(--muted); }}
+.ff .tierb.moderate {{ background:rgba(128,128,128,.18); color:inherit; opacity:.85; }}
+.ff .need .teamstat {{ font-style:normal; }}
+.ff .row.loses {{ color:var(--muted); }}
 .ff .row.loses b {{ color:var(--ink); }}
-.ff .lowconf {{ font-size:11px; margin-left:6px; opacity:.65; font-style:italic; }}
-.ff .keyline {{ font-size:12.5px; opacity:.75; margin-top:10px; }}
-.ff .cards {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr));
-  gap:14px; }}
-.ff .card {{ display:grid; grid-template-columns:118px 1fr; background:var(--paper);
-  border:1px solid var(--line); border-left:6px solid var(--seller); border-radius:4px;
+.ff .lowconf {{ font-size:13px; margin-left:6px; opacity:.7; font-style:italic;
+  white-space:nowrap; }}
+.ff .keyline {{ font-size:14px; opacity:.75; margin-top:8px; }}
+.ff .cards {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:16px; }}
+.ff .card {{ display:flex; flex-direction:column; height:100%; background:var(--paper);
+  border:1px solid var(--line); border-top:4px solid var(--seller); border-radius:6px;
   overflow:hidden; }}
-.ff .card .shot {{ position:relative; background:var(--seller-tint); display:flex;
-  align-items:flex-end; justify-content:center; min-height:150px; }}
+.ff .card .top {{ display:grid; grid-template-columns:120px minmax(0,1fr); }}
+.ff .card .shot {{ position:relative; background:var(--seller-tint); min-height:108px; }}
 .ff .card .shot .ini {{ position:absolute; inset:0; display:flex; align-items:center;
-  justify-content:center; font-family:'Barlow Condensed',sans-serif; font-size:40px;
-  font-weight:700; color:var(--seller); opacity:.55; }}
+  justify-content:center; font-family:'Barlow Condensed',sans-serif; font-size:36px;
+  font-weight:700; color:var(--seller); opacity:.6; }}
 .ff .card .shot .head {{ position:absolute; inset:0; background-size:cover;
   background-position:center bottom; background-repeat:no-repeat; }}
-.ff .card .tlogo {{ flex:0 0 18px; width:18px; height:18px; margin-right:-6px;
+.ff .card .id {{ padding:10px 12px 8px 14px; align-self:center; }}
+.ff .card .tlogo {{ flex:0 0 18px; width:18px; height:18px; margin-right:-4px;
   background-size:contain; background-repeat:no-repeat; background-position:center; }}
-.ff .card .rk {{ color:var(--seller); margin-right:8px; }}
-.ff .card .body {{ padding:10px 14px 12px; }}
+.ff .card .rk {{ color:var(--seller); margin-right:7px; }}
+.ff .card .body {{ flex:1; padding:10px 14px 12px; border-top:1px solid var(--line); }}
 .ff .card .name {{ font-size:24px; font-weight:700; line-height:1.05; }}
-.ff .card .meta {{ font-size:13px; color:var(--muted); display:flex; gap:12px;
-  align-items:center; }}
-.ff .tags {{ margin:6px 0 4px; display:flex; flex-wrap:wrap; gap:5px; }}
-.ff .tag {{ font-size:12.5px; padding:1px 8px; border-radius:3px; background:var(--wash);
-  border:1px solid var(--line); }}
+.ff .card .meta {{ font-size:14px; color:var(--muted); display:flex; flex-wrap:wrap;
+  gap:2px 10px; align-items:center; margin-top:4px; }}
+.ff .tags {{ margin:0 0 6px; display:flex; flex-wrap:wrap; gap:5px; }}
+.ff .tag {{ font-size:13px; font-weight:600; padding:1px 8px; border-radius:4px;
+  background:#fff; border:1px solid #C9CED6; color:#3A414D; }}
 .ff .tag.fit {{ background:var(--team); border-color:var(--team); color:#fff; }}
-.ff .row {{ font-size:13.5px; margin-top:4px; }}
+.ff .row {{ font-size:14px; margin-top:5px; line-height:1.4; }}
 .ff .row b {{ font-weight:600; }}
-.ff .corner {{ float:right; text-align:right; margin-left:10px; line-height:1.1; }}
-.ff .price {{ display:block; font-family:'Barlow Condensed',sans-serif; font-weight:600;
-  font-size:17px; color:var(--ink); }}
-.ff .plaus {{ display:block; font-size:12px; font-weight:600; margin-top:2px; }}
+.ff .card .foot {{ display:flex; align-items:baseline; gap:8px; padding:8px 14px;
+  border-top:1px solid var(--line); background:#F8F9FB; }}
+.ff .price {{ font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:19px;
+  color:var(--ink); white-space:nowrap; }}
+.ff .plaus {{ font-size:14px; font-weight:600; }}
 .ff .plaus.conv {{ color:#1D6B3A; }} .ff .plaus.aggr {{ color:#8A5A00; }}
 .ff .plaus.stretch {{ color:#B42318; }}
+.ff .card .open {{ margin-left:auto; font-size:14px; font-weight:600; color:var(--ink);
+  text-decoration:underline; text-underline-offset:3px; white-space:nowrap; }}
 .ff .why {{ color:var(--muted); }}
-.ff .q {{ display:flex; align-items:center; gap:8px; margin-top:6px; font-size:13px; }}
-.ff .q .bar {{ flex:0 0 70px; height:6px; background:var(--wash); border-radius:3px; }}
+.ff .q {{ display:flex; align-items:center; gap:8px; margin:2px 0 2px; font-size:14px; }}
+.ff .q .bar {{ flex:0 0 80px; height:6px; background:#E6E9EE; border-radius:3px; }}
 .ff .q .bar span {{ display:block; height:100%; border-radius:3px; background:var(--ink); }}
-.ff a.cardlink {{ display:block; color:inherit; text-decoration:none; border-radius:4px; }}
-.ff a.cardlink .card {{ transition:box-shadow .12s, transform .12s; height:100%; }}
+.ff .q > span {{ font-weight:600; }}
+.ff a.cardlink {{ display:block; height:100%; color:inherit; text-decoration:none;
+  border-radius:6px; }}
+.ff a.cardlink .card {{ transition:box-shadow .12s; }}
 .ff a.cardlink:hover .card, .ff a.cardlink:focus-visible .card {{
   box-shadow:0 0 0 2px var(--seller); }}
 .ff a.cardlink:focus-visible {{ outline:none; }}
-.ff .demand {{ font-size:12.5px; color:var(--muted); margin-top:4px; }}
-.ff .warn {{ color:#B42318; font-size:13px; margin-top:4px; }}
+.ff a.cardlink:hover .open {{ color:var(--seller); }}
+.ff .demand {{ font-size:14px; color:var(--muted); margin-top:5px; }}
+.ff .warn {{ color:#B42318; font-size:14px; margin-top:5px; line-height:1.35;
+  overflow-wrap:anywhere; }}
 .ff .keep {{ color:#8A5A00; }}
 .ff .deal {{ color:var(--muted); }}
 .ff .deal b.conv {{ color:#1D6B3A; }} .ff .deal b.aggr {{ color:#8A5A00; }}
 .ff .deal b.stretch {{ color:#B42318; }}
-@media (max-width:760px) {{ .ff .band {{ grid-template-columns:1fr; }}
-  .ff .stats {{ text-align:left; }} .ff .needs {{ grid-template-columns:1fr; }}
+@media (max-width:1100px) {{ .ff .needs {{ grid-template-columns:1fr; gap:12px; }} }}
+@media (max-width:760px) {{ .ff .band {{ grid-template-columns:1fr; gap:12px;
+  padding:16px; min-width:0; }}
+  .ff .band > div {{ min-width:0; }}
+  .ff .band h1 {{ font-size:32px; }}
+  .ff .band .sub .more {{ white-space:normal; display:inline-block; margin-left:0;
+    margin-right:12px; }}
+  .ff .band .badge {{ margin-right:12px; }}
+  .ff .stats {{ text-align:left; flex-wrap:wrap; gap:12px 22px; }}
+  .ff .stats .num {{ font-size:28px; }}
+  .ff .needs .need {{ grid-template-columns:1fr 1fr; }}
+  .ff .need .when {{ grid-column:1 / -1; text-align:left; margin-top:-4px; }}
   .ff .cards {{ grid-template-columns:1fr; }} }}
+@media (prefers-reduced-motion:reduce) {{ .ff * {{ transition:none !important; }} }}
 </style>"""
 
 
@@ -296,7 +347,7 @@ def coverage_needs_block(needs: pd.DataFrame, team_stats: dict | None = None) ->
                 f'{cov:.0f} / {ok:.0f} mpg{", " + when if when else ""}</div>'
                 f'<div class="who">{esc(_text(r.get("from_players"))) or _NOBODY}'
                 + (f' · {esc(r["specialist_note"])}' if _text(r.get("specialist_note"))
-                   else "") + "</div>" + _team_stat_line(team_stats, r.get("family"))
+                   else "") + _team_stat_line(team_stats, r.get("family")) + "</div>"
                 + "</div>")
         return f'<div><h3>{title}</h3>{"".join(rows)}</div>'
 
@@ -326,8 +377,8 @@ def _team_stat_line(team_stats: dict | None, family) -> str:
         return ""
     from src.team_stats import evidence_text
     text = evidence_text(team_stats, family)
-    return (f'<div class="who teamstat" title="What the team actually does: shown beside the '
-            f'need, never used to set it">Team: {esc(text)}</div>' if text else "")
+    return (f' · <span class="teamstat" title="What the team actually does: shown beside the '
+            f'need, never used to set it">Team: {esc(text)}</span>' if text else "")
 
 
 def needs_block(needs: pd.DataFrame, top: int = 6, team_stats: dict | None = None) -> str:
@@ -484,24 +535,36 @@ def _bar(value, text: str, title: str = "") -> str:
             f'</div><span>{esc(text)}</span></div>')
 
 
+def card_foot(r) -> str:
+    """Bottom line of a card: the price and the deal type, and a 'Full view' cue (the whole
+    card is the link, so this is a label, not a second link)."""
+    label = _text(r.get("plausibility"))
+    cls = PLAUSIBILITY_CLASS.get(label, "conv")
+    price = price_label(r)
+    return ('<div class="foot">'
+            + (f'<span class="price">{esc(price)}</span>' if price else "")
+            + (f'<span class="plaus {cls}">{esc(label)}</span>' if label else "")
+            + '<span class="open" aria-hidden="true">Full view</span></div>')
+
+
 def _card(r, rank: int, team_ids: dict, tags: str, bar: str) -> str:
-    prim = colors(r["team_slug"])[1]
+    prim = readable(colors(r["team_slug"])[1])
     keep = _text(r.get("uses_keep"))
     warn = [w for w in (_injury(r), short_note(r), thin_warning(r), roster_warning(r),
                         other_roster_warning(r), _text(r.get("unverified"))) if w]
     return f"""<div class="card" style="--seller:{prim};--seller-tint:{tint(prim, .14)}">
-{_shot(r)}
-<div class="body">{corner(r)}
-<div class="name"><span class="rk">{rank}</span>{esc(r["player_name"])}</div>
-{_meta(r, team_ids)}
-<div class="tags">{tags}</div>
+<div class="top">{_shot(r)}
+<div class="id"><div class="name"><span class="rk">{rank}</span>{esc(r["player_name"])}</div>
+{_meta(r, team_ids)}</div></div>
+<div class="body">
+<div class="tags">{tags}</div>{bar}
 <div class="row"><b>How:</b> {esc(how_line(r))}{
         f' <span class="keep">(costs {esc(short_name(keep))}, a keeper)</span>' if keep else ""}{
         f' <span class="keep">({esc(_text(r.get("waive_note")))})</span>'
         if _text(r.get("waive_note")) else ""}{other_roster_line(r)}</div>
-{loses_row(r)}{star_row(r)}{bar}{demand_line(r)}
+{loses_row(r)}{star_row(r)}{demand_line(r)}
 {"".join(f'<div class="warn">{esc(w)}</div>' for w in warn)}
-</div></div>"""
+</div>{card_foot(r)}</div>"""
 
 
 def star_row(r) -> str:
@@ -654,7 +717,16 @@ def upside_cards(upside: pd.DataFrame, team_ids: dict, n: int = 6, href=None) ->
 POSTURE_LABEL = {"buyer": "Contender", "middle": "Middle", "seller": "Seller"}
 
 TEAM_CSS = """<style>
-.stMainBlockContainer, .block-container { padding-top:3rem !important; }
+.stMainBlockContainer, .block-container { padding-top:3rem !important; max-width:1560px !important;
+  margin-left:auto !important; margin-right:auto !important;
+  padding-left:32px !important; padding-right:32px !important; }
+@media (max-width:640px) { .stMainBlockContainer, .block-container {
+  padding-left:14px !important; padding-right:14px !important; } }
+.st-key-ff-filters { background:rgba(128,128,128,.07); border-radius:6px;
+  padding:10px 16px 6px; gap:4px; }
+.st-key-ff-filters [data-testid="stWidgetLabel"] p { font-size:14px; font-weight:600; }
+.st-key-ff-filters [data-testid="stHorizontalBlock"] { gap:20px; }
+.stTabs [data-testid="stTab"] p { font-size:17px !important; font-weight:600; }
 .ff details.switch { margin-left:auto; }
 .ff details.switch > summary { list-style:none; cursor:pointer; padding:8px 4px 8px 16px;
   font:600 20px/1 'Barlow Condensed',sans-serif; opacity:.6; border-bottom:3px solid transparent;
@@ -823,6 +895,7 @@ def _chip(p: dict, team_abbr: str, team_ids_by_abbr: dict) -> str:
         return f'<span class="chip owed">{esc(p["label"])}</span>'
     src = team_abbr if p["kind"] == "own" else p["label"][:3]
     color = next((c[1] for c in TEAM_COLORS.values() if c[0] == src), "#5B6472")
+    color = readable(color)
     logo = ("" if p["kind"] == "own" else
             f'<span class="mini" style="background-image:url('
             f'{_logo(team_ids_by_abbr.get(src))})"></span>')
@@ -959,26 +1032,27 @@ def trade_preview(p: dict, buyer: str, seller_name: str) -> str:
 # --- team panel (h3b) ------------------------------------------------------------------------
 
 PANEL_CSS = """<style>
-.ff .panel { display:grid; grid-template-columns:minmax(0,1fr) 470px; gap:28px;
+.ff .panel { display:grid; grid-template-columns:minmax(0,7fr) minmax(0,3fr); gap:28px;
   align-items:start; }
-.ff .panel h3 { font-family:'Barlow Condensed',sans-serif; font-size:19px; font-weight:600;
-  margin:14px 0 6px; display:flex; align-items:baseline; gap:8px; }
+.ff .panel > div { background:rgba(128,128,128,.07); border-radius:6px; padding:14px 16px 16px; }
+.ff .panel h3 { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:600;
+  margin:18px 0 8px; display:flex; align-items:baseline; gap:8px; }
 .ff .panel h3:first-child { margin-top:0; }
-.ff .panel h3 small { font-family:'Source Sans 3',sans-serif; font-size:13px; font-weight:400;
-  opacity:.6; }
-.ff .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(235px,1fr));
-  gap:8px; }
-.ff a.tile { display:grid; grid-template-columns:48px minmax(0,1fr); gap:10px; align-items:center;
-  padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:var(--paper);
+.ff .panel h3 small { font-family:'Source Sans 3',sans-serif; font-size:14px; font-weight:400;
+  opacity:.7; }
+.ff .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:10px; }
+.ff a.tile { display:grid; grid-template-columns:64px minmax(0,1fr); gap:12px; align-items:center;
+  padding:10px 12px; height:100%; box-sizing:border-box; border:1px solid var(--line); border-radius:6px; background:var(--paper);
   color:var(--ink); text-decoration:none; transition:box-shadow .12s; }
 .ff a.tile:hover, .ff a.tile:focus-visible { box-shadow:0 0 0 2px var(--team); outline:none; }
-.ff .tile .face { position:relative; width:48px; height:48px; border-radius:50%;
+.ff .tile .face { position:relative; width:64px; height:64px; border-radius:50%;
   background:var(--wash); overflow:hidden; }
 .ff .tile .face span { position:absolute; inset:0; display:flex; align-items:center;
   justify-content:center; font:700 18px 'Barlow Condensed',sans-serif; color:var(--muted); }
 .ff .tile .face i { position:absolute; inset:0; background:center 4px/120% auto no-repeat; }
-.ff .tile .nm { font:600 17px/1.05 'Barlow Condensed',sans-serif; }
-.ff .tile .ln { font-size:12.5px; color:var(--muted); line-height:1.35; white-space:nowrap;
+.ff .tile .nm { font:600 20px/1.05 'Barlow Condensed',sans-serif; }
+.ff .tile .ln { font-size:14px; color:var(--muted); line-height:1.35; white-space:nowrap;
   overflow:hidden; text-overflow:ellipsis; }
 .ff .tile .nm { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ff .tile .ln b { color:var(--ink); font-weight:600; }
@@ -987,23 +1061,23 @@ PANEL_CSS = """<style>
 .ff .tier.untouchable { background:var(--team); }
 .ff .tier.prefer_keep { background:#C98A00; }
 .ff .tier.available { background:transparent; box-shadow:inset 0 0 0 1.5px #1D6B3A; }
-.ff .tile .hurt { color:#B42318; font-size:12.5px; }
+.ff .tile .hurt { color:#B42318; font-size:14px; }
 .ff .tile .roles { color:var(--ink); white-space:normal; }
 .ff .tile .thin { margin-left:2px; opacity:.7; }
-.ff .tiles.small a.tile { grid-template-columns:40px minmax(0,1fr); padding:6px 8px; }
-.ff .tiles.small .face { width:40px; height:40px; }
-.ff .twoway { font-size:13.5px; }
+.ff .tiles.small a.tile { grid-template-columns:52px minmax(0,1fr); padding:8px 12px; }
+.ff .tiles.small .face { width:52px; height:52px; }
+.ff .twoway { font-size:15px; }
 .ff .twoway a { color:inherit; }
-.ff .keyline { font-size:12.5px; opacity:.75; margin-top:10px; }
+.ff .keyline { font-size:14px; opacity:.75; margin-top:12px; }
 .ff .strip { display:flex; gap:6px; margin:0 0 16px; flex-wrap:wrap; }
 .ff .strip a { display:flex; align-items:center; gap:7px; padding:5px 10px; border-radius:6px;
-  border:1px solid var(--line); color:inherit; text-decoration:none; font-size:13.5px; }
+  border:1px solid var(--line); color:inherit; text-decoration:none; font-size:14.5px; }
 .ff .strip a.on { border-color:var(--team); box-shadow:inset 0 0 0 1px var(--team);
   font-weight:600; }
 .ff .strip .rk { font:600 15px 'Barlow Condensed',sans-serif; opacity:.6; }
-.ff .strip .gb { opacity:.6; font-size:12.5px; }
+.ff .strip .gb { opacity:.65; font-size:13px; }
 .ff .picks-col .picks td { padding:5px 4px; }
-.ff .picks-col .chip { font-size:12.5px; padding:1px 7px 1px 4px; margin:2px 3px 2px 0; }
+.ff .picks-col .chip { font-size:13px; padding:1px 7px 1px 4px; margin:2px 3px 2px 0; }
 .ff .picks-col .chip.own, .ff .picks-col .chip.owed { padding-left:7px; }
 .ff .picks-col .picks td.yr { width:44px; font-size:17px; }
 @media (max-width:1100px) { .ff .panel { grid-template-columns:1fr; } }
