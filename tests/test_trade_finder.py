@@ -339,7 +339,9 @@ def test_player_popup_opens_from_the_url_and_flips(kind):
     assert not at.exception, at.exception
     labels = [t.label for t in at.tabs]
     assert labels[-4:] == ["Overview", "Percentiles", "Season stats", "If this trade happens"]
-    assert any(f"1 of {len(pool)}" in m.value for m in at.markdown)
+    html = " ".join(h.value for h in at.get("html"))
+    assert f"1 of {len(pool)}" in html                       # h7z: the pinned pop-up bar
+    assert 'class="prof"' in html                            # h7z: the profile header
     next(x for x in at.button if x.label == "Next →").click().run()
     assert not at.exception, at.exception
     second = str(int(pool["nba_player_id"].dropna().iloc[1]))
@@ -548,9 +550,10 @@ def test_big_swings_popup_has_an_overview(team):
                             "player": str(int(row["nba_player_id"]))})
     at.run()
     assert not at.exception, at.exception
-    text = " ".join(m.value for m in at.markdown)
-    assert "**Team:** " + tf.team_name(row["team_slug"]) in text
-    assert "**Price:**" in text and "**Minutes:**" in text and "**Offense:**" in text
+    text = " ".join(h.value for h in at.get("html"))               # h7z: Overview panels
+    assert "<dt>Team</dt><dd>" + tf.team_name(row["team_slug"]) in text
+    assert "<dt>Price</dt>" in text and "<dt>Season minutes</dt>" in text
+    assert "<dt>Offense</dt>" in text
     assert not any("No details for this player" in c.value for c in at.caption)
 
 
@@ -659,3 +662,39 @@ def test_team_specific_toggle_from_the_url():
     assert tog.value and at.query_params["ts"] in ("1", ["1"])
     tog.set_value(False).run()
     assert "ts" not in at.query_params
+
+
+@pytest.mark.skipif(not LEAGUE, reason="run python -m src.league_targets first")
+def test_popup_close_button_closes_it():
+    b = tf.load_team("oklahoma-city-thunder")
+    pid = str(int(b.targets["nba_player_id"].dropna().iloc[0]))
+    at = AppTest.from_file(PAGE, default_timeout=120)
+    at.query_params.update({"team": "oklahoma-city-thunder", "list": "targets", "player": pid})
+    at.run()
+    next(x for x in at.button if x.label == "Close").click().run()
+    assert not at.exception, at.exception
+    assert at.session_state["popup_for"] is None
+    assert "player" not in at.query_params and "list" not in at.query_params
+
+
+def test_package_wording_matches_the_readme():
+    b = tf.load_team("oklahoma-city-thunder") if LEAGUE else tf.load()
+    texts = [tf.player_detail(b, n).get("packages", "") for n in b.targets["player_name"]]
+    with_packages = [t for t in texts if t]
+    assert with_packages, "no target lists any packages"
+    assert all("passing the tool's implemented cap checks" in t for t in with_packages)
+    assert not any("legal" in t for t in texts)
+
+
+@pytest.mark.skipif(not LEAGUE, reason="run python -m src.league_targets first")
+def test_salary_columns_sort_as_numbers():
+    at = AppTest.from_file(PAGE, default_timeout=120)
+    at.query_params.update({"team": "oklahoma-city-thunder"})
+    at.run()
+    assert not at.exception, at.exception
+    for d in at.dataframe:
+        if "Salary" in d.value:
+            assert pd.api.types.is_float_dtype(d.value["Salary"]), list(d.value.columns)[:4]
+    t = next(d.value for d in at.dataframe if "Moved last deadline" in d.value)
+    b = tf.load_team("oklahoma-city-thunder")
+    assert t["Salary"].notna().all() and t["Salary"].max() < 100   # $M, not dollars

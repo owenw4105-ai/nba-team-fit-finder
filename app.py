@@ -8,6 +8,7 @@ v1 fit-score page was removed from the app at Owen's request (2026-12-06); its m
 stays in src/ for reference.
 """
 import inspect
+import re
 
 import pandas as pd
 import streamlit as st
@@ -46,6 +47,60 @@ all_swings = tf.league_swings()                       # h7g: sellers' core playe
 swings = tf.swings_for(team, all_swings)
 team_ids = tf.team_ids()
 need_labels = tf.need_tags(b.needs)
+
+
+# h7z: display formats for the secondary tables (sorting and download stay: still dataframes)
+_NC, _TC = st.column_config.NumberColumn, st.column_config.TextColumn
+
+
+def _millions(x):
+    return pd.to_numeric(x, errors="coerce") / 1e6
+
+
+def _money_back(series):
+    """'$2.4M' (tf.money) -> 2.4, so a text salary column sorts as a number; '—' -> empty."""
+    return pd.to_numeric(series.astype(str).str.extract(r"^\$(\d+(?:\.\d+)?)M$")[0],
+                         errors="coerce")
+
+
+SALARY_COL = _NC("Salary", format="$%.1fM", help="This season's cap hit")
+TARGET_COLS = {
+    "#": _NC("#", width="small", pinned=True), "Player": _TC("Player", pinned=True),
+    "Salary": SALARY_COL,
+    "Moved last deadline": _TC("Moved last deadline", help="Share of similar players moved at "
+                               "the 2025-26 deadline"),
+    "How": _TC("How", width="large", help="How the team gets him: the package and route"),
+    "Tax": _TC("Luxury tax", help="Change in the team's luxury-tax bill"),
+    "Fills": _TC("Fills", width="medium", help="Thin spots he covers, minutes a night"),
+    "Score": _NC("Score", format="%.2f", help="Ranking score (0-1): need fit, quality, cost "
+                 "and availability, with the weights above"),
+}
+UPSIDE_COLS = {**{k: TARGET_COLS[k] for k in ("#", "Player", "Salary", "Tax")},
+               "Cheap yrs": _NC("Cheap years", format="%d", help="Seasons left on a cheap deal"),
+               "Why": _TC("Why", width="large"),
+               "Score": _NC("Score", format="%.2f", help="Upside score (0-1)")}
+DEMAND_COLS = {"Player": _TC("Player", pinned=True), "Salary": SALARY_COL,
+               "Top-10 target for": _TC("Top-10 target for",
+                                        help="How many teams have him in their top 10")}
+
+
+def targets_table(view, raw):
+    """The all-players table with a numeric salary (it sorted as text before)."""
+    if not len(view):
+        return view
+    return view.assign(Salary=_millions(raw["cap_hit"]).to_numpy())
+
+
+def upside_table(view, raw):
+    if not len(view):
+        return view
+    return view.assign(Salary=_millions(raw["cap_hit"]).to_numpy())
+
+
+def demand_table(view):
+    if not len(view):
+        return view
+    return view.assign(Salary=_money_back(view["Salary"]))
 
 # ---------------------------------------------------------------- header (both pages)
 qp = st.query_params
@@ -188,10 +243,12 @@ if page == "targets":
             href=lambda r: tf.player_link(team, r.get("nba_player_id"), "targets", url_state))
             + "</div>")
         with st.expander(f"All {len(t)} players"):
-            st.dataframe(tf.targets_view(t), hide_index=True, width="stretch", height=520)
+            st.dataframe(targets_table(tf.targets_view(t), t), hide_index=True, width="stretch",
+                         height=520, column_config=TARGET_COLS)
         if len(demand):
             with st.expander("Most in demand across the league"):
-                st.dataframe(tf.most_in_demand(all_targets), hide_index=True, width="stretch")
+                st.dataframe(demand_table(tf.most_in_demand(all_targets)), hide_index=True,
+                             width="stretch", column_config=DEMAND_COLS)
                 st.caption("Players in the most teams' top 10 (default ranking). Many teams "
                            "need the same thing, often a cheap rim protector, and only one "
                            "team can get each player.")
@@ -214,7 +271,8 @@ if page == "targets":
                 href=lambda r: tf.player_link(team, r.get("nba_player_id"), "swings",
                                               url_state)) + "</div>")
             with st.expander(f"All {len(swings)} players"):
-                st.dataframe(tf.targets_view(swings), hide_index=True, width="stretch")
+                st.dataframe(targets_table(tf.targets_view(swings), swings), hide_index=True,
+                             width="stretch", column_config=TARGET_COLS)
         else:
             st.info("No seller's core player both fits a thin spot here and can be matched "
                     "under this team's apron line.")
@@ -230,8 +288,8 @@ if page == "targets":
                 href=lambda r: tf.player_link(team, r.get("nba_player_id"), "upside", url_state))
                 + "</div>")
             with st.expander(f"All {len(b.upside)} players"):
-                st.dataframe(tf.upside_view(b.upside), hide_index=True, width="stretch",
-                             height=520)
+                st.dataframe(upside_table(tf.upside_view(b.upside), b.upside), hide_index=True,
+                             width="stretch", height=520, column_config=UPSIDE_COLS)
         else:
             st.info("No young players out of the rotation on sellers right now.")
 
@@ -275,19 +333,25 @@ def _close():
             del st.query_params[k]
 
 
-def roster_body(kind, pool, ids, pos, row, nav):
+def dialog_bar(kind, ids, pos, n, name, where):
+    """h7z: Prev, the player and his place in the list, Next and Close, pinned to the top of
+    the pop-up while it scrolls (Streamlit's own close button stays where it is)."""
+    bar = st.container(key="ff-dlgbar")
+    c = bar.columns([1.3, 5, 1.3, 1.1], vertical_alignment="center")
+    c[0].button("← Prev", on_click=_move, args=(kind, ids, -1), width="stretch")
+    c[1].html(f'<div class="barname"><b>{ui.esc(name)}</b>'
+              f'<span>{pos + 1} of {n} · {ui.esc(where)}</span></div>')
+    c[2].button("Next →", on_click=_move, args=(kind, ids, 1), width="stretch")
+    c[3].button("Close", width="stretch", key="ff_dlg_close", on_click=_close)
+
+
+def roster_body(kind, pool, ids, pos, row):
     """A player on the team's own roster: no deal, so percentiles and season stats."""
-    nav[0].button("← Prev", on_click=_move, args=(kind, ids, -1), width="stretch")
-    nav[1].markdown(f"<div style='text-align:center;padding-top:6px;opacity:.7'>"
-                    f"{pos + 1} of {len(pool)} · {tf.team_name(team)} roster</div>",
-                    unsafe_allow_html=True)
-    nav[2].button("Next →", on_click=_move, args=(kind, ids, 1), width="stretch")
-    st.html(ui.css(team) + ui.TEAM_CSS + ui.PANEL_CSS + '<div class="ff"><div class="tiles">'
-            + ui.roster_tile(row, "#", tf.short_through(row.get("through"))) + "</div></div>")
-    extra = [x for x in (f"Signed through {row['through']}" if row.get("through") else "",
-                         f"Trade status: {row['keep']}" if row.get("keep") else "") if x]
-    if extra:
-        st.caption(" · ".join(extra))
+    dialog_bar(kind, ids, pos, len(pool), row["player_name"],
+               f"{tf.team_name(team)} roster")
+    st.html(ui.css(team) + ui.TEAM_CSS + ui.DIALOG_CSS + '<div class="ff">'
+            + ui.roster_profile(row, team, tf.team_name(team), team_ids,
+                                tf.short_through(row.get("through"))) + "</div>")
     p_pct, p_stats = st.tabs(["Percentiles", "Season stats"])
     with p_pct:
         show_percentiles(row.get("nba_player_id"))
@@ -301,13 +365,16 @@ def show_percentiles(ppid):
     r = tf.role_score_row(rs, ppid)
     if r is not None:
         from src.role_scores import role_rows
-        st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">'
+        st.html(ui.css(team) + ui.TEAM_CSS + ui.DIALOG_CSS + '<div class="ff">'
+                + '<p class="secthead">Role scores</p>' + ui.pct_legend()
                 + ui.role_bars(role_rows(r), tf.evidence_note(r)) + "</div>")
         st.caption("Role scores, 0-100: how much of the job he does times how well, against "
                    "the players who usually do it (bigs for rim protection, guards and "
                    "wings for point-of-attack, everyone for creation and shooting). "
                    "80+ strong, 65-79 clear, 45-64 supporting. Three seasons, this one "
                    "counting most; small samples are pulled toward the position average.")
+    st.html(ui.css(team) + ui.DIALOG_CSS + '<div class="ff"><p class="secthead">Skill '
+            'percentiles</p>' + ("" if r is not None else ui.pct_legend()) + "</div>")
     groups = tf.position_groups(rs)
     mine = groups.get(int(float(ppid))) if groups is not None and pd.notna(ppid) else None
     within = True
@@ -328,13 +395,28 @@ def show_percentiles(ppid):
                    "Hover a bar for the exact value.")
 
 
+SEASON_COLS = {
+    "GP": st.column_config.NumberColumn("GP", format="%d", help="Games played"),
+    **{c: st.column_config.NumberColumn(c, format="%.1f", help=h) for c, h in (
+        ("MPG", "Minutes per game (actual)"), ("PTS", "Points per game"),
+        ("REB", "Rebounds per game"), ("AST", "Assists per game"), ("STL", "Steals per game"),
+        ("BLK", "Blocks per game"), ("TOV", "Turnovers per game"),
+        ("3PA", "Three-point attempts per game"))},
+    **{c: st.column_config.NumberColumn(c, format="%.1f%%", help=h) for c, h in (
+        ("FG%", "Field-goal percentage"), ("3P%", "Three-point percentage"),
+        ("FT%", "Free-throw percentage"), ("TS%", "True shooting percentage"))},
+    "+/-": st.column_config.NumberColumn("+/-", format="%+.1f",
+                                         help="Plus-minus per game"),
+}
+
+
 def show_season_stats(ppid):
     stats = tf.season_stats()
     lines = tf.season_lines(stats, ppid)
     if not len(stats):
         st.info("No season stats yet: run `python -m src.season_stats`.")
     elif len(lines):
-        st.dataframe(lines, hide_index=True, width="stretch")
+        st.dataframe(lines, hide_index=True, width="stretch", column_config=SEASON_COLS)
         st.caption("Per game, from NBA.com. Shooting percentages are from the totals.")
     else:
         st.info("No NBA games this season or last.")
@@ -359,7 +441,7 @@ def row_detail(row, roles) -> dict:
         "price": price + (f" ({why})" if why else ""),
         "route": tf.how_text(row.get("route"), row.get("send_out"),
                              txt(row.get("uses_keep")), txt(row.get("now_option"))),
-        "packages": (f"{int(n_pk)} legal package(s) before the deadline"
+        "packages": (f"{int(n_pk)} package(s) passing the tool's implemented cap checks before the deadline"
                      + (f"; others: {row['other_packages']}"
                         if txt(row.get("other_packages")) else ""))
         if pd.notna(n_pk) and n_pk else "",
@@ -380,23 +462,20 @@ def row_detail(row, roles) -> dict:
 def player_body(kind: str):
     label, pool = POOLS[kind]
     ids = [str(int(x)) for x in pd.to_numeric(pool["nba_player_id"], errors="coerce").dropna()]
+    if st.session_state.get("popup_for") is None:     # Close was clicked: rerun the page shut
+        st.rerun()
     pid = st.session_state["popup_for"][2]
     pos = tf.find_player(pool, pid)
     if pos is None:
         st.warning("This player isn't in the list any more (check the filters).")
         return
     row = pool.iloc[pos]
-    nav = st.columns([1, 3, 1])
     if kind == "roster":
-        return roster_body(kind, pool, ids, pos, row, nav)
-    nav[0].button("← Prev", on_click=_move, args=(kind, ids, -1), width="stretch")
-    nav[1].markdown(f"<div style='text-align:center;padding-top:6px;opacity:.7'>"
-                    f"{pos + 1} of {len(pool)} · {label.lower()}</div>",
-                    unsafe_allow_html=True)
-    nav[2].button("Next →", on_click=_move, args=(kind, ids, 1), width="stretch")
-    card = (ui.target_card(row, pos + 1, team_ids, need_labels)
-            if kind in ("targets", "swings") else ui.upside_card(row, pos + 1, team_ids))
-    st.html(ui.css(team) + ui.TEAM_CSS + '<div class="ff">' + card + "</div>")
+        return roster_body(kind, pool, ids, pos, row)
+    dialog_bar(kind, ids, pos, len(pool), row["player_name"], label.lower())
+    st.html(ui.css(team) + ui.TEAM_CSS + ui.DIALOG_CSS + '<div class="ff">'
+            + ui.profile_header(row, kind, team_ids, need_labels,
+                                tf.team_name(row["team_slug"])) + "</div>")
     name, ppid = row["player_name"], row.get("nba_player_id")
     p_over, p_pct, p_stats, p_trade = st.tabs(
         ["Overview", "Percentiles", "Season stats", "If this trade happens"])
@@ -404,19 +483,8 @@ def player_body(kind: str):
         d = tf.player_detail(b, name) or (row_detail(row, b.roles) if kind == "swings"
                                            else {})
         if d:
-            st.markdown(f"**Team:** {d['team']}  \n**Contract:** {d['contract']}  \n"
-                        f"**Tradable now:** {d['tradable']}")
-            st.markdown(f"**Price:** {d['price']}"
-                        + (f"  \n**Deal:** {d['deal']}" if d.get("deal") else "")
-                        + (f"  \n**Availability:** {d['status']}" if d.get("status") else ""))
-            st.markdown(f"**How {tf.team_name(team)} gets him:** {d['route']}  \n"
-                        f"**Luxury tax:** {d['tax']}"
-                        + (f"  \n**Roster:** {d['roster']}" if d["roster"] else "")
-                        + (f"  \n**Packages:** {d['packages']}" if d.get("packages") else ""))
-            st.markdown(f"**Minutes:** {d['minutes']}"
-                        + (f" ({d['minutes_last']})" if d["minutes_last"] else ""))
-            st.markdown(f"**Offense:** {d['offense']}  \n"
-                        f"**Defense (activity):** {d['defense']}")
+            st.html(ui.css(team) + ui.DIALOG_CSS + '<div class="ff">'
+                    + ui.overview_panels(d, tf.team_name(team)) + "</div>")
         else:
             st.caption("No details for this player.")
     with p_pct:
@@ -436,22 +504,19 @@ def player_body(kind: str):
         if ui.loses_row(row):
             st.markdown(f"**What leaves with the package:** {ui._text(row.get('loses'))}")
         buyer_col, seller_col = st.columns(2)
-        with buyer_col:
-            st.markdown(f"**{tf.team_name(team)}**")
-            mins = ui.minutes_lines(row.get("minutes_change"))
-            if mins:
-                st.markdown("Minutes a night, now → after:  \n" + "  \n".join(mins))
-            changes = ui.coverage_change_lines(row)
-            if changes:
-                st.markdown("Role coverage, now → after:  \n" + "  \n".join(changes))
-        with seller_col:
-            st.markdown(f"**{tf.team_name(row['team_slug'])}**")
-            mins = ui.minutes_lines(row.get("seller_minutes"))
-            if mins:
-                st.markdown("Minutes a night, now → after:  \n" + "  \n".join(mins))
-            changes = ui.coverage_change_lines({"coverage_change": row.get("seller_change")})
-            if changes:
-                st.markdown("Role coverage, now → after:  \n" + "  \n".join(changes))
+        for col, who, mins, cov_txt in (
+                (buyer_col, tf.team_name(team), row.get("minutes_change"),
+                 row.get("coverage_change")),
+                (seller_col, tf.team_name(row["team_slug"]), row.get("seller_minutes"),
+                 row.get("seller_change"))):
+            part = f'<p class="tsub">{ui.esc(who)}</p>'
+            if ui._text(mins):
+                part += ('<p class="tnote">Estimated rotation minutes a night (model), '
+                         'now → after</p>' + ui.minutes_table(mins))
+            if ui._text(cov_txt):
+                part += ('<p class="tnote">Role coverage, minutes a night (model), '
+                         'now → after</p>' + ui.coverage_table(cov_txt))
+            col.html(ui.css(team) + ui.DIALOG_CSS + '<div class="ff">' + part + "</div>")
         st.caption("Estimated minutes, not a coaching prediction. Both teams start from the "
                    "same 240-minute rotation the thin spots above use. Players leaving drop "
                    "out; a new player starts at his minutes on his old team; the rest of the "
@@ -467,7 +532,8 @@ def player_body(kind: str):
                 + ui.trade_preview(prev, tf.team_name(team), tf.team_name(row["team_slug"]))
                 + "</div>")
         st.caption("Money uses this season's salaries: incoming minus outgoing. The roster "
-                   "tables show this season's minutes per game, as they are now.")
+                   "tables show this season's minutes per game, as they are now (Season "
+                   "MPG, actual), not the model's estimated rotation minutes above.")
 
 
 _kind = qp.get("list", "targets")
@@ -514,9 +580,23 @@ if page == "team":
                    "deadline sellers moved 3 of 8 core players aged 30+ and none younger.")
     with st.expander("Full roster table"):
         if len(roster):
-            st.dataframe(tf.roster_table(roster), hide_index=True, width="stretch",
-                         column_config={c: st.column_config.NumberColumn(format="%.1f")
-                                        for c in ("MPG", "PTS", "REB", "AST")})
+            rt = tf.roster_table(roster)
+            if "Salary" in rt:
+                rt = rt.assign(Salary=_millions(roster["cap_hit"]).to_numpy())
+                rt.insert(rt.columns.get_loc("Salary") + 1, "Contract",
+                          ["Two-way" if tw else "Standard" for tw in roster["two_way"]])
+            st.dataframe(rt, hide_index=True, width="stretch", column_config={
+                "Player": _TC("Player", pinned=True),
+                **{c: _NC(c, format="%.1f", help=h) for c, h in (
+                    ("MPG", "Minutes per game this season (actual)"),
+                    ("PTS", "Points per game"), ("REB", "Rebounds per game"),
+                    ("AST", "Assists per game"))},
+                "Salary": _NC("Salary", format="$%.1fM",
+                              help="This season's cap hit (empty for two-way contracts)"),
+                "Contract": _TC("Contract", help="Two-way contracts don't count against "
+                                "the cap or the 15-man roster"),
+                "Signed through": _TC("Signed through", width="medium"),
+                "Injury": _TC("Injury", width="medium")})
             st.caption("Per game, this season (NBA.com). Salary and contract from Spotrac, "
                        "injuries from ESPN. Trade status: who packages may use. Automatic tiers "
                        "(top minutes, near-max deals, recent high picks) except OKC's, which come "
@@ -538,8 +618,15 @@ if page == "team":
         c[1].metric("Tax per extra $1M", tf.money(bud["tax_per_extra_million"]))
         c[2].metric("Roster", bud["roster"])
         if len(b.exceptions):
-            st.dataframe(b.exceptions[["label", "amount", "expires", "notes"]],
-                         hide_index=True, width="stretch")
+            ex = b.exceptions[["label", "amount", "expires", "notes"]].rename(columns={
+                "label": "Exception", "amount": "Amount", "expires": "Expires",
+                "notes": "Notes"})
+            st.dataframe(ex.assign(Amount=_millions(ex["Amount"])), hide_index=True,
+                         width="stretch", column_config={
+                             "Exception": _TC("Exception", width="large"),
+                             "Amount": _NC("Amount", format="$%.2fM",
+                                           help="Salary the exception can absorb"),
+                             "Expires": _TC("Expires"), "Notes": _TC("Notes", width="large")})
         else:
             st.caption("No trade exceptions.")
 
@@ -547,4 +634,9 @@ if page == "team":
 # ---------------------------------------------------------------- how it works
 if page == "about":
     from src.about import about_text
-    st.markdown(about_text(b.as_of))
+    _about = about_text(b.as_of)
+    _heads = re.findall(r"^### (.+)$", _about, flags=re.M)
+    with st.container(key="ff-about"):
+        st.html('<nav class="aboutnav" aria-label="Sections">' + "".join(
+            f'<a href="#{ui.anchor_id(h)}">{ui.esc(h)}</a>' for h in _heads) + "</nav>")
+        st.markdown(_about)

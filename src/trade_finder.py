@@ -364,7 +364,7 @@ def player_detail(b: Bundle, name: str) -> dict:
         "route": how_text(a["route"], a["send_out"], a.get("uses_keep", ""),
                           a.get("now_option", ""))
         + (f"; {a['route_note']}" if isinstance(a["route_note"], str) and a["route_note"] else ""),
-        "packages": (f"{int(a['n_packages'])} legal package(s) before the deadline"
+        "packages": (f"{int(a['n_packages'])} package(s) passing the tool's implemented cap checks before the deadline"
                      + (f"; others: {a['other_packages']}"
                         if isinstance(a.get("other_packages"), str) and a["other_packages"]
                         else "")) if pd.notna(a.get("n_packages")) and a.get("n_packages")

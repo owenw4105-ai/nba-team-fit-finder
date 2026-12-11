@@ -455,3 +455,159 @@ def test_full_view_label_only_on_linked_cards():
     css = ui.css("oklahoma-city-thunder")
     assert "display:none;" in css.split(".ff .card .open {")[1].split("}")[0]
     assert ".ff a.cardlink .card .open { display:inline; }" in css
+
+
+# --- h7z: pop-up header, Overview panels, trade-tab tables, legends ----------------------
+
+def test_overview_panels_show_every_field_once_in_its_group():
+    d = {"team": "Charlotte Hornets (5-15, seller)", "contract": "$10.9M this season",
+         "tradable": "yes", "minutes": "19.4 mpg this season",
+         "minutes_last": "28.4 mpg last season", "price": "several seconds <b>",
+         "deal": "", "status": "no sign he's off the table", "tax": "saves $8.2M",
+         "route": "salary matching: send A + B", "packages": "8 package(s) passing ...",
+         "roster": "", "offense": "Spot-up spacer", "defense": "No standout activity"}
+    h = ui.overview_panels(d, "Oklahoma City Thunder")
+    groups = h.split("<section>")[1:]
+    assert [g.split("<h4>")[1].split("</h4>")[0] for g in groups] == [
+        "Player", "Acquisition cost", "Trade mechanics", "Scouting"]
+    for k, v in d.items():
+        if v and k != "minutes_last":
+            assert h.count(ui.esc(v)) == 1, k
+    assert "19.4 mpg this season (28.4 mpg last season)" in h
+    assert "<dt>Deal</dt>" not in h and "<dt>Roster</dt>" not in h     # empty: left out
+    assert "<dt>How Oklahoma City Thunder gets him</dt>" in h
+    assert "several seconds &lt;b&gt;" in h
+
+
+@pytest.mark.parametrize("txt,rows", [
+    ("Isaiah Stewart 0 -> 19 (new); Steven Adams 13 -> 0 (leaves); Clint Capela 8 -> 4",
+     [("Isaiah Stewart", 0, 19, "new"), ("Steven Adams", 13, 0, "leaves"),
+      ("Clint Capela", 8, 4, "")]),
+    ("Saddiq Bey 0 -> 30 (new; expanded role, up from 22); Herb Jones 16 -> 34",
+     [("Saddiq Bey", 0, 30, "new; expanded role, up from 22"), ("Herb Jones", 16, 34, "")]),
+    ("D'Angelo Russell Jr. 5 -> 0 (leaves)", [("D'Angelo Russell Jr.", 5, 0, "leaves")]),
+])
+def test_parse_minutes(txt, rows):
+    got = ui.parse_minutes(txt)
+    assert [(r["name"], r["now"], r["after"], r["tag"]) for r in got] == rows
+
+
+def test_parse_coverage_handles_parentheses_in_family_names():
+    got = ui.parse_coverage("Size (bigs) 74 -> 64 mpg (ok); Shooting 86 -> 108 mpg "
+                            "(need -> ok); Point-of-attack D 46 -> 42 mpg (moderate)")
+    assert [(r["family"], r["now"], r["after"], r["tier_now"], r["tier_after"])
+            for r in got] == [("Size (bigs)", 74, 64, "ok", "ok"),
+                              ("Shooting", 86, 108, "need", "ok"),
+                              ("Point-of-attack D", 46, 42, "moderate", "moderate")]
+
+
+def test_unparseable_text_falls_back_to_the_original():
+    odd = "Somebody 12 -> 3 ish; Another line we don't know"
+    assert ui.parse_minutes(odd) is None and ui.parse_coverage(odd) is None
+    for f in (ui.minutes_table, ui.coverage_table):
+        h = f(odd)
+        assert "<table" not in h and "Somebody 12 → 3 ish" in h and "Another line" in h
+    assert ui.minutes_table("") == "" and ui.coverage_table(float("nan")) == ""
+
+
+def test_minute_changes_are_neutral_coverage_changes_are_coloured():
+    m = ui.minutes_table("A 0 -> 10 (new); B 12 -> 0 (leaves); C 29 -> 34; "
+                         "D 0 -> 20 (new; expanded role, up from 9)")
+    assert ' up"' not in m and ' down"' not in m                   # no green/red on players
+    assert ">+10<" in m and ">−12<" in m and ">+5<" in m
+    assert ">New<" in m and ">Leaves<" in m and ">Expanded role, up from 9<" in m
+    c = ui.coverage_table("Shooting 86 -> 108 mpg (need -> ok); Size (bigs) 74 -> 64 mpg "
+                          "(ok -> moderate); Finishing 115 -> 120 mpg (ok)")
+    assert '<td class="n d up">+22</td>' in c and '<td class="n d down">−10</td>' in c
+    assert "▲ Need → Fine" in c and "▼ Fine → Weaker" in c
+    assert '<span class="ttag">Fine</span>' in c
+
+
+def test_every_change_string_in_the_data_parses_and_round_trips():
+    import glob
+    def back_m(rows):
+        return "; ".join(f"{r['name']} {r['now']} -> {r['after']}"
+                         + (f" ({r['tag']})" if r["tag"] else "") for r in rows)
+    def back_c(rows):
+        return "; ".join(f"{r['family']} {r['now']} -> {r['after']} mpg ("
+                         + (r["tier_now"] if r["tier_now"] == r["tier_after"]
+                            else f"{r['tier_now']} -> {r['tier_after']}") + ")" for r in rows)
+    seen = 0
+    for f in glob.glob("data/processed/*_2026-27.csv"):
+        d = pd.read_csv(f, low_memory=False)
+        for col, parse, back in (("minutes_change", ui.parse_minutes, back_m),
+                                 ("seller_minutes", ui.parse_minutes, back_m),
+                                 ("coverage_change", ui.parse_coverage, back_c),
+                                 ("seller_change", ui.parse_coverage, back_c)):
+            for v in d.get(col, pd.Series(dtype=object)):
+                if isinstance(v, str) and v.strip():
+                    rows = parse(v)
+                    assert rows is not None and back(rows) == v, (f, col, v)
+                    seen += 1
+    if not seen:
+        pytest.skip("no processed targets")
+
+
+def _target_row(**kw):
+    base = {"player_name": "A B", "nba_player_id": 1, "team_slug": "charlotte-hornets",
+            "team_record": "5-15", "age": 33, "position": "SF", "cap_hit": 10.9e6,
+            "role": "Spot-up spacer", "route": "salary matching",
+            "send_out": "Jaylin Williams + Nikola Topic", "sweetener": "1 second",
+            "plausibility": "Aggressive", "quality_pct": 0.64, "uses_keep": "Jaylin Williams",
+            "loses": "Jaylin Williams (shooting)", "demand_other": 7,
+            "other_note": "they'd have to cut a rotation player to fit the extra players"}
+    return pd.Series({**base, **kw})
+
+
+def test_profile_header_keeps_every_card_line():
+    r = _target_row()
+    h = ui.profile_header(r, "targets", {}, {"Spot-up shooter"}, "Charlotte Hornets")
+    assert ui.card_details(r) in h                       # every deal line the card has
+    for piece in ("A B", "Charlotte Hornets 5-15", "age 33", "SF", 'class="tag fit"',
+                  "Quality 64%", "<dt>Salary</dt><dd>$10.9M</dd>", "<dt>Price</dt><dd>+ a 2nd</dd>",
+                  '<dd class="plaus aggr">Aggressive</dd>'):
+        assert piece in h, piece
+    card = ui.target_card(r, 1, {}, {"Spot-up shooter"})
+    assert ui.card_details(r) in card                     # the grid card uses the same lines
+
+
+def test_upside_header_keeps_pick_tags_reasons_and_bar():
+    r = _target_row(draft_number=14, draft_year=2024, future_years_with_salary=1,
+                    why="PIE 7.2 last season (29% of young players); minutes down",
+                    upside_score=0.68, quality_pct=float("nan"))
+    h = ui.profile_header(r, "upside", {}, set(), "Charlotte Hornets")
+    for piece in ("#14 pick (2024)", "1 cheap yr left", "PIE 7.2 last season", "Upside 68%"):
+        assert piece in h, piece
+
+
+def test_roster_header_shows_the_tile_information():
+    r = pd.Series({"player_name": "Shai G", "player_id": 5, "pos": "PG", "mpg": 34.2,
+                   "pts": 32.0, "reb": 4.1, "ast": 5.0, "cap_hit": 40.8e6,
+                   "through": "2030-31 (player option)", "keep": "Untouchable",
+                   "roles_line": "Creation 97 · Connecting 77", "roles_note": "",
+                   "injury": "Out, back ~2027-03-02"})
+    h = ui.roster_profile(r, "oklahoma-city-thunder", "Oklahoma City Thunder", {},
+                          "thru '31 PO")
+    for piece in ("Shai G", "PG", "thru &#x27;31 PO", "<dd>$40.8M</dd>",
+                  "<dd>2030-31 (player option)</dd>", "<dd>Untouchable</dd>",
+                  "<dd>34.2 mpg</dd>", "32.0 pts · 4.1 reb · 5.0 ast",
+                  "Creation 97 · Connecting 77", "Out, back Mar 2"):
+        assert piece in h, piece
+    two_way = ui.roster_profile(r.drop("cap_hit"), "oklahoma-city-thunder", "OKC", {}, "")
+    assert "<dd>two-way</dd>" in two_way
+
+
+def test_pct_legend_uses_the_bar_colours():
+    leg = ui.pct_legend()
+    for p in (0, 50, 100):
+        assert f"{ui.pct_color(p)} {p}%" in leg
+    assert "too few attempts" in leg
+
+
+@pytest.mark.parametrize("heading,anchor", [
+    ("What this is", "what-this-is"),
+    ("How a team's targets are picked", "how-a-teams-targets-are-picked"),
+    ('Big swings and "Could sell"', "big-swings-and-could-sell"),
+    ("Data", "data")])
+def test_anchor_id_matches_streamlit_headings(heading, anchor):
+    assert ui.anchor_id(heading) == anchor

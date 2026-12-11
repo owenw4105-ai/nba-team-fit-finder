@@ -592,23 +592,31 @@ def card_foot(r) -> str:
             + '<span class="open" aria-hidden="true">Full view</span></div>')
 
 
-def _card(r, rank: int, team_ids: dict, tags: str, bar: str) -> str:
-    prim = readable(colors(r["team_slug"])[1])
+def card_details(r) -> str:
+    """The deal lines a card carries under its tags and bar: how the team gets him (with the
+    keeper and waiver notes), what leaves, the Big swings line, league demand and every
+    warning. Shared by the grid cards and the pop-up's profile header (h7z)."""
     keep = _text(r.get("uses_keep"))
     warn = [w for w in (_injury(r), short_note(r), thin_warning(r), roster_warning(r),
                         other_roster_warning(r), _text(r.get("unverified"))) if w]
+    return (f"""<div class="row"><b>How:</b> {esc(how_line(r))}{
+        f' <span class="keep">(costs {esc(short_name(keep))}, a keeper)</span>' if keep else ""}{
+        f' <span class="keep">({esc(_text(r.get("waive_note")))})</span>'
+        if _text(r.get("waive_note")) else ""}{other_roster_line(r)}</div>
+{loses_row(r)}{star_row(r)}{demand_line(r)}
+"""
+            + "".join(f'<div class="warn">{esc(w)}</div>' for w in warn))
+
+
+def _card(r, rank: int, team_ids: dict, tags: str, bar: str) -> str:
+    prim = readable(colors(r["team_slug"])[1])
     return f"""<div class="card" style="--seller:{prim};--seller-tint:{tint(prim, .14)}">
 <div class="top">{_shot(r)}
 <div class="id"><div class="name"><span class="rk">{rank}</span>{esc(r["player_name"])}</div>
 {_meta(r, team_ids)}</div></div>
 <div class="body">
 <div class="tags">{tags}</div>{bar}
-<div class="row"><b>How:</b> {esc(how_line(r))}{
-        f' <span class="keep">(costs {esc(short_name(keep))}, a keeper)</span>' if keep else ""}{
-        f' <span class="keep">({esc(_text(r.get("waive_note")))})</span>'
-        if _text(r.get("waive_note")) else ""}{other_roster_line(r)}</div>
-{loses_row(r)}{star_row(r)}{demand_line(r)}
-{"".join(f'<div class="warn">{esc(w)}</div>' for w in warn)}
+{card_details(r)}
 </div>{card_foot(r)}</div>"""
 
 
@@ -868,6 +876,14 @@ TEAM_CSS = """<style>
 .st-key-ff-wq [data-testid="stWidgetLabel"] p,
 .st-key-ff-wc [data-testid="stWidgetLabel"] p { font-size:14px; }
 .stTabs [data-testid="stTab"] p { font-size:17px !important; font-weight:600; }
+.st-key-ff-about { max-width:780px; }
+.st-key-ff-about h3 { font-size:1.45rem; margin-top:1.8rem; padding-bottom:.3rem;
+  border-bottom:1px solid rgba(128,128,128,.28); }
+.st-key-ff-about p, .st-key-ff-about li { font-size:16.5px; line-height:1.6; }
+.aboutnav { display:flex; flex-wrap:wrap; gap:6px 8px; margin:4px 0 8px; }
+.aboutnav a { font-size:14px; padding:3px 10px; border:1px solid rgba(128,128,128,.4);
+  border-radius:999px; color:inherit; text-decoration:none; }
+.aboutnav a:hover, .aboutnav a:focus-visible { border-color:#5B6B80; }
 .ff details.switch { margin-left:auto; }
 .ff details.switch > summary { list-style:none; cursor:pointer; padding:8px 4px 8px 16px;
   font:600 20px/1 'Barlow Condensed',sans-serif; opacity:.6; border-bottom:3px solid transparent;
@@ -1161,7 +1177,9 @@ def trade_preview(p: dict, buyer: str, seller_name: str) -> str:
         _money_box("Room under 2nd apron", p["room_second_apron"]),
         f'<div><div class="lab">Standard roster</div><div class="num">{p["roster"][1]}/15</div>'
         f'<div class="chg">from {p["roster"][0]}/15</div></div>'])
-    th = '<tr><th>Player</th><th>Pos</th><th class="n">MPG</th><th class="n">Salary</th></tr>'
+    th = ('<tr><th>Player</th><th>Pos</th><th class="n" title="Minutes per game this season, '
+          'as played (not the model\'s rotation estimate)">Season MPG</th>'
+          '<th class="n">Salary</th></tr>')
     before = p["before"].rename(columns={"leaving": "leaving"})
     return (f'<div class="money">{head}</div><div class="ba">'
             f'<div><h3>{esc(buyer)} now</h3><table class="tbl">{th}'
@@ -1329,3 +1347,349 @@ def page_nav(team: str, page: str, state: dict, switch: str = "") -> str:
     sw = (f'<details class="switch"><summary>Switch team</summary>'
           f'<div class="drop">{switch}</div></details>' if switch else "")
     return f'<nav class="pages" aria-label="Pages">{"".join(items)}{sw}</nav>'
+
+
+# --- h7z: player pop-up (profile header, Overview panels, legends, trade tables) -----------
+
+DIALOG_CSS = """<style>
+.ff .prof { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:22px;
+  border:1px solid var(--line); border-top:4px solid var(--seller); border-radius:6px;
+  background:var(--paper); color:var(--ink); padding:14px 16px; }
+.ff .prof .pl { display:grid; grid-template-columns:132px minmax(0,1fr); gap:14px;
+  align-items:start; }
+.ff .prof .pshot { position:relative; height:104px; border-radius:4px; overflow:hidden;
+  background:var(--seller-tint); }
+.ff .prof .pshot .head { position:absolute; inset:0; background:center bottom/cover no-repeat; }
+.ff .prof .pshot .ini { position:absolute; inset:0; display:flex; align-items:center;
+  justify-content:center; font:700 34px 'Barlow Condensed',sans-serif; color:var(--seller);
+  opacity:.6; }
+.ff .prof .pname { font:700 30px/1.02 'Barlow Condensed',sans-serif; margin:0; }
+.ff .prof .pmeta { font-size:14px; color:var(--muted); margin:4px 0 8px; display:flex;
+  flex-wrap:wrap; gap:2px 10px; align-items:center; }
+.ff .prof .pmeta .tlogo { width:18px; height:18px; background:center/contain no-repeat; }
+.ff .prof .tags { margin:0 0 6px; }
+.ff .prof dl.facts { padding-left:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr));
+  gap:8px 14px; margin:0 0 6px; padding:0 0 8px; border-bottom:1px solid var(--line); }
+.ff .prof dl.facts div { min-width:0; }
+.ff .prof dl.facts dt { font-size:12.5px; color:var(--muted); margin:0; }
+.ff .prof dl.facts dd { margin:0; font:600 19px/1.15 'Barlow Condensed',sans-serif;
+  overflow-wrap:anywhere; }
+.ff .prof dl.facts dd.plaus { font-family:'Source Sans 3',sans-serif; font-size:15px; }
+.ff .prof .pr2 .row:first-child { margin-top:0; }
+.ff .ovw { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:4px; }
+.ff .ovw section { background:rgba(128,128,128,.07); border-radius:6px; padding:12px 14px; }
+.ff .ovw h4 { font:600 18px 'Barlow Condensed',sans-serif; margin:0 0 6px; }
+.ff .ovw dl { margin:0; padding:0; display:grid; grid-template-columns:minmax(96px,30%) minmax(0,1fr);
+  gap:5px 12px; font-size:14.5px; line-height:1.4; }
+.ff .ovw dt { color:var(--muted); margin:0; padding:0; }
+.ff .ovw dd { margin:0; overflow-wrap:anywhere; }
+.ff .secthead { font:600 22px 'Barlow Condensed',sans-serif; margin:18px 0 8px;
+  padding-bottom:5px; border-bottom:1px solid rgba(128,128,128,.28); }
+.ff .secthead:first-child { margin-top:4px; }
+.ff .plegend { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; font-size:13px;
+  color:var(--muted); margin:2px 0 10px; }
+.ff .plegend .scale { display:inline-flex; align-items:center; gap:6px; }
+.ff .plegend .ramp { display:inline-block; width:160px; height:8px; border-radius:4px; }
+.ff .plegend .few { display:inline-block; width:22px; height:8px; border-radius:4px;
+  background:rgba(128,128,128,.2); vertical-align:0; margin-right:5px; }
+.ff table.chg { width:100%; border-collapse:collapse; font-size:14px; margin:2px 0 6px; }
+.ff table.chg th { text-align:left; font-weight:600; font-size:12.5px; color:var(--muted);
+  padding:4px 8px; border-bottom:1px solid rgba(128,128,128,.28); }
+.ff table.chg td { padding:4px 8px; border-bottom:1px solid rgba(128,128,128,.15);
+  vertical-align:top; }
+.ff table.chg .n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.ff table.chg td.d { font-weight:600; }
+.ff table.chg td.d.up { color:#1D6B3A; } .ff table.chg td.d.down { color:#B42318; }
+.ff .mtag { font-size:12.5px; font-weight:600; padding:0 7px; border-radius:9px;
+  white-space:nowrap; border:1px solid rgba(128,128,128,.45); }
+.ff .ttag { font-size:12.5px; font-weight:600; white-space:nowrap; }
+.ff .ttag.up { color:#1D6B3A; } .ff .ttag.down { color:#B42318; }
+.ff .tsub { font:600 17px 'Barlow Condensed',sans-serif; margin:10px 0 2px; }
+.ff .tnote { font-size:13px; color:var(--muted); margin:0 0 4px; }
+.ff .rawlines { font-size:14px; line-height:1.5; }
+@media (max-width:760px) {
+  .ff .prof, .ff .ovw { grid-template-columns:1fr; }
+  .ff .prof .pl { grid-template-columns:96px minmax(0,1fr); }
+  .ff .prof .pshot { height:78px; }
+  .ff .prof .pname { font-size:26px; }
+  .ff .ovw dl { grid-template-columns:1fr; gap:0 0; }
+  .ff .ovw dd { margin-bottom:6px; }
+  .ff .pct .pr { grid-template-columns:minmax(0,1.25fr) minmax(72px,1fr) 52px; gap:8px; } }
+div:has(> [role="dialog"]):has(.st-key-ff-dlgbar) { overflow:clip; }
+[data-testid="stLayoutWrapper"]:has(> .st-key-ff-dlgbar) { position:sticky; top:0;
+  z-index:20; background:#fff; box-shadow:0 -34px 0 0 #fff; }
+.st-key-ff-dlgbar { background:#fff; border-bottom:1px solid #E3E6EB; padding:6px 0 8px; }
+.st-key-ff-dlgbar [data-testid="stHorizontalBlock"] { flex-wrap:nowrap !important;
+  align-items:center; gap:8px; }
+.st-key-ff-dlgbar [data-testid="stColumn"] { min-width:0 !important; }
+.st-key-ff-dlgbar .barname { text-align:center; line-height:1.2; overflow:hidden; }
+.st-key-ff-dlgbar .barname b { display:block; font:700 19px 'Barlow Condensed',sans-serif;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.st-key-ff-dlgbar .barname span { font-size:13px; opacity:.7; white-space:nowrap; }
+@media (max-width:640px) {
+  .st-key-ff-dlgbar [data-testid="stColumn"]:not(:nth-child(2)) { flex:0 0 auto !important;
+    width:auto !important; }
+  .st-key-ff-dlgbar [data-testid="stColumn"]:nth-child(2) { flex:1 1 0 !important; }
+  .st-key-ff-dlgbar button { padding:4px 8px; min-height:36px; }
+  .st-key-ff-dlgbar button p { font-size:13px; white-space:nowrap; }
+  .st-key-ff-dlgbar .barname b { font-size:16px; } }
+</style>"""
+
+
+def _shot_big(pid, name) -> str:
+    if pid is not None and not pd.isna(pid):
+        return (f'<div class="pshot"><div class="head" style="background-image:'
+                f'url({HEADSHOT.format(pid=int(pid))})"></div></div>')
+    return f'<div class="pshot"><span class="ini">{esc(initials(name))}</span></div>'
+
+
+def _facts(pairs) -> str:
+    """<dl> of label/value pairs; empty values are left out; (label, value, class)."""
+    items = "".join(
+        f'<div><dt>{esc(p[0])}</dt><dd{" class=" + chr(34) + p[2] + chr(34) if len(p) > 2 and p[2] else ""}>'
+        f'{esc(p[1])}</dd></div>' for p in pairs if _text(p[1]))
+    return f'<dl class="facts">{items}</dl>' if items else ""
+
+
+def _pmeta(r, team_ids: dict, extra=()) -> str:
+    slug = r.get("team_slug")
+    tid = team_ids.get(slug) if slug else None
+    logo = (f'<span class="tlogo" style="background-image:url({LOGO.format(tid=int(tid))})">'
+            '</span>' if tid else "")
+    parts = [x for x in extra if _text(x)]
+    return f'<div class="pmeta">{logo}' + "".join(f"<span>{esc(x)}</span>" for x in parts) + "</div>"
+
+
+def profile_header(r, kind: str, team_ids: dict, need_labels: set[str],
+                   team_label: str) -> str:
+    """The pop-up's player header (h7z) for targets, Big swings and upside: identity, tags
+    and the quality (or upside) bar on the left; key facts and every deal line the grid
+    card carries on the right."""
+    prim = readable(colors(r["team_slug"])[1])
+    if kind == "upside":
+        html = upside_card(r, 0, team_ids)           # reuse its tags and bar, not its frame
+        tags = html.split('<div class="tags">', 1)[1].split("</div>", 1)[0]
+        score = r.get("upside_score")
+        reasons = upside_reasons(r.get("why"))
+        bar = ((f'<div class="row why">{esc(reasons[0][:1].upper() + reasons[0][1:])}'
+                + (f"; {esc(reasons[1])}" if len(reasons) > 1 else "") + "</div>")
+               if reasons else "") + _bar(score, f"Upside {score:.0%}" if pd.notna(score)
+                                         else "Upside ?")
+    else:
+        roles = split_roles(r.get("role")) + ([short(r["def_primary"])]
+                                              if r.get("def_primary") not in NO_ROLE
+                                              and isinstance(r.get("def_primary"), str) else [])
+        tags = "".join(f'<span class="tag{" fit" if t in need_labels else ""}">{esc(t)}</span>'
+                       for t in dict.fromkeys(roles))
+        q = r.get("quality_pct")
+        skill = _text(r.get("skill_text"))
+        skill = re.sub(r"\b(" + "|".join(map(re.escape, sorted(SHORT, key=len, reverse=True)))
+                       + r")\b", lambda m: SHORT[m.group(1)], skill) if skill else ""
+        bar = _bar(q, "Quality unknown (no NBA sample yet)" if pd.isna(q) else f"Quality {q:.0%}",
+                   skill)
+    label = _text(r.get("plausibility"))
+    facts = _facts([("Salary", money(r.get("cap_hit"))), ("Price", price_label(r)),
+                    ("Deal type", label, "plaus " + PLAUSIBILITY_CLASS.get(label, "conv")
+                     if label else "")])
+    age = f"age {r['age']:.0f}" if pd.notna(r.get("age")) else ""
+    meta = _pmeta(r, team_ids, (f"{team_label} {_text(r.get('team_record'))}".strip(), age,
+                                _text(r.get("position"))))
+    return (f'<div class="prof" style="--seller:{prim};--seller-tint:{tint(prim, .14)}">'
+            f'<div class="pl">{_shot_big(r.get("nba_player_id"), r["player_name"])}<div>'
+            f'<p class="pname">{esc(r["player_name"])}</p>{meta}'
+            f'<div class="tags">{tags}</div>{bar}</div></div>'
+            f'<div class="pr2">{facts}{card_details(r)}</div></div>')
+
+
+def roster_profile(r, team_slug: str, team_label: str, team_ids: dict, through: str) -> str:
+    """The pop-up header for a player on the team's own roster: everything the roster tile
+    shows, laid out like the target header."""
+    prim = readable(colors(team_slug)[1])
+    mpg = _num1(r.get("mpg"))
+    box = " · ".join(f"{_num1(r.get(k))} {lab}" for k, lab in
+                     (("pts", "pts"), ("reb", "reb"), ("ast", "ast")) if _num1(r.get(k)))
+    roles, thin = _text(r.get("roles_line")), _text(r.get("roles_note"))
+    hurt = _text(r.get("injury"))
+    if hurt:
+        hurt = re.sub(r"~(\d{4}-\d{2}-\d{2})",
+                      lambda m: f"{pd.Timestamp(m.group(1)):%b} {pd.Timestamp(m.group(1)).day}",
+                      hurt)
+    facts = _facts([("Salary", money(r["cap_hit"]) if pd.notna(r.get("cap_hit")) else "two-way"),
+                    ("Signed through", _text(r.get("through"))),
+                    ("Trade status", _text(r.get("keep"))),
+                    ("Season MPG", f"{mpg} mpg" if mpg else "no games")])
+    lines = ((f'<div class="row"><b>This season:</b> {esc(box)}</div>' if box else "")
+             + (f'<div class="row"><b>Strongest roles:</b> {esc(roles)}'
+                + (f' <span class="why">({esc(thin)})</span>' if thin else "") + "</div>"
+                if roles else "")
+             + (f'<div class="warn">{esc(hurt)}</div>' if hurt else ""))
+    meta = _pmeta({"team_slug": team_slug}, team_ids,
+                  (team_label, _text(r.get("pos")), through))
+    return (f'<div class="prof" style="--seller:{prim};--seller-tint:{tint(prim, .14)}">'
+            f'<div class="pl">{_shot_big(r.get("player_id"), r["player_name"])}<div>'
+            f'<p class="pname">{esc(r["player_name"])}</p>{meta}</div></div>'
+            f'<div class="pr2">{facts}{lines}</div></div>')
+
+
+OVERVIEW_GROUPS = (
+    ("Player", (("team", "Team"), ("contract", "Contract"), ("tradable", "Tradable now"),
+                ("minutes", "Season minutes"))),
+    ("Acquisition cost", (("price", "Price"), ("deal", "Deal"), ("status", "Availability"),
+                          ("tax", "Luxury tax"))),
+    ("Trade mechanics", (("route", "How {team} gets him"), ("packages", "Packages"),
+                         ("roster", "Roster"))),
+    ("Scouting", (("offense", "Offense"), ("defense", "Defense (activity)"))),
+)
+
+
+def overview_panels(d: dict, team_label: str) -> str:
+    """The Overview tab (h7z): the player_detail fields in four labelled groups. Every field
+    the old list showed appears once; empty optional fields are left out as before."""
+    out = []
+    for title, fields in OVERVIEW_GROUPS:
+        rows = []
+        for key, label in fields:
+            v = _text(d.get(key))
+            if key == "minutes" and v and _text(d.get("minutes_last")):
+                v = f"{v} ({d['minutes_last']})"
+            if v:
+                rows.append(f"<dt>{esc(label.format(team=team_label))}</dt><dd>{esc(v)}</dd>")
+        if rows:
+            out.append(f'<section><h4>{esc(title)}</h4><dl>{"".join(rows)}</dl></section>')
+    return f'<div class="ovw">{"".join(out)}</div>'
+
+
+def pct_legend() -> str:
+    """The colour scale the percentile and role-score bars use (pct_color), and the grey of
+    a number with too few attempts to rank."""
+    stops = ", ".join(f"{pct_color(p)} {p}%" for p in (0, 25, 50, 75, 100))
+    return (f'<div class="plegend"><span class="scale">0<span class="ramp" style="background:'
+            f'linear-gradient(90deg, {stops})"></span>100</span>'
+            '<span>blue = low, grey = middle, red = high (100 is best)</span>'
+            '<span><span class="few"></span>too few attempts to rank</span></div>')
+
+
+# trade tab tables: parsed from the two fixed formats in src.package_fit (minutes_text,
+# change_text). Anything that doesn't parse falls back to the original text (h7z).
+_MIN_RE = re.compile(r"^(?P<name>.+?) (?P<b0>-?\d+) -> (?P<b1>-?\d+)(?: \((?P<tag>[^()]*)\))?$")
+_COV_RE = re.compile(r"^(?P<fam>.+?) (?P<b0>-?\d+) -> (?P<b1>-?\d+) mpg \((?P<tier>[^()]*)\)$")
+TIER_ORDER = {"need": 0, "moderate": 1, "ok": 2}
+TIER_WORDS = {"need": "Need", "moderate": "Weaker", "ok": "Fine",
+              "not enough data": "Not enough data"}
+
+
+def split_entries(txt) -> list[str]:
+    """'a; b (x; y); c' -> ['a', 'b (x; y)', 'c']: split on '; ' outside parentheses."""
+    t = _text(txt)
+    out, depth, cur = [], 0, ""
+    i = 0
+    while i < len(t):
+        ch = t[i]
+        depth += ch == "("
+        depth -= ch == ")"
+        if depth == 0 and t.startswith("; ", i):
+            out.append(cur)
+            cur, i = "", i + 2
+            continue
+        cur += ch
+        i += 1
+    if cur:
+        out.append(cur)
+    return out
+
+
+def parse_minutes(txt) -> list[dict] | None:
+    """minutes_text entries as rows; None if any entry doesn't match the format."""
+    rows = []
+    for e in split_entries(txt):
+        m = _MIN_RE.match(e)
+        if not m:
+            return None
+        rows.append({"name": m["name"], "now": int(m["b0"]), "after": int(m["b1"]),
+                     "tag": m["tag"] or ""})
+    return rows
+
+
+def parse_coverage(txt) -> list[dict] | None:
+    rows = []
+    for e in split_entries(txt):
+        m = _COV_RE.match(e)
+        if not m:
+            return None
+        tiers = [x.strip() for x in m["tier"].split(" -> ")]
+        if len(tiers) not in (1, 2):
+            return None
+        rows.append({"family": m["fam"], "now": int(m["b0"]), "after": int(m["b1"]),
+                     "tier_now": tiers[0], "tier_after": tiers[-1]})
+    return rows
+
+
+def _signed(d: int) -> str:
+    return f"+{d}" if d > 0 else (f"−{abs(d)}" if d < 0 else "0")
+
+
+def _mtag(tag: str) -> str:
+    if not tag:
+        return ""
+    words = [w.strip() for w in tag.split("; ")]
+    nice = {"new": "New", "leaves": "Leaves"}
+    return " ".join(f'<span class="mtag">{esc(nice.get(w, w[:1].upper() + w[1:]))}</span>'
+                    for w in words)
+
+
+def _rawlines(txt) -> str:
+    return ('<div class="rawlines">' + "<br>".join(esc(x.replace(" -> ", " → "))
+                                                   for x in split_entries(txt)) + "</div>")
+
+
+def minutes_table(txt) -> str:
+    """Estimated rotation minutes, now and after, with a signed change (neutral: a player's
+    minutes going down isn't a loss in itself) and the new / leaves / expanded-role tags."""
+    if not _text(txt):
+        return ""
+    rows = parse_minutes(txt)
+    if rows is None:
+        return _rawlines(txt)
+    body = "".join(
+        f'<tr><td>{esc(r["name"])}</td><td class="n">{r["now"]}</td>'
+        f'<td class="n">{r["after"]}</td><td class="n d">{_signed(r["after"] - r["now"])}</td>'
+        f'<td>{_mtag(r["tag"])}</td></tr>' for r in rows)
+    return ('<table class="chg"><thead><tr><th>Player</th><th class="n">Now</th>'
+            '<th class="n">After</th><th class="n">Change</th><th></th></tr></thead>'
+            f"<tbody>{body}</tbody></table>")
+
+
+def coverage_table(txt) -> str:
+    """Role coverage now and after (mpg), the change in green (more) or red (less), and the
+    tier, marked when it moves up or down."""
+    if not _text(txt):
+        return ""
+    rows = parse_coverage(txt)
+    if rows is None:
+        return _rawlines(txt)
+    out = []
+    for r in rows:
+        d = r["after"] - r["now"]
+        cls = "up" if d > 0 else "down" if d < 0 else ""
+        a, b = r["tier_now"], r["tier_after"]
+        if a == b:
+            tier = f'<span class="ttag">{esc(TIER_WORDS.get(a, a))}</span>'
+        else:
+            move = TIER_ORDER.get(b, 1) - TIER_ORDER.get(a, 1)
+            arrow = "up" if move > 0 else "down" if move < 0 else ""
+            sym = "▲ " if move > 0 else "▼ " if move < 0 else ""
+            tier = (f'<span class="ttag {arrow}">{sym}{esc(TIER_WORDS.get(a, a))} → '
+                    f'{esc(TIER_WORDS.get(b, b))}</span>')
+        out.append(f'<tr><td>{esc(r["family"])}</td><td class="n">{r["now"]}</td>'
+                   f'<td class="n">{r["after"]}</td><td class="n d {cls}">{_signed(d)}</td>'
+                   f"<td>{tier}</td></tr>")
+    return ('<table class="chg"><thead><tr><th>Role family</th><th class="n">Now</th>'
+            '<th class="n">After</th><th class="n">Change (mpg)</th><th>Tier</th></tr>'
+            f'</thead><tbody>{"".join(out)}</tbody></table>')
+
+
+def anchor_id(heading: str) -> str:
+    """The id Streamlit gives a markdown heading (lower case, punctuation dropped, spaces
+    to hyphens), for the How it works section links (h7z)."""
+    t = re.sub(r"[^a-z0-9\s-]", "", heading.lower())
+    return re.sub(r"[\s-]+", "-", t).strip("-")
