@@ -45,6 +45,20 @@ meta = tf.team_meta(team)
 b_posture = meta.get("posture", "")
 all_swings = tf.league_swings()                       # h7g: sellers' core players
 swings = tf.swings_for(team, all_swings)
+roster = tf.roster_view(team)
+roster_pool = roster.assign(nba_player_id=roster["player_id"]) if len(roster) else roster
+# h7z2: a seller's own players in other teams' default top 10 (display only)
+# h7z2: a seller's own players on other teams' default lists (display only): Stars from the
+# Big swings lists, Help now from the top 10 targets, Upside from the upside lists
+if b_posture == "seller":
+    star_calls = tf.who_could_call_stars(all_swings, team)
+    calls = tf.who_could_call(tf.league_targets(), team)
+    upside_calls = tf.who_could_call_upside(tf.league_upside(), team)
+else:
+    star_calls = pd.DataFrame(columns=tf.CALL_COLS + ["star_price"])
+    calls = pd.DataFrame(columns=tf.CALL_COLS)
+    upside_calls = pd.DataFrame(columns=tf.UPSIDE_CALL_COLS)
+calls_pool = tf.calls_pool([star_calls, calls, upside_calls], roster_pool)
 team_ids = tf.team_ids()
 need_labels = tf.need_tags(b.needs)
 
@@ -64,6 +78,14 @@ def _money_back(series):
 
 
 SALARY_COL = _NC("Salary", format="$%.1fM", help="This season's cap hit")
+CALL_COLS = {
+    "Player": _TC("Player", pinned=True), "Salary": SALARY_COL,
+    "Top-10 for": _NC("Top-10 for", format="%d teams",
+                      help="Other teams with him in their top 10 (default rankings)"),
+    "On lists of": _NC("On lists of", format="%d teams",
+                       help="Other teams with him on their Big swings list"),
+    "Teams (their rank)": _TC("Teams (their rank)", width="large",
+                              help="Each team, and where its own list ranks him")}
 TARGET_COLS = {
     "#": _NC("#", width="small", pinned=True), "Player": _TC("Player", pinned=True),
     "Salary": SALARY_COL,
@@ -150,7 +172,9 @@ if page == "targets":
                     else:
                         st.success("No gaps.")
     # ---------------------------------------------------------------- targets
-    tab_now, tab_big, tab_up = st.tabs(["Help now", "Big swings", "Upside bets"])
+    is_seller = b_posture == "seller"
+    tab_now, tab_big, tab_up = st.tabs(
+        ["Help now", "Who could call" if is_seller else "Big swings", "Upside bets"])
 
     with tab_now:
         from src.targets import COST_MIX, QUALITY_MIX, WEIGHTS
@@ -254,9 +278,67 @@ if page == "targets":
                            "team can get each player.")
 
     with tab_big:
-        if b_posture == "seller":
-            st.info(f"{tf.team_name(team)} is selling, so it isn't shopping for stars. "
-                    "See who it could sell on the Team page.")
+        if is_seller:
+            tname = tf.team_name(team)
+            st.caption(f"{tname} is selling, so this tab shows its players that other teams' "
+                       "lists include, not players to buy. These are the model's fits, not "
+                       "reported trade interest. Every list is that team's default list (the "
+                       "filters and weights on this page don't change it). Click a name for "
+                       "his full view.")
+
+            def own_href(r):
+                pid = r.get("nba_player_id")
+                return (tf.player_link(team, pid, "calls", url_state)
+                        if tf.find_player(calls_pool, pid) is not None else "")
+
+            def section(title, note):
+                st.html(ui.CALL_CSS + f'<div class="ff"><div class="callsec"><h3>{title}</h3>'
+                        "</div></div>")
+                st.caption(note)
+
+            section("Stars", "Core players aged 26 and older on other teams' Big swings "
+                    "lists (contenders and middle teams where he covers a thin spot and a "
+                    "package passes the cap checks). #n is his place in that team's Big "
+                    "swings list; click a team to see him there.")
+            if len(star_calls):
+                st.html(ui.CALL_CSS + '<div class="ff">' + ui.call_cards(
+                    star_calls, team_ids, href=own_href,
+                    team_href=lambda buyer, r: tf.player_link(
+                        buyer, r.get("nba_player_id"), "swings", {}),
+                    team_label=tf.team_name, n=len(star_calls), list_name="Big swings list",
+                    price=tf.STAR_PRICE_TEXT, price_note=tf.STAR_PRICE_NOTE,
+                    count=lambda r: (f"On {int(r['n_teams'])} other team"
+                                     f"{'s' if int(r['n_teams']) != 1 else ''}' Big swings "
+                                     f"list{'s' if int(r['n_teams']) != 1 else ''}"))
+                    + "</div>")
+                with st.expander("Stars as a table"):
+                    st.dataframe(tf.calls_table(star_calls, "Big swings lists"),
+                                 hide_index=True, width="stretch", column_config=CALL_COLS)
+            else:
+                st.caption(f"No {tname} player is on another team's Big swings list.")
+
+            section("Help now", "Players in other teams' top 10 targets. #n is where that "
+                    "team ranks him; click a team to see him on its list.")
+            if len(calls):
+                st.html(ui.CALL_CSS + '<div class="ff">' + ui.call_cards(
+                    calls, team_ids, href=own_href,
+                    team_href=lambda buyer, r: tf.player_link(
+                        buyer, r.get("nba_player_id"), "targets", {}),
+                    team_label=tf.team_name, n=len(calls)) + "</div>")
+                with st.expander("Help now as a table"):
+                    st.dataframe(tf.calls_table(calls), hide_index=True, width="stretch",
+                                 column_config=CALL_COLS)
+            else:
+                st.caption(f"No other team has a {tname} player in its top 10 targets.")
+
+            section("Upside", "Young players on other teams' upside lists. Nearly every team "
+                    "lists prospects like these, so the count shows broad eligibility, not "
+                    "strong demand.")
+            if len(upside_calls):
+                st.html(ui.CALL_CSS + '<div class="ff">'
+                        + ui.upside_call_cards(upside_calls, team_ids, own_href) + "</div>")
+            else:
+                st.caption(f"No {tname} player is on another team's upside list.")
         elif len(swings):
             st.caption("Sellers' core players aged 26 and older who cover one of this team's "
                        "thin spots, with a package that passes the cap checks built into this tool "
@@ -308,11 +390,10 @@ qp.from_dict({"team": team, **({"page": page} if page != "targets" else {}), **u
 
 
 # ---------------------------------------------------------------- player pop-up (h3)
-roster = tf.roster_view(team)
-roster_pool = roster.assign(nba_player_id=roster["player_id"]) if len(roster) else roster
 POOLS = {"targets": ("Targets", t), "upside": ("Upside bets", b.upside),
          "swings": ("Big swings", swings),
-         "roster": ("Roster", roster_pool)}
+         "roster": ("Roster", roster_pool),
+         "calls": ("Who could call", calls_pool)}
 
 
 def _set_player(kind, pid):
@@ -348,7 +429,7 @@ def dialog_bar(kind, ids, pos, n, name, where):
 def roster_body(kind, pool, ids, pos, row):
     """A player on the team's own roster: no deal, so percentiles and season stats."""
     dialog_bar(kind, ids, pos, len(pool), row["player_name"],
-               f"{tf.team_name(team)} roster")
+               f"{tf.team_name(team)} roster" if kind == "roster" else POOLS[kind][0].lower())
     st.html(ui.css(team) + ui.TEAM_CSS + ui.DIALOG_CSS + '<div class="ff">'
             + ui.roster_profile(row, team, tf.team_name(team), team_ids,
                                 tf.short_through(row.get("through"))) + "</div>")
@@ -431,14 +512,16 @@ def row_detail(row, roles) -> dict:
     r = roles[roles["player_id"] == row.get("nba_player_id")]
     r = r.iloc[0] if len(r) else pd.Series(dtype=object)
     n_pk = row.get("n_packages")
-    price = txt(row.get("star_price")) or txt(row.get("price_tier"))[2:]
+    tier = txt(row.get("price_tier"))[2:]
     why = "; ".join(x for x in (txt(row.get("star_tier")), txt(row.get("star_reason"))) if x)
+    big = txt(row.get("star_price"))
     return {
         "team": f"{tf.team_name(row['team_slug'])} ({row.get('team_record', '')})",
         "contract": f"{tf.money(row['cap_hit'])} this season",
         "tradable": (f"from {row['available_from']}" if txt(row.get("available_from"))
                      else "yes"),
-        "price": price + (f" ({why})" if why else ""),
+        "price": tier + (f": {row['tier_reasons']}" if txt(row.get("tier_reasons")) else ""),
+        "big_price": big + (f" ({why})" if why else "") if big else "",
         "route": tf.how_text(row.get("route"), row.get("send_out"),
                              txt(row.get("uses_keep")), txt(row.get("now_option"))),
         "packages": (f"{int(n_pk)} package(s) passing the tool's implemented cap checks before the deadline"
@@ -470,7 +553,7 @@ def player_body(kind: str):
         st.warning("This player isn't in the list any more (check the filters).")
         return
     row = pool.iloc[pos]
-    if kind == "roster":
+    if kind in ("roster", "calls"):          # this team's own player: no deal to show
         return roster_body(kind, pool, ids, pos, row)
     dialog_bar(kind, ids, pos, len(pool), row["player_name"], label.lower())
     st.html(ui.css(team) + ui.TEAM_CSS + ui.DIALOG_CSS + '<div class="ff">'

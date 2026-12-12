@@ -552,7 +552,9 @@ def test_big_swings_popup_has_an_overview(team):
     assert not at.exception, at.exception
     text = " ".join(h.value for h in at.get("html"))               # h7z: Overview panels
     assert "<dt>Team</dt><dd>" + tf.team_name(row["team_slug"]) in text
-    assert "<dt>Price</dt>" in text and "<dt>Season minutes</dt>" in text
+    assert "<dt>Estimated price</dt><dd>" + str(row["price_tier"])[2:] in text
+    assert "<dt>Big swings price</dt><dd>real asset" in text      # labelled apart (h7z)
+    assert "<dt>Season minutes</dt>" in text
     assert "<dt>Offense</dt>" in text
     assert not any("No details for this player" in c.value for c in at.caption)
 
@@ -698,3 +700,247 @@ def test_salary_columns_sort_as_numbers():
     t = next(d.value for d in at.dataframe if "Moved last deadline" in d.value)
     b = tf.load_team("oklahoma-city-thunder")
     assert t["Salary"].notna().all() and t["Salary"].max() < 100   # $M, not dollars
+
+
+# --- h7z2: Who could call (a seller's tab) ---------------------------------------------------
+
+def _calls_league():
+    """Four buyers; the seller is utah-jazz. Ties in score are broken by player id."""
+    rows = []
+    for buyer, picks in {"atlanta-hawks": [(1, .9), (9, .8), (2, .7)],
+                         "boston-celtics": [(2, .9), (1, .9), (8, .5)],
+                         "chicago-bulls": [(8, .9), (2, .4)],
+                         "utah-jazz": [(1, .99)]}.items():          # a team's own row: ignored
+        for pid, sc in picks:
+            rows.append({"buyer": buyer, "nba_player_id": float(pid), "score": sc,
+                         "player_name": f"P{pid}", "cap_hit": 3e6, "age": 24.0,
+                         "price_tier": "3 several seconds", "role": "Big",
+                         "team_record": "10-20",
+                         "team_slug": "utah-jazz" if pid in (1, 2) else "denver-nuggets"})
+    return pd.DataFrame(rows)
+
+
+def test_who_could_call_counts_ranks_and_order():
+    c = tf.who_could_call(_calls_league(), "utah-jazz", n=2)
+    # BOS has P1 and P2 tied at .9: the lower id ranks first. ATL's #3 (P2) is outside the top 2.
+    assert c["player_name"].tolist() == ["P1", "P2"]          # both 2 teams; P1's best rank wins
+    p1, p2 = c.iloc[0], c.iloc[1]
+    assert p1["n_teams"] == 2 and p1["teams"] == [("atlanta-hawks", 1), ("boston-celtics", 1)]
+    assert p2["n_teams"] == 2 and p2["teams"] == [("boston-celtics", 2), ("chicago-bulls", 2)]
+    assert all(b != "utah-jazz" for ts in c["teams"] for b, _ in ts)
+
+
+def test_who_could_call_is_deterministic_and_uses_default_order():
+    lg = _calls_league()
+    a = tf.who_could_call(lg, "utah-jazz", n=3)
+    b = tf.who_could_call(lg.sample(frac=1, random_state=7), "utah-jazz", n=3)
+    pd.testing.assert_frame_equal(a, b)
+    # n_teams agrees with the league demand counts (same default top n)
+    d = tf.demand_counts(lg[lg["buyer"] != "utah-jazz"], n=3)
+    assert {int(r.nba_player_id): r.n_teams for r in a.itertuples()} == {
+        k: v for k, v in d.items() if k in (1, 2)}
+
+
+def test_who_could_call_ties_within_a_list_go_by_id():
+    rows = [{"buyer": "atlanta-hawks", "nba_player_id": float(p), "score": .5,
+             "player_name": nm, "team_slug": "utah-jazz"}
+            for p, nm in ((7, "Bo"), (3, "Al"), (5, "Al"))]
+    c = tf.who_could_call(pd.DataFrame(rows), "utah-jazz", n=10)
+    # tied scores in one list: ranked by id, so ids 3, 5, 7 rank 1, 2, 3
+    assert c["nba_player_id"].tolist() == [3, 5, 7]
+
+
+def test_who_could_call_empty_inputs():
+    assert list(tf.who_could_call(pd.DataFrame(), "utah-jazz").columns) == tf.CALL_COLS
+    assert not len(tf.who_could_call(_calls_league(), "miami-heat"))
+
+
+def test_calls_pool_keeps_card_order_and_drops_unknown_players():
+    calls = pd.DataFrame({"nba_player_id": [5, 2, 9]})
+    roster = pd.DataFrame({"nba_player_id": [2, 5, 7], "player_name": ["B", "E", "G"]})
+    assert tf.calls_pool(calls, roster)["player_name"].tolist() == ["E", "B"]
+    assert not len(tf.calls_pool(calls.iloc[0:0], roster))
+
+
+def test_calls_table_columns():
+    c = tf.who_could_call(_calls_league(), "utah-jazz", n=2)
+    t = tf.calls_table(c)
+    assert t.columns.tolist() == ["Player", "Age", "Salary", "Estimated price", "Top-10 for",
+                                  "Teams (their rank)"]
+    assert t.loc[0, "Teams (their rank)"] == "ATL #1, BOS #1"
+    assert t.loc[0, "Salary"] == 3.0 and t.loc[0, "Estimated price"] == "Several seconds"
+
+
+@pytest.mark.skipif(not LEAGUE, reason="run python -m src.league_targets first")
+def test_seller_tab_is_who_could_call_and_buyer_keeps_big_swings():
+    sellers = [s for s in tf.league_targets()["team_slug"].dropna().unique()
+               if tf.team_meta(s).get("posture") == "seller"]
+    seller = sorted(sellers)[0]
+    for slug, want, other in ((seller, "Who could call", "Big swings"),
+                              ("oklahoma-city-thunder", "Big swings", "Who could call")):
+        at = AppTest.from_file(PAGE, default_timeout=180)
+        at.query_params["team"] = slug
+        at.run()
+        assert not at.exception, at.exception
+        labels = [t.label for t in at.tabs]
+        assert want in labels and other not in labels
+    html = " ".join(h.value for h in at.get("html"))
+    assert 'class="card call"' not in html
+
+
+@pytest.mark.skipif(not LEAGUE, reason="run python -m src.league_targets first")
+def test_who_could_call_popup_is_the_sellers_own_player():
+    lt = tf.league_targets()
+    seller = next(s for s in sorted(lt["team_slug"].dropna().unique())
+                  if tf.team_meta(s).get("posture") == "seller"
+                  and len(tf.who_could_call(lt, s)))
+    c = tf.who_could_call(lt, seller)
+    pid = int(c["nba_player_id"].iloc[0])
+    at = AppTest.from_file(PAGE, default_timeout=180)
+    at.query_params.update({"team": seller, "list": "calls", "player": str(pid)})
+    at.run()
+    assert not at.exception, at.exception
+    labels = [t.label for t in at.tabs]
+    assert "If this trade happens" not in labels and "Season stats" in labels
+    html = " ".join(h.value for h in at.get("html"))
+    assert "who could call" in html and 'class="card call"' in html
+    # the team chip opens him on that team's own list, as a target
+    buyer, _ = c["teams"].iloc[0][0]
+    at = AppTest.from_file(PAGE, default_timeout=180)
+    at.query_params.update({"team": buyer, "list": "targets", "player": str(pid)})
+    at.run()
+    assert not at.exception, at.exception
+    assert "If this trade happens" in [t.label for t in at.tabs]
+    assert not any("isn't in the list" in w.value for w in at.warning)
+
+
+def test_call_card_links_and_wording():
+    from src import ui
+    r = tf.who_could_call(_calls_league(), "utah-jazz", n=2).iloc[0]
+    html = ui.call_card(r, {"atlanta-hawks": 1610612737}, "?team=utah-jazz&list=calls&player=1",
+                        lambda b, row: f"?team={b}&list=targets&player=1", tf.team_name)
+    assert html.count('class="cchip"') == 2 and "?team=atlanta-hawks&amp;list=targets" in html
+    assert "Top-10 target for 2 other teams" in html and "Atlanta Hawks ranks him 1st" in html
+    assert 'class="open" href="?team=utah-jazz&amp;list=calls&amp;player=1"' in html
+    assert "Several seconds" in html and "estimated price" in html
+    assert 'class="cardlink"' not in html                     # chips are links: no card link
+    bare = ui.call_card(r, {}, "", lambda b, row: "")
+    assert "<a " not in bare and "Full view" not in bare
+
+
+def test_who_could_call_players_tied_on_teams_and_rank_go_by_name_then_id():
+    rows = [{"buyer": b, "nba_player_id": float(p), "score": .5, "player_name": nm,
+             "team_slug": "utah-jazz"}
+            for b, p, nm in (("atlanta-hawks", 9, "Zed"), ("boston-celtics", 4, "Amy"),
+                             ("chicago-bulls", 8, "Amy"), ("denver-nuggets", 6, "Amy"))]
+    c = tf.who_could_call(pd.DataFrame(rows), "utah-jazz")
+    assert c["nba_player_id"].tolist() == [4, 6, 8, 9]      # each 1 team, #1: name, then id
+
+
+# --- h7z2: Who could call, Stars and Upside sections ------------------------------------------
+
+def _swings_league():
+    rows = []
+    for buyer, picks in {"atlanta-hawks": [(1, .9), (7, .8), (2, .6)],
+                         "boston-celtics": [(2, .7), (1, .5)],
+                         "utah-jazz": [(1, .99)]}.items():
+        for pid, sc in picks:
+            rows.append({"buyer": buyer, "nba_player_id": float(pid), "score": sc,
+                         "player_name": f"P{pid}", "cap_hit": 30e6, "age": 29.0,
+                         "price_tier": "4 protected first", "role": "Wing",
+                         "team_record": "10-20",
+                         "team_slug": "utah-jazz" if pid in (1, 2) else "denver-nuggets"})
+    return pd.DataFrame(rows)
+
+
+def test_stars_section_counts_whole_big_swings_lists_with_ranks():
+    c = tf.who_could_call_stars(_swings_league(), "utah-jazz")
+    assert c["player_name"].tolist() == ["P1", "P2"]            # 2 teams each; P1 best #1
+    assert c.iloc[0]["teams"] == [("atlanta-hawks", 1), ("boston-celtics", 2)]
+    assert c.iloc[1]["teams"] == [("boston-celtics", 1), ("atlanta-hawks", 3)]  # whole list
+    assert (c["star_price"] == tf.STAR_PRICE_TEXT).all()
+    assert not len(tf.who_could_call_stars(pd.DataFrame(), "utah-jazz"))
+
+
+def test_upside_section_keeps_count_and_reason_only():
+    rows = [{"buyer": b, "nba_player_id": float(p), "upside_score": sc, "player_name": nm,
+             "team_slug": "utah-jazz", "why": "age 20; #5 pick (2025); 25 mpg"}
+            for b, p, nm, sc in (("atlanta-hawks", 3, "Cy", .9), ("boston-celtics", 3, "Cy", .2),
+                                 ("atlanta-hawks", 4, "Al", .1), ("utah-jazz", 5, "Ed", .9))]
+    u = tf.who_could_call_upside(pd.DataFrame(rows), "utah-jazz")
+    assert u["player_name"].tolist() == ["Cy", "Al"] and u["n_teams"].tolist() == [2, 1]
+    assert "best_rank" not in u and u.loc[0, "why"].startswith("age 20")
+    assert list(tf.who_could_call_upside(pd.DataFrame(), "utah-jazz").columns) == \
+        tf.UPSIDE_CALL_COLS
+
+
+def test_calls_pool_joins_sections_in_order_once_each():
+    roster = pd.DataFrame({"nba_player_id": [1, 2, 3, 4], "player_name": list("ABCD")})
+    secs = [pd.DataFrame({"nba_player_id": [3]}), pd.DataFrame({"nba_player_id": [1, 3]}),
+            pd.DataFrame({"nba_player_id": [4, 9]})]
+    assert tf.calls_pool(secs, roster)["player_name"].tolist() == ["C", "A", "D"]
+    assert not len(tf.calls_pool([pd.DataFrame(), pd.DataFrame()], roster))
+
+
+def test_upside_call_card_has_no_chips_and_says_eligibility_not_demand():
+    from src import ui
+    r = pd.Series({"nba_player_id": 3, "player_name": "Cy", "team_slug": "utah-jazz",
+                   "team_record": "10-20", "age": 20.0, "cap_hit": 4e6, "draft_year": 2025,
+                   "draft_number": 5, "future_years_with_salary": 2,
+                   "why": "age 20; #5 pick (2025); 25 mpg", "n_teams": 29, "teams": []})
+    h = ui.upside_call_card(r, {}, "?team=utah-jazz&list=calls&player=3")
+    assert "On 29 other teams' upside lists" in h and 'class="cchip"' not in h
+    assert "#5 pick (2025)" in h and "Full view" in h and "Top-10" not in h
+    assert "On 1 other team's upside list" in ui.upside_call_card(r.copy().set_axis(r.index)
+                                                                  .replace({29: 1}), {}, "")
+
+
+def test_stars_card_uses_big_swings_wording_and_price():
+    from src import ui
+    r = tf.who_could_call_stars(_swings_league(), "utah-jazz").iloc[0]
+    h = ui.call_card(r, {}, "", lambda b, row: f"?team={b}&list=swings&player=1", tf.team_name,
+                     list_name="Big swings list", price=tf.STAR_PRICE_TEXT,
+                     price_note=tf.STAR_PRICE_NOTE,
+                     count_line="On 2 other teams' Big swings lists")
+    assert "Atlanta Hawks ranks him 1st on its Big swings list" in h
+    assert "list=swings" in h and "Real asset" in h and "firsts or young players" in h
+    assert "Top-10" not in h
+
+
+@pytest.mark.skipif(not LEAGUE, reason="run python -m src.league_targets first")
+def test_star_ranks_match_each_buyers_big_swings_page():
+    sw = tf.league_swings()
+    sellers = sorted(sw["team_slug"].dropna().unique())
+    checked = 0
+    for seller in sellers:
+        for _, r in tf.who_could_call_stars(sw, seller).iterrows():
+            for buyer, k in r["teams"]:
+                page = tf.swings_for(buyer, sw)
+                assert tf.find_player(page, r["nba_player_id"]) == k - 1
+                checked += 1
+    assert checked > 0
+
+
+@pytest.mark.skipif(not LEAGUE, reason="run python -m src.league_targets first")
+def test_seller_tab_has_three_sections_and_star_chip_opens_big_swings():
+    sw = tf.league_swings()
+    seller = next(s for s in sorted(sw["team_slug"].dropna().unique())
+                  if tf.team_meta(s).get("posture") == "seller"
+                  and len(tf.who_could_call_stars(sw, s)))
+    at = AppTest.from_file(PAGE, default_timeout=180)
+    at.query_params["team"] = seller
+    at.run()
+    assert not at.exception, at.exception
+    html = " ".join(h.value for h in at.get("html"))
+    for h in ("<h3>Stars</h3>", "<h3>Help now</h3>", "<h3>Upside</h3>"):
+        assert h in html
+    assert "list=swings" in html and "firsts or young players" in html
+    star = tf.who_could_call_stars(sw, seller).iloc[0]
+    buyer, _ = star["teams"][0]
+    at = AppTest.from_file(PAGE, default_timeout=180)
+    at.query_params.update({"team": buyer, "list": "swings",
+                            "player": str(int(star["nba_player_id"]))})
+    at.run()
+    assert not at.exception, at.exception
+    assert not any("isn't in the list" in w.value for w in at.warning)
+    assert star["player_name"] in " ".join(h.value for h in at.get("html"))

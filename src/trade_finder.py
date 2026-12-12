@@ -1042,6 +1042,8 @@ def targets_from_url(targets: pd.DataFrame, qp, demand: pd.Series | None = None)
 # --- demand across the league (h4) ------------------------------------------------------
 
 TOP_N = 10
+STAR_PRICE_TEXT = "Real asset"          # big_swings.STAR_PRICE, the card's short form
+STAR_PRICE_NOTE = "firsts or young players"
 TEAM_SPECIFIC_STRENGTH = 0.25   # score points off per 100% of teams chasing him (h4 check)
 
 
@@ -1145,6 +1147,122 @@ def order_targets(t: pd.DataFrame, demand: pd.Series, own_top: set,
         t = team_specific(t)
     two_way = t["route"].eq("two-way slot")
     return pd.concat([t[~two_way], t[two_way]])
+
+
+CALL_COLS = ["nba_player_id", "player_name", "team_slug", "team_record", "age", "role",
+             "cap_hit", "price_tier", "n_teams", "best_rank", "teams"]
+UPSIDE_CALL_COLS = ["nba_player_id", "player_name", "team_slug", "team_record", "age",
+                    "cap_hit", "draft_year", "draft_number", "future_years_with_salary", "why",
+                    "n_teams", "teams"]
+
+
+def _ranked_in_lists(lists: pd.DataFrame, team: str, score: str, n: int | None):
+    """Rows of `lists` (one per buyer and player) for `team`'s players on other buyers'
+    lists, with ``rank``: his place in that buyer's list, by `score` (as the buyer's page
+    orders it), ties by player id. n: only the top n of each list (None: the whole list)."""
+    if not len(lists) or not {"buyer", "team_slug", score} <= set(lists):
+        return None
+    a = lists.assign(nba_player_id=pd.to_numeric(lists["nba_player_id"], errors="coerce"))
+    a = a.dropna(subset=["nba_player_id"])
+    a = a.assign(nba_player_id=a["nba_player_id"].astype("int64"))
+    a = a.sort_values(["buyer", score, "nba_player_id"], ascending=[True, False, True],
+                      kind="mergesort")
+    a = a.assign(rank=a.groupby("buyer").cumcount() + 1)
+    keep = (a["team_slug"] == team) & (a["buyer"] != team)
+    if n is not None:
+        keep &= a["rank"] <= n
+    top = a[keep]
+    return top if len(top) else None
+
+
+def _per_player(top: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
+    """One row per player: his first row's details, n_teams, best_rank and teams, a list of
+    (buyer slug, rank) best rank first; ordered by n_teams, best rank, name, then id."""
+    rows = []
+    for pid, g in top.groupby("nba_player_id", sort=False):
+        g = g.sort_values(["rank", "buyer"], kind="mergesort")
+        r = g.iloc[0]
+        rows.append({**{c: r.get(c) for c in cols}, "nba_player_id": int(pid),
+                     "n_teams": len(g), "best_rank": int(g["rank"].min()),
+                     "teams": list(zip(g["buyer"], g["rank"].astype(int)))})
+    out = pd.DataFrame(rows)
+    return out.sort_values(["n_teams", "best_rank", "player_name", "nba_player_id"],
+                           ascending=[False, True, True, True],
+                           kind="mergesort").reset_index(drop=True)
+
+
+def who_could_call(all_targets: pd.DataFrame, team: str, n: int = TOP_N) -> pd.DataFrame:
+    """h7z2, a seller's 'Who could call' tab, Help now: its players in other teams' top n,
+    read from the league target lists in their default order (score, as built; the page's
+    filters and weights don't touch it). Nothing is re-scored.
+
+    One row per player: ``n_teams`` (other teams with him in their top n), ``best_rank`` and
+    ``teams``, a list of (buyer slug, rank) best rank first. Ranks within a buyer are by score,
+    ties broken by player id; players are ordered by n_teams, then best rank, then name, then
+    id, so the order never depends on file order."""
+    top = _ranked_in_lists(all_targets, team, "score", n)
+    if top is None:
+        return pd.DataFrame(columns=CALL_COLS)
+    return _per_player(top, CALL_COLS)[CALL_COLS]
+
+
+def who_could_call_stars(all_swings: pd.DataFrame, team: str) -> pd.DataFrame:
+    """h7z2, Stars: the seller's core players on other teams' Big swings lists (the league
+    file as built: contenders and middle teams), with each list's rank. Same columns and
+    order as who_could_call; ``star_price`` too."""
+    cols = CALL_COLS + ["star_price"]
+    top = _ranked_in_lists(all_swings, team, "score", None)
+    if top is None:
+        return pd.DataFrame(columns=cols)
+    out = _per_player(top, cols)
+    out["star_price"] = STAR_PRICE_TEXT
+    return out[cols]
+
+
+def who_could_call_upside(all_upside: pd.DataFrame, team: str) -> pd.DataFrame:
+    """h7z2, Upside: the seller's young players on other teams' upside lists. These lists are
+    close to league-wide, so only the count and the upside reason are kept, no ranks."""
+    top = _ranked_in_lists(all_upside, team, "upside_score", None)
+    if top is None:
+        return pd.DataFrame(columns=UPSIDE_CALL_COLS)
+    out = _per_player(top, UPSIDE_CALL_COLS)
+    out = out.sort_values(["n_teams", "player_name", "nba_player_id"],
+                          ascending=[False, True, True], kind="mergesort")
+    return out[UPSIDE_CALL_COLS].reset_index(drop=True)
+
+
+def league_upside(season="2026-27", folder: Path = PROCESSED_DIR) -> pd.DataFrame:
+    p = folder / f"league_upside_{season}.csv"
+    return pd.read_csv(p) if p.exists() else pd.DataFrame()
+
+
+def calls_pool(calls, roster_pool: pd.DataFrame) -> pd.DataFrame:
+    """The pop-up list for Who could call: his roster rows (so the pop-up shows him as this
+    team's player), in the cards' order; with several sections (a list of frames), in section
+    order, each player once. A player not on the roster file is left out."""
+    if isinstance(calls, (list, tuple)):
+        calls = (pd.concat([c[["nba_player_id"]] for c in calls if len(c)], ignore_index=True)
+                 .drop_duplicates() if any(len(c) for c in calls) else pd.DataFrame())
+    if not len(calls) or not len(roster_pool):
+        return roster_pool.iloc[0:0]
+    order = {int(p): i for i, p in enumerate(calls["nba_player_id"])}
+    ids = pd.to_numeric(roster_pool["nba_player_id"], errors="coerce")
+    rp = roster_pool[ids.isin(order)]
+    return (rp.assign(_o=ids[ids.isin(order)].map(order)).sort_values("_o", kind="mergesort")
+            .drop(columns="_o").reset_index(drop=True))
+
+
+def calls_table(calls: pd.DataFrame, lists: str = "top 10") -> pd.DataFrame:
+    """The table under a Who could call section (Stars or Help now)."""
+    from src.ui import PRICE
+    return pd.DataFrame({
+        "Player": calls["player_name"],
+        "Age": pd.to_numeric(calls["age"], errors="coerce").round().astype("Int64"),
+        "Salary": pd.to_numeric(calls["cap_hit"], errors="coerce") / 1e6,
+        "Estimated price": calls["price_tier"].map(lambda x: PRICE.get(str(x)[:1], "")),
+        ("Top-10 for" if lists == "top 10" else "On lists of"): calls["n_teams"].astype(int),
+        "Teams (their rank)": calls["teams"].map(
+            lambda ts: ", ".join(f"{_abbr(b) or b} #{k}" for b, k in ts))})
 
 
 def own_top_ids(targets: pd.DataFrame, n: int = TOP_N) -> set:

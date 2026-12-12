@@ -474,7 +474,8 @@ def test_overview_panels_show_every_field_once_in_its_group():
         if v and k != "minutes_last":
             assert h.count(ui.esc(v)) == 1, k
     assert "19.4 mpg this season (28.4 mpg last season)" in h
-    assert "<dt>Deal</dt>" not in h and "<dt>Roster</dt>" not in h     # empty: left out
+    assert "<dt>This package</dt>" not in h and "<dt>Roster</dt>" not in h   # empty: left out
+    assert "<dt>Estimated price</dt>" in h
     assert "<dt>How Oklahoma City Thunder gets him</dt>" in h
     assert "several seconds &lt;b&gt;" in h
 
@@ -554,6 +555,7 @@ def _target_row(**kw):
             "role": "Spot-up spacer", "route": "salary matching",
             "send_out": "Jaylin Williams + Nikola Topic", "sweetener": "1 second",
             "plausibility": "Aggressive", "quality_pct": 0.64, "uses_keep": "Jaylin Williams",
+            "price_tier": "3 several second-round picks",
             "loses": "Jaylin Williams (shooting)", "demand_other": 7,
             "other_note": "they'd have to cut a rotation player to fit the extra players"}
     return pd.Series({**base, **kw})
@@ -564,7 +566,9 @@ def test_profile_header_keeps_every_card_line():
     h = ui.profile_header(r, "targets", {}, {"Spot-up shooter"}, "Charlotte Hornets")
     assert ui.card_details(r) in h                       # every deal line the card has
     for piece in ("A B", "Charlotte Hornets 5-15", "age 33", "SF", 'class="tag fit"',
-                  "Quality 64%", "<dt>Salary</dt><dd>$10.9M</dd>", "<dt>Price</dt><dd>+ a 2nd</dd>",
+                  "Quality 64%", "<dt>Salary</dt><dd>$10.9M</dd>",
+                  "<dt>Estimated price</dt><dd>Several seconds</dd>",
+                  "<dt>Picks in this package</dt><dd>+ a 2nd</dd>",
                   '<dd class="plaus aggr">Aggressive</dd>'):
         assert piece in h, piece
     card = ui.target_card(r, 1, {}, {"Spot-up shooter"})

@@ -765,6 +765,117 @@ def upside_cards(upside: pd.DataFrame, team_ids: dict, n: int = 6, href=None) ->
         for i, (_, r) in enumerate(upside.head(n).iterrows())) + "</div>"
 
 
+def _rank_word(k: int) -> str:
+    return f"{k}{'th' if 10 <= k % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(k % 10, 'th')}"
+
+
+def call_card(r, team_ids: dict, href: str, team_href, team_label=team_short,
+              list_name: str = "target list", price: str | None = None,
+              price_note: str = "estimated price", count_line: str | None = None) -> str:
+    """h7z2: a seller's player that other teams' lists rank in their top 10. The name and
+    'Full view' open his pop-up (as this team's player); each team chip opens him on that
+    team's own target list. Not a whole-card link, since the chips are links."""
+    prim = readable(colors(r["team_slug"])[1])
+    name = esc(r["player_name"])
+    name_html = (f'<a href="{esc(href)}" target="_self">{name}</a>' if href else name)
+    tags = "".join(f'<span class="tag">{esc(short(x))}</span>'
+                   for x in split_roles(r.get("role")) if x not in NO_ROLE)
+    n = int(r["n_teams"])
+    chips = []
+    for buyer, k in r["teams"]:
+        tid = team_ids.get(buyer)
+        logo = (f'<span class="clogo" style="background-image:url({_logo(tid)})"></span>'
+                if tid else "")
+        tip = f"{team_label(buyer)} ranks him {_rank_word(k)} on its {list_name}"
+        label = f'{logo}<b>{esc(team_short(buyer))}</b> #{k}'
+        link = team_href(buyer, r)
+        chips.append(f'<a class="cchip" href="{esc(link)}" target="_self" title="{esc(tip)}">'
+                     f'{label}</a>' if link else f'<span class="cchip" title="{esc(tip)}">'
+                     f'{label}</span>')
+    if price is None:
+        price = PRICE.get(str(r.get("price_tier", ""))[:1], "")
+    foot = ('<div class="foot">'
+            + (f'<span class="price">{esc(price)}</span>'
+               f'<span class="why">{esc(price_note)}</span>' if price else "")
+            + (f'<a class="open" href="{esc(href)}" target="_self" '
+               f'aria-label="Open {name}">Full view</a>' if href else "") + "</div>")
+    return f"""<div class="card call" style="--seller:{prim};--seller-tint:{tint(prim, .14)}">
+<div class="top">{_shot(r)}
+<div class="id"><div class="name">{name_html}</div>
+{_meta(r, team_ids)}</div></div>
+<div class="body">
+<div class="tags">{tags}</div>
+<div class="row"><b>{esc(count_line or f"Top-10 target for {n} other team" + ("s" if n != 1 else ""))}</b></div>
+<div class="cchips">{"".join(chips)}</div>
+</div>{foot}</div>"""
+
+
+def call_cards(calls: pd.DataFrame, team_ids: dict, href, team_href, n: int = 8,
+               team_label=team_short, **kw) -> str:
+    """kw: list_name, price, price_note and count (row -> the bold count line)."""
+    count = kw.pop("count", None)
+    return '<div class="cards">' + "".join(
+        call_card(r, team_ids, href(r), team_href, team_label,
+                  count_line=count(r) if count else None, **kw)
+        for _, r in calls.head(n).iterrows()) + "</div>"
+
+
+def upside_call_card(r, team_ids: dict, href: str) -> str:
+    """h7z2, Upside: a seller's young player on other teams' upside lists. The lists are close
+    to league-wide, so a plain count (not a demand signal) and his upside reason, no chips."""
+    prim = readable(colors(r["team_slug"])[1])
+    name = esc(r["player_name"])
+    name_html = (f'<a href="{esc(href)}" target="_self">{name}</a>' if href else name)
+    tags = []
+    if pd.notna(r.get("draft_number")):
+        tags.append(f"#{int(r['draft_number'])} pick"
+                    + (f" ({int(r['draft_year'])})" if pd.notna(r.get("draft_year")) else ""))
+    yrs = r.get("future_years_with_salary")
+    if pd.notna(yrs):
+        tags.append(f"{int(yrs)} cheap yr{'s' if int(yrs) != 1 else ''} left")
+    reasons = upside_reasons(r.get("why"))
+    why = (f'<div class="row why">{esc(reasons[0][:1].upper() + reasons[0][1:])}'
+           + (f"; {esc(reasons[1])}" if len(reasons) > 1 else "") + "</div>") if reasons else ""
+    n = int(r["n_teams"])
+    foot = ('<div class="foot">' + (f'<a class="open" href="{esc(href)}" target="_self" '
+                                    f'aria-label="Open {name}">Full view</a>' if href else "")
+            + "</div>")
+    return f"""<div class="card call" style="--seller:{prim};--seller-tint:{tint(prim, .14)}">
+<div class="top">{_shot(r)}
+<div class="id"><div class="name">{name_html}</div>
+{_meta(r, team_ids)}</div></div>
+<div class="body">
+<div class="tags">{"".join(f'<span class="tag">{esc(t)}</span>' for t in tags)}</div>
+{why}<div class="row upn">{"On 1 other team's upside list" if n == 1 else f"On {n} other teams' upside lists"}</div>
+</div>{foot}</div>"""
+
+
+def upside_call_cards(ups: pd.DataFrame, team_ids: dict, href) -> str:
+    return '<div class="cards">' + "".join(
+        upside_call_card(r, team_ids, href(r)) for _, r in ups.iterrows()) + "</div>"
+
+
+CALL_CSS = """<style>
+.ff .card.call .name a { color:inherit; text-decoration:none; }
+.ff .card.call .name a:hover { text-decoration:underline; text-underline-offset:3px; }
+.ff .card.call .foot { flex-wrap:wrap; row-gap:2px; }
+.ff .card.call .foot .why { font-size:14px; }
+.ff .card.call a.open { display:inline; }
+.ff .cchips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.ff .cchip { display:inline-flex; align-items:center; gap:5px; font-size:14px;
+  padding:2px 8px; border:1px solid #C9CED6; border-radius:999px; background:#fff;
+  color:#3A414D; text-decoration:none; white-space:nowrap; }
+.ff a.cchip:hover, .ff a.cchip:focus-visible { border-color:var(--ink); color:var(--ink); }
+.ff .cchip b { font-weight:600; color:var(--ink); }
+.ff .card.call .upn { color:var(--muted); }
+.ff .callsec { margin:26px 0 4px; }
+.ff .callsec:first-child { margin-top:6px; }
+.ff .callsec h3 { font-size:22px; margin:0; }
+.ff .clogo { width:16px; height:16px; background-size:contain; background-repeat:no-repeat;
+  background-position:center; }
+</style>"""
+
+
 # --- team page (h1) -------------------------------------------------------------------------
 
 POSTURE_LABEL = {"buyer": "Contender", "middle": "Middle", "seller": "Seller"}
@@ -1416,6 +1527,7 @@ DIALOG_CSS = """<style>
   .ff .ovw dd { margin-bottom:6px; }
   .ff .pct .pr { grid-template-columns:minmax(0,1.25fr) minmax(72px,1fr) 52px; gap:8px; } }
 div:has(> [role="dialog"]):has(.st-key-ff-dlgbar) { overflow:clip; }
+[role="dialog"]:has(.st-key-ff-dlgbar) > h2 { position:relative; z-index:21; }
 [data-testid="stLayoutWrapper"]:has(> .st-key-ff-dlgbar) { position:sticky; top:0;
   z-index:20; background:#fff; box-shadow:0 -34px 0 0 #fff; }
 .st-key-ff-dlgbar { background:#fff; border-bottom:1px solid #E3E6EB; padding:6px 0 8px; }
@@ -1427,6 +1539,7 @@ div:has(> [role="dialog"]):has(.st-key-ff-dlgbar) { overflow:clip; }
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .st-key-ff-dlgbar .barname span { font-size:13px; opacity:.7; white-space:nowrap; }
 @media (max-width:640px) {
+  [role="dialog"] [data-testid="stTabs"] [role="tablist"] { flex-wrap:wrap; row-gap:2px; }
   .st-key-ff-dlgbar [data-testid="stColumn"]:not(:nth-child(2)) { flex:0 0 auto !important;
     width:auto !important; }
   .st-key-ff-dlgbar [data-testid="stColumn"]:nth-child(2) { flex:1 1 0 !important; }
@@ -1488,7 +1601,10 @@ def profile_header(r, kind: str, team_ids: dict, need_labels: set[str],
         bar = _bar(q, "Quality unknown (no NBA sample yet)" if pd.isna(q) else f"Quality {q:.0%}",
                    skill)
     label = _text(r.get("plausibility"))
-    facts = _facts([("Salary", money(r.get("cap_hit"))), ("Price", price_label(r)),
+    sweet = SWEETENER.get(_text(r.get("sweetener")), "")
+    facts = _facts([("Salary", money(r.get("cap_hit"))),
+                    ("Estimated price", PRICE.get(str(r.get("price_tier", ""))[:1], "")),
+                    ("Picks in this package", sweet),
                     ("Deal type", label, "plaus " + PLAUSIBILITY_CLASS.get(label, "conv")
                      if label else "")])
     age = f"age {r['age']:.0f}" if pd.notna(r.get("age")) else ""
@@ -1534,7 +1650,8 @@ def roster_profile(r, team_slug: str, team_label: str, team_ids: dict, through: 
 OVERVIEW_GROUPS = (
     ("Player", (("team", "Team"), ("contract", "Contract"), ("tradable", "Tradable now"),
                 ("minutes", "Season minutes"))),
-    ("Acquisition cost", (("price", "Price"), ("deal", "Deal"), ("status", "Availability"),
+    ("Acquisition cost", (("price", "Estimated price"), ("big_price", "Big swings price"),
+                          ("deal", "This package"), ("status", "Availability"),
                           ("tax", "Luxury tax"))),
     ("Trade mechanics", (("route", "How {team} gets him"), ("packages", "Packages"),
                          ("roster", "Roster"))),
