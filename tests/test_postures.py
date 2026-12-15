@@ -1,5 +1,7 @@
 """h7f: team posture from standings + payroll + hand overrides (src/postures.py), and the
 keep-tier rules that use it (src/league_budgets.auto_tier). Synthetic data, no network."""
+import re
+
 import pandas as pd
 import pytest
 
@@ -57,6 +59,18 @@ def test_manual_file_beats_the_rules(tmp_path):
     with pytest.raises(ValueError):
         ps.read_manual(bad)
     assert ps.read_manual(tmp_path / "missing.csv").empty
+
+
+def test_every_hand_set_posture_is_dated_and_sourced():
+    """h7z3 (Owen, 2026-12-15): each override in data/manual/team_posture.csv names a real
+    team, a valid posture and a note with the date it was set; the freeze archive lists them."""
+    m = ps.read_manual()
+    assert len(m), "the override file should exist"
+    real = set(pd.read_csv(ps.PROJECT_ROOT / "data" / "processed" / "budgets_2026-27.csv")
+               ["team_slug"])
+    assert set(m["team_slug"]) <= real and m["team_slug"].is_unique
+    for note in m["note"]:
+        assert re.search(r"\b20\d\d-\d\d-\d\d\b", note), note
 
 
 def tier(**kw):

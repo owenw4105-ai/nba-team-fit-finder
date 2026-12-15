@@ -20,7 +20,7 @@
 
 ## Summary
 - Violations (packages presented as passing): 0
-- Flagged on the cards (unverified or roster can't fit): 377
+- Flagged on the cards (unverified or roster can't fit): 348
   - regular: buyer above 15 after the deal: 56
-  - regular: other team above 15 after the deal: 197
-  - star: other team above 15 after the deal: 124
+  - regular: other team above 15 after the deal: 194
+  - star: other team above 15 after the deal: 98

@@ -1,6 +1,6 @@
 # Freeze-day checklist: Friday, January 15, 2027
 
-The rules are in the freeze specification (project doc `freeze-spec-2027-01.md`, v2.1). This is checklist v2: archive, verification and the restore test now come **before** publication.
+The rules are in the freeze specification (project doc `freeze-spec-2027-01.md`, v2.2). This is checklist v2: archive, verification and the restore test now come **before** publication.
 
 - Work in the morning, before the first Jan 15 game.
 - Run the commands from `~/Documents/NBA Fit Finder/nba-team-fit-finder` with the venv active.
@@ -14,6 +14,7 @@ The rules are in the freeze specification (project doc `freeze-spec-2027-01.md`,
   - The rehearsal runs in its own temporary folder, with a local stand-in for GitHub. It never touches this repo, its tags or GitHub.
   - Delete the folder it names when you're done.
 - [ ] Claude has Owen's OK for the freeze refresh requests to NBA.com (the same ~21 as a normal refresh).
+- [ ] **By Jan 8: team postures final.** Refresh (with Owen's OK for the NBA.com requests), read the 30 postures `src.league_budgets` prints, and settle `data/manual/team_posture.csv`. Every override keeps a dated source in its note. After Jan 8 the file isn't changed, on freeze day included.
 
 ## 1. Start clean on main
 
@@ -40,6 +41,7 @@ Save these into `~/Documents/NBA Fit Finder/`, all on the morning of Jan 15:
 python -m src.refresh --download
 ```
 - [ ] The players file has `as_of` 2027-01-15: stats through the Jan 14 games.
+- [ ] **Recheck all 30 postures** in the table the refresh prints (contender / middle / seller, "by hand" marks the overrides). Note any automatic label that looks wrong, and any override the rules now agree with, in the freeze notes. Don't edit the override file: a disagreement becomes a dated addendum, not a change.
 
 ## 4. Check rosters against the NBA.com transactions log
 
