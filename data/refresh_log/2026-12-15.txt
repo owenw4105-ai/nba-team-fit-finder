@@ -1,0 +1,62 @@
+Fit Finder refresh, 2026-12-15 19:43
+Mode: download + rebuild
+Result: all steps ok
+
+Steps:
+  ok  Season-to-date minutes and standings (2s)
+  ok  Player index (rookies, draft info) (0s)
+  ok  Box, advanced, pull-up, rim defense (4s)
+  ok  Play types (17s)
+  ok  Tracking (catch-and-shoot, drives, hustle) (3s)
+  ok  Team stats (beside the needs) (4s)
+  ok  Salaries (Spotrac) (1s)
+  ok  Injuries (ESPN) (0s)
+  ok  Trade exceptions (Spotrac) (0s)
+  ok  Draft picks (Spotrac) (0s)
+  ok  Roles (0s)
+  ok  Skill scores (0s)
+  ok  Role scores (0-100) (0s)
+  ok  Needs, all teams (1s)
+  ok  Needs, OKC (1s)
+  ok  Team stats beside the needs (saved download) (0s)
+  ok  Budgets and keep tiers (0s)
+  ok  Pick values (1s)
+  ok  Targets and upside, all teams (34s)
+  ok  Season stats (this season and last) (0s)
+
+Imported:
+  ESPN injuries: imported NBA Injury Status - 2026-27 Season - ESPN.html
+  Spotrac trade exceptions: imported NBA Trade Exceptions.html
+  Spotrac future picks: imported NBA Future Draft Picks.html
+
+Top targets by team (top 10 compared with before):
+  atlanta-hawks: top 3 Brook Lopez, Charles Bassey, Ryan Kalkbrenner (changed); in: Charles Bassey, Mohamed Bamba, Joan Beringer; out: Dylan Cardwell, Adem Bona, Tolu Smith III
+  boston-celtics: top 3 Charles Bassey, Ryan Kalkbrenner, DeAndre Jordan (changed); in: Charles Bassey, DeAndre Jordan, Mohamed Bamba, Moritz Wagner, Al Horford, Thomas Bryant, Joan Beringer; out: Tolu Smith III, Jalen Smith, Yanic Konan Niederhauser, Brook Lopez, Dylan Cardwell, DaRon Holmes II, Deandre Ayton
+  brooklyn-nets: top 3 Herb Jones, Kris Dunn, Ryan Rollins (changed); in: Josh Okogie; out: Ryan Kalkbrenner
+  charlotte-hornets: top 3 Charles Bassey, DeAndre Jordan, Jay Huff (changed); in: Charles Bassey, DeAndre Jordan, Moritz Wagner, Mohamed Bamba, Al Horford, Joan Beringer; out: Brook Lopez, Tolu Smith III, Jamaree Bouyea, Scotty Pippen Jr., Deandre Ayton, Yanic Konan Niederhauser
+  chicago-bulls: top 3 Charles Bassey, Ryan Kalkbrenner, DeAndre Jordan (changed); in: Charles Bassey, DeAndre Jordan, DeMar DeRozan, Brandon Williams, Thomas Bryant; out: Brook Lopez, Jay Huff, Tolu Smith III, Clint Capela, Ryan Rollins
+  cleveland-cavaliers: top 3 Moritz Wagner, Gary Payton II, Jose Alvarado (changed); in: Moritz Wagner, Gary Payton II, Jose Alvarado, DeMar DeRozan, Brandon Williams, Charles Bassey; out: Miles McBride, Ryan Kalkbrenner, Dru Smith, Kris Dunn, Caleb Martin, Moses Moody
+  dallas-mavericks: top 3 Jalen Smith, Moritz Wagner, Luke Kennard (changed); in: Moritz Wagner, Luke Kennard, Simone Fontecchio, Thomas Bryant, Tim Hardaway Jr.; out: Scotty Pippen Jr., Brook Lopez, Luka Garza, Buddy Hield, Royce O'Neale
+  denver-nuggets: top 3 Ryan Kalkbrenner, Mohamed Bamba, Brook Lopez (changed); in: Mohamed Bamba, Charles Bassey, Branden Carlson; out: Adem Bona, Dylan Cardwell, Tolu Smith III
+  detroit-pistons: top 3 Charles Bassey, Jay Huff, Moritz Wagner (changed); in: Charles Bassey, Moritz Wagner, Al Horford, Jose Alvarado, Thomas Bryant, DeAndre Jordan; out: Luka Garza, Brook Lopez, Jericho Sims, Scotty Pippen Jr., Sam Merrill, Ryan Rollins
+  golden-state-warriors: top 3 Ryan Kalkbrenner, DeAndre Jordan, Jericho Sims (changed); in: DeAndre Jordan, Thomas Bryant, DeMar DeRozan, Mohamed Bamba; out: Jay Huff, Tolu Smith III, Jalen Smith, Brook Lopez
+  houston-rockets: top 3 Charles Bassey, Ryan Kalkbrenner, Mohamed Bamba (changed); in: Charles Bassey, Mohamed Bamba, Joan Beringer; out: Dylan Cardwell, Rocco Zikarsky, Adem Bona
+  indiana-pacers: top 3 Charles Bassey, Ryan Kalkbrenner, Moritz Wagner (changed); in: Charles Bassey, Ryan Kalkbrenner, Moritz Wagner, DeAndre Jordan, Jericho Sims, Thomas Bryant, Mohamed Bamba, Al Horford; out: Brook Lopez, Karlo Matkovic, Tristan Vukcevic, Danny Wolf, Noah Clowney, DaRon Holmes II, G.G. Jackson, Micah Potter
+  la-clippers: top 3 Ryan Kalkbrenner, Al Horford, Moritz Wagner (changed); in: Al Horford, Moritz Wagner, Charles Bassey, Mohamed Bamba, Joan Beringer, DeAndre Jordan; out: Danny Wolf, Dereck Lively II, Leonard Miller, Yves Missi, Jericho Sims, Tolu Smith III
+  los-angeles-lakers: top 3 Ryan Kalkbrenner, Sviatoslav Mykhailiuk, Gary Payton II (changed); in: Gary Payton II, Jose Alvarado, Al Horford, Mohamed Bamba, Charles Bassey; out: Scotty Pippen Jr., Jalen Smith, Ryan Rollins, Kris Dunn, Miles McBride
+  memphis-grizzlies: top 3 Charles Bassey, Ryan Kalkbrenner, DeAndre Jordan (changed); in: Charles Bassey, DeAndre Jordan, Moritz Wagner, Al Horford, Mohamed Bamba, Thomas Bryant; out: Luka Garza, Tolu Smith III, Deandre Ayton, Yanic Konan Niederhauser, Clint Capela, Dylan Cardwell
+  miami-heat: top 3 Charles Bassey, Ryan Kalkbrenner, Joan Beringer (changed); in: Charles Bassey, Joan Beringer, Mohamed Bamba, DeAndre Jordan; out: Jalen Smith, Clint Capela, Deandre Ayton, Yanic Konan Niederhauser
+  milwaukee-bucks: top 3 Ryan Kalkbrenner, Al Horford, DeAndre Jordan (changed); in: Al Horford, DeAndre Jordan, Moritz Wagner, Jordan McLaughlin, Mohamed Bamba, Gary Payton II, Jose Alvarado; out: Tolu Smith III, Scotty Pippen Jr., Tyler Kolek, Sviatoslav Mykhailiuk, Luka Garza, Zeke Nnaji, Dru Smith
+  minnesota-timberwolves: top 3 Charles Bassey, Ryan Kalkbrenner, DeAndre Jordan (changed); in: Charles Bassey, DeAndre Jordan, Moritz Wagner, Jordan McLaughlin, Simone Fontecchio, Mohamed Bamba; out: Tolu Smith III, Scotty Pippen Jr., Jalen Smith, AJ Green, Sviatoslav Mykhailiuk, Luka Garza
+  new-orleans-pelicans: top 3 Jalen Smith, Moritz Wagner, Jay Huff (changed); in: Moritz Wagner, Thomas Bryant, Al Horford; out: Noah Clowney, Ryan Kalkbrenner, Micah Potter
+  new-york-knicks: top 3 Brook Lopez, Charles Bassey, Mohamed Bamba (changed); in: Charles Bassey, Mohamed Bamba; out: Adem Bona, Yanic Konan Niederhauser
+  oklahoma-city-thunder: top 3 Sviatoslav Mykhailiuk, Royce O'Neale, Caleb Martin (changed); in: Moritz Wagner; out: Ryan Rollins
+  orlando-magic: top 3 Jalen Smith, Brook Lopez, Danny Wolf (changed); in: Moritz Wagner, Thomas Bryant; out: Ryan Kalkbrenner, Sviatoslav Mykhailiuk
+  philadelphia-76ers: top 3 Jalen Smith, Donte DiVincenzo, Moses Moody (changed); in: Luke Kennard; out: Caleb Martin
+  phoenix-suns: top 3 Jayson Kent, Jalen Smith, Moritz Wagner (changed); in: Moritz Wagner, Simone Fontecchio, Pete Nance, Tim Hardaway Jr.; out: Scotty Pippen Jr., Jett Howard, Max Christie, Buddy Hield
+  portland-trail-blazers: top 3 Jalen Smith, Brook Lopez, Moritz Wagner (changed); in: Moritz Wagner, Al Horford, Thomas Bryant, Moses Moody; out: Noah Clowney, Luka Garza, Tristan Vukcevic, Ryan Kalkbrenner
+  sacramento-kings: top 3 Jalen Smith, Mohamed Bamba, Ryan Kalkbrenner (changed); in: Mohamed Bamba, Joan Beringer, Charles Bassey, Al Horford; out: Clint Capela, Brook Lopez, Jaylon Tyson, Kris Dunn
+  san-antonio-spurs: top 3 Charles Bassey, Ryan Kalkbrenner, DeAndre Jordan (changed); in: Charles Bassey, DeAndre Jordan, Moritz Wagner, Mohamed Bamba, Al Horford, Thomas Bryant; out: Tolu Smith III, Luka Garza, Brook Lopez, Deandre Ayton, Yanic Konan Niederhauser, Clint Capela
+  toronto-raptors: top 3 Jalen Smith, Charles Bassey, Brook Lopez (changed); in: Charles Bassey, Mohamed Bamba, Joan Beringer, Al Horford; out: Clint Capela, Danny Wolf, Dereck Lively II, Tolu Smith III
+  utah-jazz: top 3 Charles Bassey, Ryan Kalkbrenner, DeAndre Jordan (changed); in: Charles Bassey, DeAndre Jordan, Jericho Sims, Gary Payton II, Jose Alvarado, Thomas Bryant, Joan Beringer, Luka Garza, Brandon Williams; out: Moses Moody, Caleb Martin, Ryan Rollins, Miles McBride, Royce O'Neale, Kris Dunn, Dru Smith, Max Christie, Sam Merrill
+  washington-wizards: top 3 Donte DiVincenzo, Moses Moody, Jalen Smith (changed); in: Kenrich Williams; out: Caleb Martin

@@ -167,9 +167,9 @@ brooklyn-nets,active,Danny Wolf,98616,1642874,PF,22.0,,"Jul 1, 2028",2026-27,294
 brooklyn-nets,active,Danny Wolf,98616,1642874,PF,22.0,,"Jul 1, 2028",2027-28,3081840,salary,False,False
 brooklyn-nets,active,Danny Wolf,98616,1642874,PF,22.0,,"Jul 1, 2028",2028-29,5559640,team_option,False,False
 brooklyn-nets,active,Danny Wolf,98616,1642874,PF,22.0,,"Jul 1, 2028",2029-30,,rfa,False,False
-brooklyn-nets,active,Day'Ron Sharpe,74136,1630549,C,25.0,"Can't trade until Dec 15, 2026",,2026-27,10000000,salary,False,False
-brooklyn-nets,active,Day'Ron Sharpe,74136,1630549,C,25.0,"Can't trade until Dec 15, 2026",,2027-28,10000000,team_option,False,False
-brooklyn-nets,active,Day'Ron Sharpe,74136,1630549,C,25.0,"Can't trade until Dec 15, 2026",,2028-29,,ufa,False,False
+brooklyn-nets,active,Day'Ron Sharpe,74136,1630549,C,25.0,,,2026-27,10000000,salary,False,False
+brooklyn-nets,active,Day'Ron Sharpe,74136,1630549,C,25.0,,,2027-28,10000000,team_option,False,False
+brooklyn-nets,active,Day'Ron Sharpe,74136,1630549,C,25.0,,,2028-29,,ufa,False,False
 brooklyn-nets,active,Drake Powell,98620,1642962,SG,21.0,,"Jul 1, 2028",2026-27,3540600,salary,False,False
 brooklyn-nets,active,Drake Powell,98620,1642962,SG,21.0,,"Jul 1, 2028",2027-28,3709320,salary,False,False
 brooklyn-nets,active,Drake Powell,98620,1642962,SG,21.0,,"Jul 1, 2028",2028-29,6101832,team_option,False,False
@@ -179,6 +179,8 @@ brooklyn-nets,active,Egor Demin,98610,1642856,PG,20.0,,"Jul 1, 2028",2027-28,757
 brooklyn-nets,active,Egor Demin,98610,1642856,PG,20.0,,"Jul 1, 2028",2028-29,9639522,team_option,False,False
 brooklyn-nets,active,Egor Demin,98610,1642856,PG,20.0,,"Jul 1, 2028",2029-30,,rfa,False,False
 brooklyn-nets,active,Grant Nelson,101309,1641761,F,24.0,,,2026-27,,two_way,False,False
+brooklyn-nets,active,Jordan Poole,31587,1629673,SG,27.0,,Now,2026-27,34044642,salary,False,True
+brooklyn-nets,active,Jordan Poole,31587,1629673,SG,27.0,,Now,2027-28,,ufa,False,False
 brooklyn-nets,active,Josh Minott,78156,1631169,SF,24.0,"Can't trade until Jan 15, 2027",,2026-27,4500000,salary,False,False
 brooklyn-nets,active,Josh Minott,78156,1631169,SF,24.0,"Can't trade until Jan 15, 2027",,2027-28,4500000,team_option,False,False
 brooklyn-nets,active,Josh Minott,78156,1631169,SF,24.0,"Can't trade until Jan 15, 2027",,2028-29,,ufa,False,False
@@ -190,29 +192,28 @@ brooklyn-nets,active,Joshua Jefferson,107951,1643538,PF,23.0,,"Jul 1, 2029",2030
 brooklyn-nets,active,Julius Randle,15359,203944,PF,32.0,,,2026-27,33333334,salary,False,False
 brooklyn-nets,active,Julius Randle,15359,203944,PF,32.0,,,2027-28,35802468,player_option,False,False
 brooklyn-nets,active,Julius Randle,15359,203944,PF,32.0,,,2028-29,,ufa,False,False
-brooklyn-nets,active,Keon Ellis,78267,1631165,SG,27.0,"Can't trade until Dec 15, 2026",,2026-27,9000000,salary,False,False
-brooklyn-nets,active,Keon Ellis,78267,1631165,SG,27.0,"Can't trade until Dec 15, 2026",,2027-28,9000000,mutual_option,False,False
-brooklyn-nets,active,Keon Ellis,78267,1631165,SG,27.0,"Can't trade until Dec 15, 2026",,2028-29,,ufa,False,False
-brooklyn-nets,active,Michael Porter Jr.,26980,1629008,SF,28.0,,Now,2026-27,40806150,salary,False,False
-brooklyn-nets,active,Michael Porter Jr.,26980,1629008,SF,28.0,,Now,2027-28,,ufa,False,False
+brooklyn-nets,active,Keon Ellis,78267,1631165,SG,27.0,,,2026-27,9000000,salary,False,False
+brooklyn-nets,active,Keon Ellis,78267,1631165,SG,27.0,,,2027-28,9000000,mutual_option,False,False
+brooklyn-nets,active,Keon Ellis,78267,1631165,SG,27.0,,,2028-29,,ufa,False,False
 brooklyn-nets,active,Mikel Brown Jr.,107925,1643414,SG,20.0,,"Jul 1, 2029",2026-27,8787000,salary,False,False
 brooklyn-nets,active,Mikel Brown Jr.,107925,1643414,SG,20.0,,"Jul 1, 2029",2027-28,9226440,salary,False,False
 brooklyn-nets,active,Mikel Brown Jr.,107925,1643414,SG,20.0,,"Jul 1, 2029",2028-29,9666000,team_option,False,False
 brooklyn-nets,active,Mikel Brown Jr.,107925,1643414,SG,20.0,,"Jul 1, 2029",2029-30,12256488,team_option,False,False
 brooklyn-nets,active,Mikel Brown Jr.,107925,1643414,SG,20.0,,"Jul 1, 2029",2030-31,,rfa,False,False
-brooklyn-nets,active,Moritz Wagner,26991,1629021,C,29.0,"Can't trade until Dec 15, 2026",,2026-27,9000000,salary,False,False
-brooklyn-nets,active,Moritz Wagner,26991,1629021,C,29.0,"Can't trade until Dec 15, 2026",,2027-28,9450000,mutual_option,False,False
-brooklyn-nets,active,Moritz Wagner,26991,1629021,C,29.0,"Can't trade until Dec 15, 2026",,2028-29,,ufa,False,False
+brooklyn-nets,active,Moritz Wagner,26991,1629021,C,29.0,,,2026-27,9000000,salary,False,False
+brooklyn-nets,active,Moritz Wagner,26991,1629021,C,29.0,,,2027-28,9450000,mutual_option,False,False
+brooklyn-nets,active,Moritz Wagner,26991,1629021,C,29.0,,,2028-29,,ufa,False,False
 brooklyn-nets,active,Noah Clowney,82214,1641730,PF,22.0,,Now,2026-27,5414034,salary,False,False
 brooklyn-nets,active,Noah Clowney,82214,1641730,PF,22.0,,Now,2027-28,,rfa,False,False
 brooklyn-nets,active,Nolan Traore,98615,1642849,PG,20.0,,"Jul 1, 2028",2026-27,4002000,salary,False,False
 brooklyn-nets,active,Nolan Traore,98615,1642849,PG,20.0,,"Jul 1, 2028",2027-28,4193040,salary,False,False
 brooklyn-nets,active,Nolan Traore,98615,1642849,PG,20.0,,"Jul 1, 2028",2028-29,6457282,team_option,False,False
 brooklyn-nets,active,Nolan Traore,98615,1642849,PG,20.0,,"Jul 1, 2028",2029-30,,rfa,False,False
-brooklyn-nets,active,Terance Mann,31607,1629611,SG,30.0,,Now,2026-27,15500000,salary,False,False
-brooklyn-nets,active,Terance Mann,31607,1629611,SG,30.0,,Now,2027-28,16000000,salary,False,False
-brooklyn-nets,active,Terance Mann,31607,1629611,SG,30.0,,Now,2028-29,,ufa,False,False
-brooklyn-nets,active,Tyler Bilodeau,108558,,F,22.0,,,2026-27,,two_way,False,False
+brooklyn-nets,active,Trey Murphy III,74124,1630530,SF,26.0,,"Oct 1, 2027",2026-27,27000000,salary,False,False
+brooklyn-nets,active,Trey Murphy III,74124,1630530,SF,26.0,,"Oct 1, 2027",2027-28,29000000,salary,False,False
+brooklyn-nets,active,Trey Murphy III,74124,1630530,SF,26.0,,"Oct 1, 2027",2028-29,31000000,salary,False,False
+brooklyn-nets,active,Trey Murphy III,74124,1630530,SF,26.0,,"Oct 1, 2027",2029-30,,ufa,False,False
+brooklyn-nets,active,Tyler Bilodeau,108558,1643548,F,22.0,,,2026-27,,two_way,False,False
 charlotte-hornets,active,Brandon Miller,82197,1641706,SF,24.0,"Poison pill until Jul 1, 2027",Now,2026-27,15104626,salary,False,False
 charlotte-hornets,active,Brandon Miller,82197,1641706,SF,24.0,"Poison pill until Jul 1, 2027",Now,2027-28,44000000,salary,True,False
 charlotte-hornets,active,Brandon Miller,82197,1641706,SF,24.0,"Poison pill until Jul 1, 2027",Now,2028-29,41201600,salary,True,False
@@ -295,6 +296,9 @@ chicago-bulls,active,Dailyn Swain,107941,1643517,SF,21.0,,"Jul 1, 2029",2027-28,
 chicago-bulls,active,Dailyn Swain,107941,1643517,SF,21.0,,"Jul 1, 2029",2028-29,5461920,team_option,False,False
 chicago-bulls,active,Dailyn Swain,107941,1643517,SF,21.0,,"Jul 1, 2029",2029-30,8373124,team_option,False,False
 chicago-bulls,active,Dailyn Swain,107941,1643517,SF,21.0,,"Jul 1, 2029",2030-31,,rfa,False,False
+chicago-bulls,active,Drew Peterson,85837,1641809,F,27.0,"Can't trade until Mar 13, 2027",,2026-27,1750018,non_guaranteed,False,False
+chicago-bulls,active,Drew Peterson,85837,1641809,F,27.0,"Can't trade until Mar 13, 2027",,2027-28,2756912,team_option,False,False
+chicago-bulls,active,Drew Peterson,85837,1641809,F,27.0,"Can't trade until Mar 13, 2027",,2028-29,,ufa,False,False
 chicago-bulls,active,Isaac Okoro,70647,1630171,SG,26.0,,Now,2026-27,11814814,salary,False,True
 chicago-bulls,active,Isaac Okoro,70647,1630171,SG,26.0,,Now,2027-28,,ufa,False,False
 chicago-bulls,active,Jalen Smith,70652,1630188,C,26.0,,Now,2026-27,9428571,salary,False,False
@@ -317,9 +321,9 @@ chicago-bulls,active,Noa Essengue,98619,1642855,PF,20.0,,"Jul 1, 2028",2026-27,5
 chicago-bulls,active,Noa Essengue,98619,1642855,PF,20.0,,"Jul 1, 2028",2027-28,5972760,salary,False,False
 chicago-bulls,active,Noa Essengue,98619,1642855,PF,20.0,,"Jul 1, 2028",2028-29,8230464,team_option,False,False
 chicago-bulls,active,Noa Essengue,98619,1642855,PF,20.0,,"Jul 1, 2028",2029-30,,rfa,False,False
-chicago-bulls,active,Norman Powell,17874,1626181,SG,33.0,"Can't trade until Dec 15, 2026",,2026-27,21500000,salary,False,False
-chicago-bulls,active,Norman Powell,17874,1626181,SG,33.0,"Can't trade until Dec 15, 2026",,2027-28,22575000,team_option,False,False
-chicago-bulls,active,Norman Powell,17874,1626181,SG,33.0,"Can't trade until Dec 15, 2026",,2028-29,,ufa,False,False
+chicago-bulls,active,Norman Powell,17874,1626181,SG,33.0,,,2026-27,21500000,salary,False,False
+chicago-bulls,active,Norman Powell,17874,1626181,SG,33.0,,,2027-28,22575000,team_option,False,False
+chicago-bulls,active,Norman Powell,17874,1626181,SG,33.0,,,2028-29,,ufa,False,False
 chicago-bulls,active,Patrick Williams,70646,1630172,PF,25.0,,"Jul 6, 2027",2026-27,18000000,salary,False,False
 chicago-bulls,active,Patrick Williams,70646,1630172,PF,25.0,,"Jul 6, 2027",2027-28,18000000,salary,False,False
 chicago-bulls,active,Patrick Williams,70646,1630172,PF,25.0,,"Jul 6, 2027",2028-29,18000000,player_option,False,False
@@ -341,7 +345,7 @@ cleveland-cavaliers,active,Donovan Mitchell,23608,1628378,SG,30.0,,Now,2028-29,6
 cleveland-cavaliers,active,Donovan Mitchell,23608,1628378,SG,30.0,,Now,2029-30,71456000,salary,True,False
 cleveland-cavaliers,active,Donovan Mitchell,23608,1628378,SG,30.0,,Now,2030-31,76384000,player_option,True,False
 cleveland-cavaliers,active,Donovan Mitchell,23608,1628378,SG,30.0,,Now,2031-32,,ufa,False,False
-cleveland-cavaliers,active,Ernest Udeh Jr.,108828,,C,23.0,,,2026-27,,two_way,False,False
+cleveland-cavaliers,active,Ernest Udeh Jr.,108828,1643640,C,23.0,,,2026-27,,two_way,False,False
 cleveland-cavaliers,active,Evan Mobley,74110,1630596,PF,25.0,,"Jul 22, 2027",2026-27,50105628,salary,False,False
 cleveland-cavaliers,active,Evan Mobley,74110,1630596,PF,25.0,,"Jul 22, 2027",2027-28,53817156,salary,False,False
 cleveland-cavaliers,active,Evan Mobley,74110,1630596,PF,25.0,,"Jul 22, 2027",2028-29,57528684,salary,False,False
@@ -1102,14 +1106,13 @@ memphis-grizzlies,active,Karim Lopez,107927,1643510,PF,19.0,,"Jul 1, 2029",2029-
 memphis-grizzlies,active,Karim Lopez,107927,1643510,PF,19.0,,"Jul 1, 2029",2030-31,,rfa,False,False
 memphis-grizzlies,active,Kris Murray,82275,1631200,PF,26.0,,,2026-27,5315004,salary,False,False
 memphis-grizzlies,active,Kris Murray,82275,1631200,PF,26.0,,,2027-28,,rfa,False,False
-memphis-grizzlies,active,Lawson Lovering,101064,1643133,C,23.0,"Can't trade until Feb 27, 2027",,2026-27,125581,salary,False,False
 memphis-grizzlies,active,Olivier-Maxence Prosper,84439,1641765,PF,24.0,,,2026-27,2497812,salary,False,False
 memphis-grizzlies,active,Olivier-Maxence Prosper,84439,1641765,PF,24.0,,,2027-28,,ufa,False,False
-memphis-grizzlies,active,Quinten Post,93959,1642366,C,26.0,"Can't trade until Dec 15, 2026","Jul 8, 2028",2026-27,9000000,salary,False,True
-memphis-grizzlies,active,Quinten Post,93959,1642366,C,26.0,"Can't trade until Dec 15, 2026","Jul 8, 2028",2027-28,8550000,non_guaranteed,False,True
-memphis-grizzlies,active,Quinten Post,93959,1642366,C,26.0,"Can't trade until Dec 15, 2026","Jul 8, 2028",2028-29,8550000,team_option,False,True
-memphis-grizzlies,active,Quinten Post,93959,1642366,C,26.0,"Can't trade until Dec 15, 2026","Jul 8, 2028",2029-30,,ufa,False,False
-memphis-grizzlies,active,Richie Saunders,108430,,G,25.0,"Can't trade until Dec 7, 2026",,2026-27,,two_way,False,False
+memphis-grizzlies,active,Quinten Post,93959,1642366,C,26.0,,"Jul 8, 2028",2026-27,9000000,salary,False,True
+memphis-grizzlies,active,Quinten Post,93959,1642366,C,26.0,,"Jul 8, 2028",2027-28,8550000,non_guaranteed,False,True
+memphis-grizzlies,active,Quinten Post,93959,1642366,C,26.0,,"Jul 8, 2028",2028-29,8550000,team_option,False,True
+memphis-grizzlies,active,Quinten Post,93959,1642366,C,26.0,,"Jul 8, 2028",2029-30,,ufa,False,False
+memphis-grizzlies,active,Richie Saunders,108430,,G,25.0,,,2026-27,,two_way,False,False
 memphis-grizzlies,active,Scotty Pippen Jr.,78256,1630590,PG,26.0,,Now,2026-27,2461462,salary,False,False
 memphis-grizzlies,active,Scotty Pippen Jr.,78256,1630590,PG,26.0,,Now,2027-28,2789215,team_option,False,False
 memphis-grizzlies,active,Scotty Pippen Jr.,78256,1630590,PG,26.0,,Now,2028-29,,ufa,False,False
@@ -1126,6 +1129,7 @@ memphis-grizzlies,dead,Cole Anthony,70657,1630175,PG,,,,2027-28,3700000,salary,F
 memphis-grizzlies,dead,D'Angelo Russell,17830,1626156,PG,,,,2026-27,5969250,salary,False,False
 memphis-grizzlies,dead,Jordan Hawkins,82208,1641722,SG,,,,2026-27,6343013,salary,False,False
 memphis-grizzlies,dead,Kentavious Caldwell-Pope,13321,203484,SG,,,,2026-27,17744971,salary,False,False
+memphis-grizzlies,dead,Lawson Lovering,101064,1643133,C,,,,2026-27,125581,salary,False,False
 memphis-grizzlies,dead,Mamadi Diakite,70766,,PF,,,,2026-27,464050,salary,False,False
 memphis-grizzlies,dead,Micah Peavy,98645,1642877,SF,,,,2026-27,2150917,salary,False,False
 memphis-grizzlies,dead,Walter Clayton Jr.,98613,1642383,PG,,,,2026-27,4190520,salary,False,False
@@ -1364,15 +1368,15 @@ minnesota-timberwolves,roster_charge,Incomplete Roster Charge,,,,,,,2029-30,1421
 minnesota-timberwolves,roster_charge,Incomplete Roster Charge,,,,,,,2030-31,18236955,salary,False,False
 new-orleans-pelicans,active,AJ Johnson,92952,1642358,SG,22.0,,"Jul 1, 2027",2026-27,3237120,salary,False,False
 new-orleans-pelicans,active,AJ Johnson,92952,1642358,SG,22.0,,"Jul 1, 2027",2027-28,,ufa,False,False
-new-orleans-pelicans,active,Bennedict Mathurin,78115,1631097,SG,24.0,"Can't trade until Dec 15, 2026",,2026-27,7500000,salary,False,False
-new-orleans-pelicans,active,Bennedict Mathurin,78115,1631097,SG,24.0,"Can't trade until Dec 15, 2026",,2027-28,7875000,player_option,False,False
-new-orleans-pelicans,active,Bennedict Mathurin,78115,1631097,SG,24.0,"Can't trade until Dec 15, 2026",,2028-29,,ufa,False,False
+new-orleans-pelicans,active,Bennedict Mathurin,78115,1631097,SG,24.0,,,2026-27,7500000,salary,False,False
+new-orleans-pelicans,active,Bennedict Mathurin,78115,1631097,SG,24.0,,,2027-28,7875000,player_option,False,False
+new-orleans-pelicans,active,Bennedict Mathurin,78115,1631097,SG,24.0,,,2028-29,,ufa,False,False
 new-orleans-pelicans,active,Bryce McGowens,78140,1631121,SG,24.0,,"Feb 20, 2027",2026-27,2584539,salary,False,False
 new-orleans-pelicans,active,Bryce McGowens,78140,1631121,SG,24.0,,"Feb 20, 2027",2027-28,2934742,team_option,False,False
 new-orleans-pelicans,active,Bryce McGowens,78140,1631121,SG,24.0,,"Feb 20, 2027",2028-29,,ufa,False,False
-new-orleans-pelicans,active,DeAndre Jordan,6117,201599,C,38.0,"Can't trade until Dec 15, 2026",,2026-27,3876529,salary,False,False
-new-orleans-pelicans,active,DeAndre Jordan,6117,201599,C,38.0,"Can't trade until Dec 15, 2026",,2027-28,4070355,salary,False,False
-new-orleans-pelicans,active,DeAndre Jordan,6117,201599,C,38.0,"Can't trade until Dec 15, 2026",,2028-29,,ufa,False,False
+new-orleans-pelicans,active,DeAndre Jordan,6117,201599,C,38.0,,,2026-27,3876529,salary,False,False
+new-orleans-pelicans,active,DeAndre Jordan,6117,201599,C,38.0,,,2027-28,4070355,salary,False,False
+new-orleans-pelicans,active,DeAndre Jordan,6117,201599,C,38.0,,,2028-29,,ufa,False,False
 new-orleans-pelicans,active,Derik Queen,98607,1642852,C,22.0,,"Jul 1, 2028",2026-27,5416080,salary,False,False
 new-orleans-pelicans,active,Derik Queen,98607,1642852,C,22.0,,"Jul 1, 2028",2027-28,5673840,salary,False,False
 new-orleans-pelicans,active,Derik Queen,98607,1642852,C,22.0,,"Jul 1, 2028",2028-29,8107918,team_option,False,False
@@ -1390,22 +1394,21 @@ new-orleans-pelicans,active,Jeremiah Fears,98603,1642847,PG,20.0,,"Jul 1, 2028",
 new-orleans-pelicans,active,Jeremiah Fears,98603,1642847,PG,20.0,,"Jul 1, 2028",2027-28,8271960,salary,False,False
 new-orleans-pelicans,active,Jeremiah Fears,98603,1642847,PG,20.0,,"Jul 1, 2028",2028-29,10505389,team_option,False,False
 new-orleans-pelicans,active,Jeremiah Fears,98603,1642847,PG,20.0,,"Jul 1, 2028",2029-30,,rfa,False,False
-new-orleans-pelicans,active,Jordan Poole,31587,1629673,SG,27.0,,Now,2026-27,34044642,salary,False,True
-new-orleans-pelicans,active,Jordan Poole,31587,1629673,SG,27.0,,Now,2027-28,,ufa,False,False
 new-orleans-pelicans,active,Julian Reese,101322,1642882,F,23.0,,,2026-27,,two_way,False,False
 new-orleans-pelicans,active,Karlo Matkovic,78144,1631255,PF,25.0,,Now,2026-27,2296271,salary,False,False
 new-orleans-pelicans,active,Karlo Matkovic,78144,1631255,PF,25.0,,Now,2027-28,,rfa,False,False
 new-orleans-pelicans,active,Malik Dia,109941,1643738,F,22.0,,,2026-27,,two_way,False,False
+new-orleans-pelicans,active,Michael Porter Jr.,26980,1629008,SF,28.0,,Now,2026-27,40806150,salary,False,False
+new-orleans-pelicans,active,Michael Porter Jr.,26980,1629008,SF,28.0,,Now,2027-28,,ufa,False,False
 new-orleans-pelicans,active,Saddiq Bey,70661,1630180,SF,27.0,"Can't trade until Mar 17, 2027",Now,2026-27,6557080,salary,False,True
 new-orleans-pelicans,active,Saddiq Bey,70661,1630180,SF,27.0,"Can't trade until Mar 17, 2027",Now,2027-28,20108695,salary,False,False
 new-orleans-pelicans,active,Saddiq Bey,70661,1630180,SF,27.0,"Can't trade until Mar 17, 2027",Now,2028-29,18500000,salary,False,False
 new-orleans-pelicans,active,Saddiq Bey,70661,1630180,SF,27.0,"Can't trade until Mar 17, 2027",Now,2029-30,16891305,salary,False,False
-new-orleans-pelicans,active,Trendon Watford,74232,1630570,PF,26.0,"Can't trade until Dec 15, 2026",,2026-27,2449421,non_guaranteed,False,False
-new-orleans-pelicans,active,Trendon Watford,74232,1630570,PF,26.0,"Can't trade until Dec 15, 2026",,2027-28,,ufa,False,False
-new-orleans-pelicans,active,Trey Murphy III,74124,1630530,SF,26.0,,"Oct 1, 2027",2026-27,27000000,salary,False,False
-new-orleans-pelicans,active,Trey Murphy III,74124,1630530,SF,26.0,,"Oct 1, 2027",2027-28,29000000,salary,False,False
-new-orleans-pelicans,active,Trey Murphy III,74124,1630530,SF,26.0,,"Oct 1, 2027",2028-29,31000000,salary,False,False
-new-orleans-pelicans,active,Trey Murphy III,74124,1630530,SF,26.0,,"Oct 1, 2027",2029-30,,ufa,False,False
+new-orleans-pelicans,active,Terance Mann,31607,1629611,SG,30.0,,Now,2026-27,15500000,salary,False,False
+new-orleans-pelicans,active,Terance Mann,31607,1629611,SG,30.0,,Now,2027-28,16000000,salary,False,False
+new-orleans-pelicans,active,Terance Mann,31607,1629611,SG,30.0,,Now,2028-29,,ufa,False,False
+new-orleans-pelicans,active,Trendon Watford,74232,1630570,PF,26.0,,,2026-27,2449421,non_guaranteed,False,False
+new-orleans-pelicans,active,Trendon Watford,74232,1630570,PF,26.0,,,2027-28,,ufa,False,False
 new-orleans-pelicans,active,Yves Missi,91761,1642274,C,22.0,,"Jul 1, 2027",2026-27,3512760,salary,False,False
 new-orleans-pelicans,active,Yves Missi,91761,1642274,C,22.0,,"Jul 1, 2027",2027-28,5595827,salary,False,False
 new-orleans-pelicans,active,Yves Missi,91761,1642274,C,22.0,,"Jul 1, 2027",2028-29,,rfa,False,False
@@ -1438,10 +1441,11 @@ new-orleans-pelicans,cap_hold,Willy Hernangomez,17863,,C,32.0,,,2027-28,,ufa,Fal
 new-orleans-pelicans,cap_hold,Willy Hernangomez,17863,,C,32.0,,,2028-29,,ufa,False,False
 new-orleans-pelicans,cap_hold,Willy Hernangomez,17863,,C,32.0,,,2029-30,,ufa,False,False
 new-orleans-pelicans,cap_hold,Willy Hernangomez,17863,,C,32.0,,,2030-31,,ufa,False,False
+new-orleans-pelicans,cap_hold,Willy Hernangomez,17863,,C,32.0,,,2031-32,,ufa,False,False
 new-orleans-pelicans,cap_hold,Willy Hernangomez,17863,,C,32.0,,,2032-33,,ufa,False,False
 new-orleans-pelicans,cap_hold,Willy Hernangomez,17863,,C,32.0,,,2033-34,,ufa,False,False
 new-orleans-pelicans,dead,Taj Gibson,6278,201959,C,,,,2026-27,148828,salary,False,False
-new-orleans-pelicans,roster_charge,Incomplete Roster Charge,,,,,,,2028-29,10526383,salary,False,False
+new-orleans-pelicans,roster_charge,Incomplete Roster Charge,,,,,,,2028-29,12030152,salary,False,False
 new-orleans-pelicans,roster_charge,Incomplete Roster Charge,,,,,,,2029-30,15789570,salary,False,False
 new-orleans-pelicans,roster_charge,Incomplete Roster Charge,,,,,,,2030-31,19894860,salary,False,False
 new-york-knicks,active,Andre Drummond,10817,203083,C,33.0,"Can't trade until Dec 15, 2026",,2026-27,2449421,salary,False,False
@@ -1917,11 +1921,11 @@ sacramento-kings,active,Alex Karaban,91783,1642284,SF,24.0,,"Jul 1, 2029",2027-2
 sacramento-kings,active,Alex Karaban,91783,1642284,SF,24.0,,"Jul 1, 2029",2028-29,3243120,team_option,False,False
 sacramento-kings,active,Alex Karaban,91783,1642284,SF,24.0,,"Jul 1, 2029",2029-30,5853832,team_option,False,False
 sacramento-kings,active,Alex Karaban,91783,1642284,SF,24.0,,"Jul 1, 2029",2030-31,,rfa,False,False
-sacramento-kings,active,Ben Simmons,20206,,PG,30.0,"Can't trade until Dec 15, 2026",,2026-27,2449421,non_guaranteed,False,False
-sacramento-kings,active,Ben Simmons,20206,,PG,30.0,"Can't trade until Dec 15, 2026",,2027-28,,ufa,False,False
-sacramento-kings,active,Daeqwon Plowden,79950,1631342,SG,28.0,"Can't trade until Dec 15, 2026",,2026-27,2449421,salary,False,False
-sacramento-kings,active,Daeqwon Plowden,79950,1631342,SG,28.0,"Can't trade until Dec 15, 2026",,2027-28,2664401,team_option,False,False
-sacramento-kings,active,Daeqwon Plowden,79950,1631342,SG,28.0,"Can't trade until Dec 15, 2026",,2028-29,,ufa,False,False
+sacramento-kings,active,Ben Simmons,20206,,PG,30.0,,,2026-27,2449421,non_guaranteed,False,False
+sacramento-kings,active,Ben Simmons,20206,,PG,30.0,,,2027-28,,ufa,False,False
+sacramento-kings,active,Daeqwon Plowden,79950,1631342,SG,28.0,,,2026-27,2449421,salary,False,False
+sacramento-kings,active,Daeqwon Plowden,79950,1631342,SG,28.0,,,2027-28,2664401,team_option,False,False
+sacramento-kings,active,Daeqwon Plowden,79950,1631342,SG,28.0,,,2028-29,,ufa,False,False
 sacramento-kings,active,Darius Acuff Jr.,107922,1643411,PG,20.0,,"Jul 1, 2029",2026-27,8021640,salary,False,False
 sacramento-kings,active,Darius Acuff Jr.,107922,1643411,PG,20.0,,"Jul 1, 2029",2027-28,8422920,salary,False,False
 sacramento-kings,active,Darius Acuff Jr.,107922,1643411,PG,20.0,,"Jul 1, 2029",2028-29,8823600,team_option,False,False
@@ -1954,8 +1958,6 @@ sacramento-kings,active,Leaky Black,85398,1641778,SF,27.0,,,2026-27,,two_way,Fal
 sacramento-kings,active,Malik Monk,23606,1628370,SG,28.0,,Now,2026-27,20190035,non_guaranteed,False,False
 sacramento-kings,active,Malik Monk,23606,1628370,SG,28.0,,Now,2027-28,21582451,player_option,False,False
 sacramento-kings,active,Malik Monk,23606,1628370,SG,28.0,,Now,2028-29,,ufa,False,False
-sacramento-kings,active,Mason Plumlee,13335,203486,C,36.0,"Can't trade until Feb 11, 2027",,2026-27,2139724,non_guaranteed,False,False
-sacramento-kings,active,Mason Plumlee,13335,203486,C,36.0,"Can't trade until Feb 11, 2027",,2027-28,,ufa,False,False
 sacramento-kings,active,Maxime Raynaud,98635,1642875,C,23.0,,"Jul 2, 2027",2026-27,2150918,salary,False,False
 sacramento-kings,active,Maxime Raynaud,98635,1642875,C,23.0,,"Jul 2, 2027",2027-28,2525901,team_option,False,False
 sacramento-kings,active,Maxime Raynaud,98635,1642875,C,23.0,,"Jul 2, 2027",2028-29,,rfa,False,False
@@ -1992,6 +1994,7 @@ sacramento-kings,cap_hold,Russell Westbrook,6141,201566,PG,38.0,,,2026-27,,ufa,F
 sacramento-kings,dead,DeMar DeRozan,6327,201942,SF,,,,2026-27,3333333,salary,False,False
 sacramento-kings,dead,DeMar DeRozan,6327,201942,SF,,,,2027-28,3333333,salary,False,False
 sacramento-kings,dead,DeMar DeRozan,6327,201942,SF,,,,2028-29,3333333,salary,False,False
+sacramento-kings,dead,Mason Plumlee,13335,203486,C,,,,2026-27,646088,salary,False,False
 sacramento-kings,roster_charge,Incomplete Roster Charge,,,,,,,2027-28,2864322,salary,False,False
 sacramento-kings,roster_charge,Incomplete Roster Charge,,,,,,,2028-29,10526383,salary,False,False
 sacramento-kings,roster_charge,Incomplete Roster Charge,,,,,,,2029-30,14210613,salary,False,False
@@ -2155,19 +2158,19 @@ utah-jazz,active,Jaren Jackson Jr.,26970,1628991,PF,27.0,,2028-29,2027-28,505000
 utah-jazz,active,Jaren Jackson Jr.,26970,1628991,PF,27.0,,2028-29,2028-29,52000000,salary,False,False
 utah-jazz,active,Jaren Jackson Jr.,26970,1628991,PF,27.0,,2028-29,2029-30,53500000,player_option,False,False
 utah-jazz,active,Jaren Jackson Jr.,26970,1628991,PF,27.0,,2028-29,2030-31,,ufa,False,False
-utah-jazz,active,Jaxson Hayes,31565,1629637,C,26.0,"Can't trade until Dec 15, 2026",,2026-27,6000000,salary,False,False
-utah-jazz,active,Jaxson Hayes,31565,1629637,C,26.0,"Can't trade until Dec 15, 2026",,2027-28,6000000,team_option,False,False
-utah-jazz,active,Jaxson Hayes,31565,1629637,C,26.0,"Can't trade until Dec 15, 2026",,2028-29,,ufa,False,False
+utah-jazz,active,Jaxson Hayes,31565,1629637,C,26.0,,,2026-27,6000000,salary,False,False
+utah-jazz,active,Jaxson Hayes,31565,1629637,C,26.0,,,2027-28,6000000,team_option,False,False
+utah-jazz,active,Jaxson Hayes,31565,1629637,C,26.0,,,2028-29,,ufa,False,False
 utah-jazz,active,Jonas Aidoo,101308,1643265,C,24.0,"Can't trade until Dec 17, 2026",,2026-27,,two_way,False,False
 utah-jazz,active,Jonas Aidoo,101308,1643265,C,24.0,"Can't trade until Dec 17, 2026",,2027-28,,two_way,False,False
 utah-jazz,active,Josh Green,70660,1630182,SG,26.0,,Now,2026-27,14679012,salary,False,False
 utah-jazz,active,Josh Green,70660,1630182,SG,26.0,,Now,2027-28,,ufa,False,False
-utah-jazz,active,Josh Okogie,26986,1629006,SG,28.0,"Can't trade until Dec 15, 2026",,2026-27,6000000,salary,False,False
-utah-jazz,active,Josh Okogie,26986,1629006,SG,28.0,"Can't trade until Dec 15, 2026",,2027-28,6000000,team_option,False,False
-utah-jazz,active,Josh Okogie,26986,1629006,SG,28.0,"Can't trade until Dec 15, 2026",,2028-29,,ufa,False,False
-utah-jazz,active,Jusuf Nurkic,15368,203994,C,32.0,"Can't trade until Dec 15, 2026",,2026-27,11458333,salary,False,False
-utah-jazz,active,Jusuf Nurkic,15368,203994,C,32.0,"Can't trade until Dec 15, 2026",,2027-28,10541667,salary,False,False
-utah-jazz,active,Jusuf Nurkic,15368,203994,C,32.0,"Can't trade until Dec 15, 2026",,2028-29,,ufa,False,False
+utah-jazz,active,Josh Okogie,26986,1629006,SG,28.0,,,2026-27,6000000,salary,False,False
+utah-jazz,active,Josh Okogie,26986,1629006,SG,28.0,,,2027-28,6000000,team_option,False,False
+utah-jazz,active,Josh Okogie,26986,1629006,SG,28.0,,,2028-29,,ufa,False,False
+utah-jazz,active,Jusuf Nurkic,15368,203994,C,32.0,,,2026-27,11458333,salary,False,False
+utah-jazz,active,Jusuf Nurkic,15368,203994,C,32.0,,,2027-28,10541667,salary,False,False
+utah-jazz,active,Jusuf Nurkic,15368,203994,C,32.0,,,2028-29,,ufa,False,False
 utah-jazz,active,Keyonte George,82209,1641718,SG,23.0,"Poison pill until Jul 1, 2027",Now,2026-27,6563925,salary,False,False
 utah-jazz,active,Keyonte George,82209,1641718,SG,23.0,"Poison pill until Jul 1, 2027",Now,2027-28,28703704,salary,False,True
 utah-jazz,active,Keyonte George,82209,1641718,SG,23.0,"Poison pill until Jul 1, 2027",Now,2028-29,29851852,salary,False,True
@@ -2183,9 +2186,9 @@ utah-jazz,active,Lauri Markkanen,23602,1628374,SF,29.0,,"Aug 7, 2027",2026-27,46
 utah-jazz,active,Lauri Markkanen,23602,1628374,SF,29.0,,"Aug 7, 2027",2027-28,49824681,salary,False,False
 utah-jazz,active,Lauri Markkanen,23602,1628374,SF,29.0,,"Aug 7, 2027",2028-29,53536209,salary,False,False
 utah-jazz,active,Lauri Markkanen,23602,1628374,SF,29.0,,"Aug 7, 2027",2029-30,,ufa,False,False
-utah-jazz,active,Mohamed Bamba,26972,1628964,C,28.0,"Can't trade until Dec 15, 2026",,2026-27,3506659,non_guaranteed,False,False
-utah-jazz,active,Mohamed Bamba,26972,1628964,C,28.0,"Can't trade until Dec 15, 2026",,2027-28,3700320,team_option,False,False
-utah-jazz,active,Mohamed Bamba,26972,1628964,C,28.0,"Can't trade until Dec 15, 2026",,2028-29,,ufa,False,False
+utah-jazz,active,Mohamed Bamba,26972,1628964,C,28.0,,,2026-27,3506659,non_guaranteed,False,False
+utah-jazz,active,Mohamed Bamba,26972,1628964,C,28.0,,,2027-28,3700320,team_option,False,False
+utah-jazz,active,Mohamed Bamba,26972,1628964,C,28.0,,,2028-29,,ufa,False,False
 utah-jazz,active,Sviatoslav Mykhailiuk,27013,1629004,SG,29.0,,Now,2026-27,3850000,non_guaranteed,False,False
 utah-jazz,active,Sviatoslav Mykhailiuk,27013,1629004,SG,29.0,,Now,2027-28,4025000,team_option,False,False
 utah-jazz,active,Sviatoslav Mykhailiuk,27013,1629004,SG,29.0,,Now,2028-29,,ufa,False,False
@@ -2205,8 +2208,8 @@ washington-wizards,active,Alex Sarr,91734,1642259,C,21.0,,"Jul 1, 2027",2028-29,
 washington-wizards,active,Anthony Davis,10809,203076,PF,33.0,,Now,2026-27,58456566,salary,False,False
 washington-wizards,active,Anthony Davis,10809,203076,PF,33.0,,Now,2027-28,62786682,player_option,False,False
 washington-wizards,active,Anthony Davis,10809,203076,PF,33.0,,Now,2028-29,,ufa,False,False
-washington-wizards,active,Anthony Gill,70741,1630264,PF,34.0,"Can't trade until Dec 15, 2026",,2026-27,2449421,non_guaranteed,False,False
-washington-wizards,active,Anthony Gill,70741,1630264,PF,34.0,"Can't trade until Dec 15, 2026",,2027-28,,ufa,False,False
+washington-wizards,active,Anthony Gill,70741,1630264,PF,34.0,,,2026-27,2449421,non_guaranteed,False,False
+washington-wizards,active,Anthony Gill,70741,1630264,PF,34.0,,,2027-28,,ufa,False,False
 washington-wizards,active,Bilal Coulibaly,82317,1641731,SF,22.0,,Now,2026-27,9240012,salary,False,False
 washington-wizards,active,Bilal Coulibaly,82317,1641731,SF,22.0,,Now,2027-28,,rfa,False,False
 washington-wizards,active,Bub Carrington,91766,1642267,PG,21.0,,"Jul 1, 2027",2026-27,4900560,salary,False,False
@@ -2216,22 +2219,23 @@ washington-wizards,active,Deandre Ayton,26967,1629028,C,28.0,,,2026-27,8104000,s
 washington-wizards,active,Deandre Ayton,26967,1629028,C,28.0,,,2027-28,,ufa,False,False
 washington-wizards,active,Felix Okpara,108435,1643590,C,22.0,,,2026-27,,two_way,False,False
 washington-wizards,active,Jamir Watkins,99257,1642364,G,25.0,,,2026-27,,two_way,False,False
+washington-wizards,active,John Ukomadu,101186,1642578,F,25.0,"Can't trade until Jan 7, 2027",,2026-27,,two_way,False,False
+washington-wizards,active,John Ukomadu,101186,1642578,F,25.0,"Can't trade until Jan 7, 2027",,2027-28,,two_way,False,False
 washington-wizards,active,Justin Champagnie,74240,1630551,SF,25.0,,,2026-27,2667944,non_guaranteed,False,False
 washington-wizards,active,Justin Champagnie,74240,1630551,SF,25.0,,,2027-28,3005085,team_option,False,False
 washington-wizards,active,Justin Champagnie,74240,1630551,SF,25.0,,,2028-29,,ufa,False,False
-washington-wizards,active,Khris Middleton,10864,203114,SF,35.0,"Can't trade until Dec 15, 2026","Jul 8, 2028",2026-27,5591122,salary,False,False
-washington-wizards,active,Khris Middleton,10864,203114,SF,35.0,"Can't trade until Dec 15, 2026","Jul 8, 2028",2027-28,5870678,non_guaranteed,False,False
-washington-wizards,active,Khris Middleton,10864,203114,SF,35.0,"Can't trade until Dec 15, 2026","Jul 8, 2028",2028-29,6150234,non_guaranteed,False,False
-washington-wizards,active,Khris Middleton,10864,203114,SF,35.0,"Can't trade until Dec 15, 2026","Jul 8, 2028",2029-30,,ufa,False,False
+washington-wizards,active,Khris Middleton,10864,203114,SF,35.0,,"Jul 8, 2028",2026-27,5591122,salary,False,False
+washington-wizards,active,Khris Middleton,10864,203114,SF,35.0,,"Jul 8, 2028",2027-28,5870678,non_guaranteed,False,False
+washington-wizards,active,Khris Middleton,10864,203114,SF,35.0,,"Jul 8, 2028",2028-29,6150234,non_guaranteed,False,False
+washington-wizards,active,Khris Middleton,10864,203114,SF,35.0,,"Jul 8, 2028",2029-30,,ufa,False,False
 washington-wizards,active,Kyshawn George,91765,1642273,SG,23.0,,"Jul 1, 2027",2026-27,3108000,salary,False,False
 washington-wizards,active,Kyshawn George,91765,1642273,SG,23.0,,"Jul 1, 2027",2027-28,5435892,salary,False,False
 washington-wizards,active,Kyshawn George,91765,1642273,SG,23.0,,"Jul 1, 2027",2028-29,,rfa,False,False
-washington-wizards,active,Reece Beekman,94484,1641736,PG,25.0,,,2026-27,,two_way,False,False
-washington-wizards,active,Trae Young,26971,1629027,PG,28.0,"Can't trade until Dec 15, 2026",2028-29,2026-27,49488300,salary,False,False
-washington-wizards,active,Trae Young,26971,1629027,PG,28.0,"Can't trade until Dec 15, 2026",2028-29,2027-28,50478066,salary,False,False
-washington-wizards,active,Trae Young,26971,1629027,PG,28.0,"Can't trade until Dec 15, 2026",2028-29,2028-29,54437130,salary,False,False
-washington-wizards,active,Trae Young,26971,1629027,PG,28.0,"Can't trade until Dec 15, 2026",2028-29,2029-30,58396194,player_option,False,False
-washington-wizards,active,Trae Young,26971,1629027,PG,28.0,"Can't trade until Dec 15, 2026",2028-29,2030-31,,ufa,False,False
+washington-wizards,active,Trae Young,26971,1629027,PG,28.0,,2028-29,2026-27,49488300,salary,False,False
+washington-wizards,active,Trae Young,26971,1629027,PG,28.0,,2028-29,2027-28,50478066,salary,False,False
+washington-wizards,active,Trae Young,26971,1629027,PG,28.0,,2028-29,2028-29,54437130,salary,False,False
+washington-wizards,active,Trae Young,26971,1629027,PG,28.0,,2028-29,2029-30,58396194,player_option,False,False
+washington-wizards,active,Trae Young,26971,1629027,PG,28.0,,2028-29,2030-31,,ufa,False,False
 washington-wizards,active,Tre Johnson,98601,1642848,SG,20.0,,"Jul 1, 2028",2026-27,8649600,salary,False,False
 washington-wizards,active,Tre Johnson,98601,1642848,SG,20.0,,"Jul 1, 2028",2027-28,9061680,salary,False,False
 washington-wizards,active,Tre Johnson,98601,1642848,SG,20.0,,"Jul 1, 2028",2028-29,11490211,team_option,False,False
