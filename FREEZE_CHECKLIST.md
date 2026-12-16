@@ -1,6 +1,6 @@
 # Freeze-day checklist: Friday, January 15, 2027
 
-The rules are in the freeze specification (project doc `freeze-spec-2027-01.md`, v2.2). This is checklist v2: archive, verification and the restore test now come **before** publication.
+The rules are in the freeze specification (project doc `freeze-spec-2027-01.md`, v2.3). This is checklist v2: archive, verification and the restore test now come **before** publication.
 
 - Work in the morning, before the first Jan 15 game.
 - Run the commands from `~/Documents/NBA Fit Finder/nba-team-fit-finder` with the venv active.
@@ -15,6 +15,12 @@ The rules are in the freeze specification (project doc `freeze-spec-2027-01.md`,
   - Delete the folder it names when you're done.
 - [ ] Claude has Owen's OK for the freeze refresh requests to NBA.com (the same ~21 as a normal refresh).
 - [ ] **By Jan 8: team postures final.** Refresh (with Owen's OK for the NBA.com requests), read the 30 postures `src.league_budgets` prints, and settle `data/manual/team_posture.csv`. Every override keeps a dated source in its note. After Jan 8 the file isn't changed, on freeze day included.
+
+- [ ] **At the Jan 8 refresh: recently traded players reconciled** (h7z4). In the NBA.com transactions log, find every trade officially dated Nov 14 or later (anything whose two-month no-aggregation window can still be open on Jan 15). For each player received, check that `data/manual/recent_trades.csv` has the right row:
+  - columns: `player_name, team_slug, acquired, via, verified, note`;
+  - `via` is `matching`, `exception` or `cap_room`; `verified` is `yes` only with a source for the method in the note (unverified cap room is treated as restricted);
+  - no player missing, no duplicate row for the same team, a later trade of the same player added as a new row.
+  - Then rebuild offline and read the QA section "Recently traded players": nothing in "Not on the listed team any more" that isn't explained, and 0 violations.
 
 ## 1. Start clean on main
 
@@ -47,6 +53,7 @@ python -m src.refresh --download
 
 - **Rule:** every transaction officially dated Jan 14 or earlier is in the snapshot, and nothing dated Jan 15 or later is.
 - Fix anything by hand and log each correction in `data/manual/freeze_roster_log.csv`, with these columns: `date, team, player, change, reason`.
+- Any trade dated Jan 8 to Jan 14 also goes into `data/manual/recent_trades.csv` (h7z4), with a dated, sourced note.
 - If anything changed, rebuild offline:
 ```
 python -m src.refresh

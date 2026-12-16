@@ -11,8 +11,9 @@ Packages the app already flags (unverified roster count, a roster it can't fit) 
 counted separately as **flagged**, not as violations. Acceptance target before the
 January freeze: zero violations.
 
-Sections: data integrity, trade rules (both teams), draft picks (including an independent
-Stepien check), rotation minutes, rankings sanity.
+Sections: data integrity, trade rules (both teams), recently traded players (h7z4: the
+2-month no-aggregation rule, dates re-derived here from the CBA text), draft picks
+(including an independent Stepien check), rotation minutes, rankings sanity.
 """
 from __future__ import annotations
 
@@ -24,7 +25,7 @@ from datetime import date, datetime
 import numpy as np
 import pandas as pd
 
-from src.data_ingestion import PROCESSED_DIR
+from src.data_ingestion import PROCESSED_DIR, PROJECT_ROOT
 
 SEASON = "2026-27"
 DEADLINE = date(2027, 2, 11)
@@ -35,6 +36,64 @@ EXPANDED, ALLOWANCE = 9_096_000, 250_000
 OFFSEASON = date(2026, 7, 1)
 MAX_ROSTER = 15
 FIRST_YEAR, LAST_YEAR = 2027, 2033
+MANUAL = PROJECT_ROOT / "data" / "manual"
+
+
+# --- h7z4: the no-aggregation rule, re-derived from the CBA text ------------------------------
+# Art. VII, Sec. 6(j)(4)(i): a contract acquired pursuant to an Exception can't be aggregated
+# for two months (Nov 20 -> Jan 20 in the CBA's own example); acquired on or before Dec 16 of
+# the cap year, it may be aggregated again from the day before the trade deadline. Cap room
+# is not an Exception. Written again here, not imported from src.cap_rules.
+
+def qa_no_aggregate_until(acquired: date, via: str, verified: str) -> date | None:
+    if via == "cap_room" and str(verified).strip().lower() == "yes":
+        return None
+    y, m = acquired.year + (acquired.month + 1) // 12, (acquired.month + 1) % 12 + 1
+    last_day = (date(y + (m == 12), m % 12 + 1, 1) - date(y, m, 1)).days
+    two = date(y, m, min(acquired.day, last_day))
+    dec16 = date(acquired.year if acquired.month >= 7 else acquired.year - 1, 12, 16)
+    if acquired <= dec16:
+        day_before = date.fromordinal(DEADLINE.toordinal() - 1)
+        two = min(two, day_before)
+    return two
+
+
+def recent_dates(recent: pd.DataFrame) -> dict:
+    """(team_slug, player_name) -> first day his salary may be aggregated (QA's own
+    calculation; the latest acquisition wins)."""
+    out = {}
+    for r in recent.sort_values("acquired").itertuples():
+        d = qa_no_aggregate_until(date.fromisoformat(r.acquired), r.via, r.verified)
+        if d is not None:
+            out[(r.team_slug, r.player_name)] = d
+        else:
+            out.pop((r.team_slug, r.player_name), None)
+    return out
+
+
+def package_date(text, as_of: date) -> date:
+    """The date in 'A + B (from Feb 10)', else ``as_of``."""
+    m = re.search(r"\(from ([A-Z][a-z]{2}) (\d{1,2})\)\s*$", str(text or ""))
+    if not m:
+        return as_of
+    mon = datetime.strptime(m.group(1), "%b").month
+    return date(DEADLINE.year if mon <= 6 else DEADLINE.year - 1, mon, int(m.group(2)))
+
+
+def aggregates_held(cap_before: int, apron_before: int, out: list, held: set, in_sum: int,
+                    salary: dict) -> bool:
+    """True when a package needs a held player's salary combined with others: two or more
+    players out, the team over the cap after, and the trade fails without the held salaries."""
+    if len(out) < 2 or not held:
+        return False
+    out_sum = sum(salary.get(n, 0) for n in out)
+    if cap_before + in_sum - out_sum <= CAP:
+        return False
+    rest = [n for n in out if n not in held]
+    rest_sum = sum(salary.get(n, 0) for n in rest)
+    if not rest:
+        return True
+    return not matching_ok(cap_before, apron_before, rest_sum, in_sum, len(rest))[0]
 
 
 def names(text) -> list[str]:
@@ -139,7 +198,16 @@ def load(folder=PROCESSED_DIR) -> dict:
             "picks": rd(f"pick_values_{SEASON}.csv"),
             "exceptions": rd(f"trade_exceptions_{SEASON}.csv"),
             "coverage": rd(f"coverage_{SEASON}.csv"),
-            "as_of": date.fromisoformat(str(rd(f"players_{SEASON}_to_date.csv")["as_of"].iloc[0]))}
+            "as_of": date.fromisoformat(str(rd(f"players_{SEASON}_to_date.csv")["as_of"].iloc[0])),
+            **recent_inputs()}
+
+
+def recent_inputs(path=None) -> dict:
+    p = path or MANUAL / "recent_trades.csv"
+    recent = (pd.read_csv(p, dtype=str).fillna("") if p.exists()
+              else pd.DataFrame(columns=["player_name", "team_slug", "acquired", "via",
+                                         "verified", "note"]))
+    return {"recent": recent, "held": recent_dates(recent)}
 
 
 def check_data(f: dict, rep: Report) -> None:
@@ -161,8 +229,7 @@ def check_trades(f: dict, rep: Report) -> None:
     salary = {(r.team_slug, r.player_name): (0 if pd.isna(r.cap_hit) else int(r.cap_hit))
               for r in cur.itertuples()}
     restriction = {(r.team_slug, r.player_name): r.trade_restriction for r in cur.itertuples()}
-    no_agg = {(r.team_slug, r.player_name): r.no_aggregate_until for r in tiers.itertuples()
-              if isinstance(r.no_aggregate_until, str) and r.no_aggregate_until}
+    held_on = f["held"]                       # h7z4: QA's own dates, from recent_trades.csv
     end_of_bench = {(r.team_slug, r.player_name) for r in tiers.itertuples()
                     if r.tier == "available" and (pd.isna(r.mpg_now) or r.mpg_now < 10)}
     for label, df, max_pkg in (("regular", f["targets"], 2), ("star", f["swings"], 4)):
@@ -203,9 +270,36 @@ def check_trades(f: dict, rep: Report) -> None:
                     rep.hit(f"{label}: can't be traded before the deadline", f"{ex}: {n}")
                 if "Poison pill" in str(restriction.get((buyer, n)) or ""):
                     rep.hit(f"{label}: poison pill sent", f"{ex}: {n}")
-                if len(sent) > 1 and (buyer, n) in no_agg and \
-                        date.fromisoformat(no_agg[(buyer, n)][:10]) > DEADLINE:
-                    rep.hit(f"{label}: can't be combined before the deadline", f"{ex}: {n}")
+            # h7z4: no recently traded player's salary aggregated before his date, in the
+            # package shown, the other packages listed and the "possible now" option (buyer),
+            # and in the star plus returns (seller)
+            own = {n: salary.get((buyer, n), 0) for n in salary_names(salary, buyer)}
+            shown = [(r.send_out, package_date(r.send_out, f["as_of"]))]
+            for part in str(getattr(r, "other_packages", "") or "").split("; "):
+                if part.strip() and part.strip() != "nan":
+                    shown.append((part, package_date(part, f["as_of"])))
+            now = str(getattr(r, "now_option", "") or "")
+            if now.startswith("possible now: send "):
+                shown.append((re.sub(r" \(needs prefer-to-keep:.*\)$", "",
+                                     now[len("possible now: send "):]), f["as_of"]))
+            for text, when in shown:
+                out = names(text)
+                held = {n for n in out if held_on.get((buyer, n), date.min) > when}
+                if aggregates_held(int(b.cap_allocations), int(b.apron_salaries), out, held,
+                                   in_sum, own):
+                    rep.hit(f"{label}: recently traded player aggregated too early",
+                            f"{ex}: {' + '.join(sorted(held))} before "
+                            f"{min(held_on[(buyer, n)] for n in held)} (package {when})")
+            if back:
+                when = package_date(r.send_out, f["as_of"])
+                theirs = [r.player_name] + back
+                mine = {n: (target if n == r.player_name else salary.get((seller, n), 0))
+                        for n in theirs}
+                held = {n for n in theirs if held_on.get((seller, n), date.min) > when}
+                if aggregates_held(int(s.cap_allocations), int(s.apron_salaries), theirs,
+                                   held, out_sum, mine):
+                    rep.hit(f"{label}: recently traded player aggregated too early",
+                            f"{ex}: {seller} sends {' + '.join(sorted(held))} too early")
             b_after = int(b.standard_players) + 1 + len(back) - len(sent) - len(waived)
             s_after = int(s.standard_players) - 1 - len(back) + len(sent) - len(their)
             if b_after > MAX_ROSTER:
@@ -215,6 +309,46 @@ def check_trades(f: dict, rep: Report) -> None:
             for n in waived:
                 if (buyer, n) not in end_of_bench:
                     rep.hit(f"{label}: waived player isn't end of bench", f"{ex}: {n}")
+
+
+def salary_names(salary: dict, team: str) -> list[str]:
+    return [n for t, n in salary if t == team]
+
+
+def check_recent_trades(f: dict, rep: Report) -> None:
+    """h7z4 reconciliation: every listed trade against the rosters and the keep-tiers file;
+    the dates re-derived here must match the ones the package builder used, OKC's hand-set
+    date included."""
+    rep.say("\n## Recently traded players (no-aggregation rule)")
+    recent = f["recent"]
+    if not len(recent):
+        rep.say("- No recent_trades.csv rows")
+        return
+    on_team = set(zip(f["cur"]["team_slug"], f["cur"]["player_name"]))
+    stale = [f"{r.player_name} ({r.team_slug})" for r in recent.itertuples()
+             if (r.team_slug, r.player_name) not in on_team]
+    twice = sorted(recent["player_name"][recent["player_name"].duplicated()].unique())
+    unverified = [r.player_name for r in recent.itertuples()
+                  if str(r.verified).strip().lower() != "yes"]
+    active = {k: d for k, d in f["held"].items() if d > f["as_of"]}
+    rep.say("- Listed trades:", len(recent), "| restrictions still active:",
+            sorted(f"{n} ({t}) until {d}" for (t, n), d in active.items()))
+    rep.say("- Not on the listed team any more (traded again or waived):", stale)
+    rep.say("- Listed more than once (traded twice; the latest counts):", twice)
+    rep.say("- Acquisition method unverified (treated as restricted):", unverified)
+    tiers = f["tiers"]
+    built = {(r.team_slug, r.player_name): str(r.no_aggregate_until)[:10]
+             for r in tiers.itertuples()
+             if isinstance(r.no_aggregate_until, str) and r.no_aggregate_until.strip()}
+    for key, d in f["held"].items():
+        if key in on_team and key in set(zip(tiers["team_slug"], tiers["player_name"])) \
+                and built.get(key) != d.isoformat():
+            rep.hit("recent trades: restriction date differs from QA's",
+                    f"{key[1]} ({key[0]}): built {built.get(key) or 'none'}, QA {d}")
+    for key, d in built.items():
+        if key not in f["held"]:
+            rep.hit("recent trades: restriction with no listed trade",
+                    f"{key[1]} ({key[0]}): {d}")
 
 
 def card_flagged(r) -> bool:
@@ -319,6 +453,7 @@ def run(rotation: bool = True) -> Report:
     rep = Report()
     check_data(f, rep)
     check_trades(f, rep)
+    check_recent_trades(f, rep)
     check_picks(f, rep)
     if rotation:
         check_rotation(rep)

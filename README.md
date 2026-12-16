@@ -81,6 +81,7 @@ Scored: do acquired players fill flagged needs, do they rank high for the buyer,
 - Needs describe roster construction. Teams also trade for opportunity, assets or salary.
 - Defensive roles use noisy proxies. Four families are marked lower confidence.
 - Spotrac and ESPN pages are imported by hand. About 10 picks use fallback values.
+- Players acquired by trade in the last two months can't have their salary combined with a teammate's (CBA Art. VII, Sec. 6(j)(4)(i)). The app applies this from a hand-kept list of this season's trades (`data/manual/recent_trades.csv`) with how each was acquired; packages that need such a salary show the first legal date.
 - Keep tiers are rule-based. OKC's keep tiers are set by hand, and so are three team postures (Washington and Chicago sellers, Utah middle), each with a dated source.
 - Some real trade types aren't modelled: taking on salary in exchange for picks, younger-for-older core swaps, and rebuilding teams buying established core players for later seasons. Sellers' Help now lists can include aging role players priced in picks, and "core" (big contract or top-3 minutes) can include players who aren't stars. These are on the post-deadline list.
 - About 35–40 acquisitions a season makes "inconclusive" a likely result even for a modestly skilled model.

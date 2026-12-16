@@ -26,8 +26,14 @@ For every team:
 Outputs: ``data/processed/budgets_<season>.csv`` (one row per team) and
 ``data/processed/keep_tiers_<season>.csv`` (one row per player on a standard contract).
 
+h7z4: the 2-month no-aggregation rule (CBA Art. VII, Sec. 6(j)(4)(i)) for every team, from
+the hand-kept ``data/manual/recent_trades.csv`` (player, team, date acquired, how: matching /
+exception / cap room, verified yes/no, a dated, sourced note). The date comes from one place,
+``src.cap_rules.no_aggregate_until``; an unverified 'cap_room' row is treated as restricted.
+OKC's hand-set ``no_aggregate_until`` stays and must agree with it (tested).
+
 Not handled yet (said so in the output, not guessed): draft picks for teams other than
-OKC, and the 2-month no-aggregation rule for players other teams acquired by trade.
+OKC.
 
 Usage:  python -m src.league_budgets
 """
@@ -43,7 +49,8 @@ from src.availability import (KEEP_AVAILABLE, KEEP_PREFER, KEEP_UNTOUCHABLE, MAN
                               Budget, _restriction_date, team_posture)
 from src.cap_config import CapYear, cap_year
 from src.postures import league_postures, posture_map, read_manual
-from src.cap_rules import TeamCap, TradeException, cap_position, luxury_tax
+from src.cap_rules import (ACQUIRED_VIA, TeamCap, TradeException, cap_position, luxury_tax,
+                            no_aggregate_until)
 from src.data_ingestion import PROCESSED_DIR, PROJECT_ROOT
 
 KEEP_RULES = {
@@ -62,6 +69,57 @@ KEEP_RULES = {
     "seller_young_age": 25,     # this young or younger: still untouchable; between: prefer
 }
 MANUAL_PREFIX = {"oklahoma-city-thunder": "okc"}   # teams with a hand-set keep-tiers file
+RECENT_TRADES = MANUAL_DIR / "recent_trades.csv"    # h7z4
+RECENT_COLUMNS = ["player_name", "team_slug", "acquired", "via", "verified", "note"]
+
+
+# --- h7z4: players acquired by trade ----------------------------------------------------------
+
+def read_recent_trades(path: Path = RECENT_TRADES) -> pd.DataFrame:
+    """The hand-kept list of players acquired by trade this season, checked: known columns,
+    real dates, via in matching / exception / cap_room, verified yes / no, a note with a
+    date, and no player listed twice for the same team."""
+    if not path.exists():
+        return pd.DataFrame(columns=RECENT_COLUMNS)
+    m = pd.read_csv(path, dtype=str).fillna("")
+    missing = set(RECENT_COLUMNS) - set(m.columns)
+    if missing:
+        raise ValueError(f"{path.name}: missing column(s) {sorted(missing)}")
+    for c in ("player_name", "team_slug", "via", "verified"):
+        m[c] = m[c].str.strip()
+    bad = set(m["via"]) - set(ACQUIRED_VIA)
+    if bad:
+        raise ValueError(f"{path.name}: unknown via {sorted(bad)}; use {ACQUIRED_VIA}")
+    bad = set(m["verified"].str.lower()) - {"yes", "no"}
+    if bad:
+        raise ValueError(f"{path.name}: verified must be yes or no, got {sorted(bad)}")
+    for a in m["acquired"]:
+        date.fromisoformat(a)                    # raises on a bad date
+    dup = m.duplicated(["player_name", "team_slug"], keep=False)
+    if dup.any():
+        raise ValueError(f"{path.name}: listed twice for the same team: "
+                         f"{sorted(set(m.loc[dup, 'player_name']))}")
+    return m
+
+
+def effective_via(via: str, verified: str) -> str:
+    """ChatGPT review (h7z4): an acquisition method that isn't verified is never assumed to
+    be cap room (which would lift the restriction)."""
+    return "matching" if via == "cap_room" and verified.lower() != "yes" else via
+
+
+def recent_restrictions(recent: pd.DataFrame, deadline: date) -> dict:
+    """(team_slug, player_name) -> (no_aggregate_until ISO date or '', note). One entry per
+    player and team; the latest acquisition wins if a player was traded twice."""
+    out = {}
+    for _, r in recent.sort_values("acquired").iterrows():
+        via = effective_via(r["via"], r["verified"])
+        until = no_aggregate_until(date.fromisoformat(r["acquired"]), via, deadline)
+        unverified = r["verified"].lower() != "yes"
+        note = (f"acquired by trade {r['acquired']} ({r['via']}"
+                + (", unverified: treated as restricted" if unverified else "") + ")")
+        out[(r["team_slug"], r["player_name"])] = (until.isoformat() if until else "", note)
+    return out
 
 
 # --- keep tiers -----------------------------------------------------------------------------
@@ -136,7 +194,8 @@ def roster_table(salaries: pd.DataFrame, current: pd.DataFrame,
 
 
 def keep_tiers(roster: pd.DataFrame, cy: CapYear, season: str,
-               manual_dir: Path = MANUAL_DIR, postures: dict | None = None) -> pd.DataFrame:
+               manual_dir: Path = MANUAL_DIR, postures: dict | None = None,
+               recent: pd.DataFrame | None = None) -> pd.DataFrame:
     """Keep tier per player. ``postures`` (team slug -> buyer/middle/seller) turns on the
     starter rule: a non-seller's top-5 minutes players are 'prefer to keep'."""
     draft_year_now = int(season[:4])
@@ -152,6 +211,13 @@ def keep_tiers(roster: pd.DataFrame, cy: CapYear, season: str,
                           if len(roster) else False)
     out["source"] = "auto"
     out["no_aggregate_until"] = ""
+    out["no_aggregate_note"] = ""
+    if recent is not None and len(recent) and cy.trade_deadline is not None:   # h7z4
+        rr = recent_restrictions(recent, cy.trade_deadline)
+        for i in out.index:
+            hit = rr.get((out.at[i, "team_slug"], out.at[i, "player_name"]))
+            if hit:
+                out.at[i, "no_aggregate_until"], out.at[i, "no_aggregate_note"] = hit
     for slug, prefix in MANUAL_PREFIX.items():
         path = manual_dir / f"{prefix}_keep_tiers.csv"
         if not path.exists():
@@ -166,7 +232,8 @@ def keep_tiers(roster: pd.DataFrame, cy: CapYear, season: str,
                     man.at[name, "note"]) else ""
                 out.at[i, "source"] = "manual"
                 nag = man.at[name, "no_aggregate_until"]
-                out.at[i, "no_aggregate_until"] = nag if pd.notna(nag) else ""
+                if pd.notna(nag) and str(nag).strip():      # the hand-set date wins
+                    out.at[i, "no_aggregate_until"] = nag
     return out.sort_values(["team_slug", "minutes_rank"]).reset_index(drop=True)
 
 
@@ -273,7 +340,8 @@ def main(argv: list[str] | None = None) -> None:
     roster = roster_table(salaries, current, opt(f"player_index_{args.season}.csv"),
                           args.season)
     pst = league_postures(standings, team_cap, cy, read_manual())     # h7f
-    tiers = keep_tiers(roster, cy, args.season, postures=posture_map(pst))
+    tiers = keep_tiers(roster, cy, args.season, postures=posture_map(pst),
+                       recent=read_recent_trades())
     budgets = budgets_table(team_cap, standings, tiers, exceptions, cy, as_of, pst)
     tiers.to_csv(PROCESSED_DIR / f"keep_tiers_{args.season}.csv", index=False)
     budgets.to_csv(PROCESSED_DIR / f"budgets_{args.season}.csv", index=False)

@@ -1,0 +1,8 @@
+player_name,team_slug,acquired,via,verified,note
+Nique Clifford,oklahoma-city-thunder,2026-11-08,exception,yes,"Owen, 2026-12-15 (h7z4): from SAC for two seconds, no salary back (NBA.com trade tracker; ESPN 2026-11-08). OKC is over the cap, so it took him into an exception, not cap room."
+Dejounte Murray,phoenix-suns,2026-12-03,matching,yes,"Owen, 2026-12-15 (h7z4): from NOP for Jalen Green (Spotrac transactions; Hoops Rumors 2026-12-03). PHX is above the first apron: salary matching."
+Jalen Green,new-orleans-pelicans,2026-12-03,matching,yes,"Owen, 2026-12-15 (h7z4): from PHX for Dejounte Murray (Spotrac transactions; Hoops Rumors 2026-12-03). NOP is over the cap: salary matching."
+Michael Porter Jr.,new-orleans-pelicans,2026-12-11,matching,yes,"Owen, 2026-12-15 (h7z4): from BKN (NBA.com transactions 2026-12-11). NOP matched Poole's outgoing salary against Porter's (In The NO 2026-12-13) and is $46M over the cap after the trade (Bleacher Report 2026-12-11)."
+Terance Mann,new-orleans-pelicans,2026-12-11,matching,yes,"Owen, 2026-12-15 (h7z4): from BKN (NBA.com transactions 2026-12-11). Matched against Murphy's outgoing salary; the difference became NOP's $11.5M trade exception (In The NO 2026-12-13)."
+Trey Murphy III,brooklyn-nets,2026-12-11,cap_room,yes,"Owen, 2026-12-15 (h7z4): from NOP (NBA.com transactions 2026-12-11). BKN finished the trade $166,150 under the $165M cap (Bleacher Report 2026-12-11; our Spotrac data 2026-12-15: cap allocations $164,794,850 vs cap $164,961,000), so no Exception was needed; In The NO (2026-12-13): absorbed into cap space, free to aggregate."
+Jordan Poole,brooklyn-nets,2026-12-11,cap_room,yes,"Owen, 2026-12-15 (h7z4): from NOP with Murphy; same cap-room absorption (see Trey Murphy III)."

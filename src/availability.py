@@ -40,7 +40,7 @@ from pathlib import Path
 import pandas as pd
 
 from src.cap_config import CapYear, cap_year
-from src.cap_rules import TeamCap, TradeException, check_trade
+from src.cap_rules import aggregation_relied_on, TeamCap, TradeException, check_trade
 from src import coverage as cv
 from src import package_fit as pf
 from src.data_ingestion import PROCESSED_DIR, PROJECT_ROOT
@@ -490,12 +490,18 @@ def okc_route(r: pd.Series, b: Budget, cy: CapYear, as_of: date,
     for k in range(1, max_package + 1):
         for combo in itertools.combinations(b.outgoing, k):
             when = max([as_of] + [d for _, _, d in combo if d is not None])
+            sal = [s for _, s, _ in combo]
             if k > 1:
-                when = max([when] + [b.no_aggregate[n] for n, _, _ in combo
-                                     if n in b.no_aggregate])
+                # h7z4: a recently traded player's salary can't be *aggregated* before his
+                # date (CBA Art. VII, Sec. 6(j)(4)(i)); he can still go in a bigger package
+                # when the matching works without his salary, or the team ends under the cap
+                held = [(n, s) for n, s, _ in combo
+                        if n in b.no_aggregate and b.no_aggregate[n] > when]
+                if held and aggregation_relied_on(b.cap, sal, [s for _, s in held], [hit],
+                                                  cy):
+                    when = max([when] + [b.no_aggregate[n] for n, _ in held])
             if when > deadline:
                 continue
-            sal = [s for _, s, _ in combo]
             chk = check_trade(b.cap, sal, [hit], cy)
             if chk.legal and b.cap.apron_salary + hit - sum(sal) <= b.budget_line \
                     and their_side_ok(sal):

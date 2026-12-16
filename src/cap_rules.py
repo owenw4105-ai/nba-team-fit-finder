@@ -20,8 +20,9 @@ Each team in a trade is checked on its own; call once per team.
 """
 from __future__ import annotations
 
+import calendar
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 
 from src.cap_config import CapYear
 
@@ -170,3 +171,66 @@ def check_trade(team: TeamCap, outgoing: list[int], incoming: list[int], cy: Cap
             res.reasons.append(f"{trigger} hard-caps the team at ${level:,}, but it would "
                                f"finish at ${post_apron:,}.")
     return res
+
+
+# --- h7z4: the two-month no-aggregation rule --------------------------------------------------
+# CBA (2023), Article VII, Section 6(j)(4)(i): "No player whose Player Contract was acquired
+# pursuant to an Exception in the two (2) month period preceding the trade may be among the
+# Traded Players whose Contracts are being aggregated ... (for example, if a player were
+# traded to a Team pursuant to an Exception on November 20, 2023, then the player's Contract
+# could not be aggregated with any other Contract for purposes of a trade until January 20,
+# 2024); provided, however, that if a Team acquires a Player Contract pursuant to an
+# Exception on or before December 16 of a Salary Cap Year, then the foregoing restriction
+# shall not apply in the event the player is subsequently traded on or after the day prior
+# to the NBA trade deadline of such Salary Cap Year."
+# A player absorbed into cap room was not acquired "pursuant to an Exception": no restriction.
+
+ACQUIRED_VIA = ("matching", "exception", "cap_room")
+
+
+def add_months(d: date, months: int) -> date:
+    """Same day ``months`` later, clamped to the month's last day (Dec 31 + 2 -> Feb 28)."""
+    m = d.month - 1 + months
+    y, m = d.year + m // 12, m % 12 + 1
+    return date(y, m, min(d.day, calendar.monthrange(y, m)[1]))
+
+
+def dec16_of_cap_year(d: date) -> date:
+    """December 16 of the Salary Cap Year containing ``d`` (cap years start July 1)."""
+    return date(d.year if d.month >= 7 else d.year - 1, 12, 16)
+
+
+def no_aggregate_until(acquired: date, via: str, deadline: date) -> date | None:
+    """First day the player's salary may be aggregated in a trade, or None (no restriction).
+
+    Two months after ``acquired`` (the CBA example: Nov 20 -> Jan 20). Acquired on or before
+    Dec 16 of the cap year: also allowed from the day before ``deadline``, so the earlier of
+    the two. ``via`` = 'cap_room' carries no restriction."""
+    if via not in ACQUIRED_VIA:
+        raise ValueError(f"via must be one of {ACQUIRED_VIA}, got {via!r}")
+    if via == "cap_room":
+        return None
+    until = add_months(acquired, 2)
+    if acquired <= dec16_of_cap_year(acquired):
+        until = min(until, deadline - timedelta(days=1))
+    return until
+
+
+def aggregation_relied_on(team: TeamCap, outgoing: list[int], restricted: list[int],
+                          incoming: list[int], cy: CapYear) -> bool:
+    """Does this side of a trade need a restricted player's salary combined with others?
+
+    The rule limits *aggregating* salaries, not sending several players (Hoops Rumors: the
+    player can go in a multi-player deal, his salary just can't be relied on for matching).
+    ``outgoing`` = every outgoing salary; ``restricted`` = the restricted ones among them.
+    Not relied on when: only one player goes out; the team ends the trade under the cap
+    (cap room, no exception); or the trade is legal for this team with the restricted
+    salaries left out of the matching."""
+    if len(outgoing) <= 1 or not restricted:
+        return False
+    if team.cap_salary + sum(incoming) - sum(outgoing) <= cy.salary_cap:
+        return False
+    rest = list(outgoing)
+    for s in restricted:
+        rest.remove(s)
+    return not check_trade(team, rest, incoming, cy).legal

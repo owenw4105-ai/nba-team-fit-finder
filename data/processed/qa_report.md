@@ -8,6 +8,12 @@
 
 ## Trade rules (both teams)
 
+## Recently traded players (no-aggregation rule)
+- Listed trades: 7 | restrictions still active: ['Dejounte Murray (phoenix-suns) until 2027-02-03', 'Jalen Green (new-orleans-pelicans) until 2027-02-03', 'Michael Porter Jr. (new-orleans-pelicans) until 2027-02-10', 'Nique Clifford (oklahoma-city-thunder) until 2027-01-08', 'Terance Mann (new-orleans-pelicans) until 2027-02-10']
+- Not on the listed team any more (traded again or waived): []
+- Listed more than once (traded twice; the latest counts): []
+- Acquisition method unverified (treated as restricted): []
+
 ## Draft picks
 - Firsts by Stepien status: {'ok': 174, 'blocked': 31, 'verify': 15}
 - Fallback-valued picks: 10

@@ -30,6 +30,9 @@ class CapYear:
     offseason_start: date
     max_standard_roster: int
     sources: tuple[str, ...]
+    # h7z4: the season's trade deadline (the no-aggregation rule's Dec 16 proviso is tied
+    # to it: CBA Art. VII, Sec. 6(j)(4)(i))
+    trade_deadline: date | None = None
 
 
 CAP_YEARS: dict[str, CapYear] = {
@@ -56,6 +59,7 @@ CAP_YEARS: dict[str, CapYear] = {
             "https://www.hoopsrumors.com/2026/08/hoops-rumors-glossary-luxury-tax-penalties-5.html",
             "https://www.salaryswish.com/luxury-tax",
         ),
+        trade_deadline=date(2027, 2, 11),
     ),
 }
 

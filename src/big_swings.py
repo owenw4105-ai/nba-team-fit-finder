@@ -24,13 +24,15 @@ changes the main lists, the needs or the backtest.
 """
 from __future__ import annotations
 
+from datetime import date
+
 import pandas as pd
 
 from src import availability as av
 from src import targets as tg
 from src import package_fit as pf
 from src.cap_config import cap_year
-from src.cap_rules import TeamCap, check_trade
+from src.cap_rules import TeamCap, aggregation_relied_on, check_trade
 
 MAX_STAR_PACKAGE = 4
 BUYER_POSTURES = ("buyer", "middle")
@@ -146,6 +148,15 @@ def filler_pool(seller: str, star: str, d: dict, season: str, deadline=av.TRADE_
     return out
 
 
+def held_dates(tiers: pd.DataFrame, team: str) -> dict:
+    """h7z4: a team's players -> first day each may be aggregated (only those with a date)."""
+    if "no_aggregate_until" not in tiers:
+        return {}
+    t = tiers[(tiers["team_slug"] == team) & tiers["no_aggregate_until"].notna()]
+    return {r["player_name"]: date.fromisoformat(str(r["no_aggregate_until"])[:10])
+            for _, r in t.iterrows() if str(r["no_aggregate_until"]).strip()}
+
+
 def _team_cap(d: dict, slug: str) -> TeamCap | None:
     row = d["team_cap"][d["team_cap"]["team_slug"] == slug]
     if not len(row):
@@ -155,11 +166,35 @@ def _team_cap(d: dict, slug: str) -> TeamCap | None:
                    int(r["apron_salaries"]), int(r["standard_players"]))
 
 
+def aggregation_date(row, budget: av.Budget, seller_cap: TeamCap, sent: list,
+                     sent_sal: list, returns: list, cy, as_of, seller_held: dict) -> date:
+    """h7z4: the first day this two-way star deal is legal under the no-aggregation rule
+    (CBA Art. VII, Sec. 6(j)(4)(i)), on both sides: the buyer's outgoing players (``sent``)
+    and the seller's (the star plus ``returns``). ``seller_held``: the seller's player ->
+    first day his salary may be aggregated. Starts from the package's own date."""
+    when = (date.fromisoformat(str(row["available_from"])[:10])
+            if str(row.get("available_from") or "").strip() else as_of)
+    star_sal = int(row["cap_hit"]) if pd.notna(row["cap_hit"]) else 0
+    back = [c for _, c, _, _ in returns]
+    held = [(n, s) for n, s in zip(sent, sent_sal)
+            if n in budget.no_aggregate and budget.no_aggregate[n] > when]
+    if held and aggregation_relied_on(budget.cap, sent_sal, [s for _, s in held],
+                                      [star_sal] + back, cy):
+        when = max([when] + [budget.no_aggregate[n] for n, _ in held])
+    theirs = [(row["player_name"], star_sal)] + [(n, c) for n, c, _, _ in returns]
+    held = [(n, s) for n, s in theirs if n in seller_held and seller_held[n] > when]
+    if held and aggregation_relied_on(seller_cap, [s for _, s in theirs],
+                                      [s for _, s in held], sent_sal, cy):
+        when = max([when] + [seller_held[n] for n, _ in held])
+    return when
+
+
 def try_returns(row, budget: av.Budget, seller_cap: TeamCap, sent: list, sent_sal: list,
-                returns: list, rooms: tuple, cy, as_of) -> tuple[dict | None, str]:
+                returns: list, rooms: tuple, cy, as_of,
+                seller_held: dict | None = None) -> tuple[dict | None, str]:
     """Check a star deal with ``returns`` coming back. (fields, '') when it passes, else
     (None, which check failed: 'buyer salary' / 'seller salary' / 'buyer roster' /
-    'seller roster')."""
+    'seller roster' / 'aggregation after the deadline')."""
     star_sal = int(row["cap_hit"]) if pd.notna(row["cap_hit"]) else 0
     back = [c for _, c, _, _ in returns]
     names_back = tuple(n for n, _, _, _ in returns)
@@ -170,6 +205,14 @@ def try_returns(row, budget: av.Budget, seller_cap: TeamCap, sent: list, sent_sa
     sell = check_trade(seller_cap, [star_sal] + back, sent_sal, cy)
     if not sell.legal:
         return None, "seller salary"
+    dated = {}
+    if as_of is not None:                                         # h7z4
+        when = aggregation_date(row, budget, seller_cap, sent, sent_sal, returns, cy, as_of,
+                                seller_held or {})
+        if when > av.TRADE_DEADLINE:
+            return None, "aggregation after the deadline"
+        dated = {"available_from": when.isoformat() if when > as_of else "",
+                 "send_out": av._package_text(tuple(sent), when, as_of)}
     cut = av.waivers(budget, tuple(sent), buy.roster_spots_needed)
     if len(cut) < buy.roster_spots_needed:
         return None, "buyer roster"
@@ -179,7 +222,7 @@ def try_returns(row, budget: av.Budget, seller_cap: TeamCap, sent: list, sent_sa
     if need > len(fringe):
         return None, "seller roster"
     their = tuple(fringe[:need])
-    return {"returns": " + ".join(names_back), "expanded_note": EXPANDED_LABEL,
+    return {**dated, "returns": " + ".join(names_back), "expanded_note": EXPANDED_LABEL,
             "waive": " + ".join(cut), "waive_note": av.waive_note(budget, cut),
             "other_waive": " + ".join(their),
             "other_note": (f"they'd waive {' + '.join(their)} to make room" if their else ""),
@@ -207,10 +250,14 @@ def expand(row, budget: av.Budget, d: dict, season: str, cy) -> dict:
         return {"expand_fail": "seller has too few non-core players to send back"}
     sal = dict((n, c) for n, c, _ in budget.outgoing)
     sent_sal = [sal.get(n, 0) for n in sent]
+    as_of = (date.fromisoformat(str(d["current"]["as_of"].iloc[0])[:10])     # h7z4
+             if "current" in d and len(d["current"]) else None)
+    seller_held = held_dates(d["tiers"], seller)
     # try 1: the players a seller parts with most easily: fewest minutes, then expiring,
     # then the smallest salary
     first = sorted(pool, key=lambda p: (p[2], p[3], p[1]))[:need]
-    ok, why = try_returns(row, budget, seller_cap, sent, sent_sal, first, rooms, cy, None)
+    ok, why = try_returns(row, budget, seller_cap, sent, sent_sal, first, rooms, cy, as_of,
+                          seller_held)
     if ok is None:
         # try 2 aims at what failed: the buyer can't take more salary -> the cheapest
         # players; the seller has to send more salary -> the biggest salaries
@@ -223,7 +270,7 @@ def expand(row, budget: av.Budget, d: dict, season: str, cy) -> dict:
         if [p[0] for p in second] == [p[0] for p in first]:
             return {"expand_fail": why}
         ok, why = try_returns(row, budget, seller_cap, sent, sent_sal, second, rooms, cy,
-                              None)
+                              as_of, seller_held)
         if ok is None:
             return {"expand_fail": why}
     # re-run the rotation and coverage checks for both teams with the returns included
