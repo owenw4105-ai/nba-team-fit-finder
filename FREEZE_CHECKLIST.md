@@ -8,14 +8,14 @@ The rules are in the freeze specification (project doc `freeze-spec-2027-01.md`,
 
 ## Before Jan 15
 
-- [ ] Spotrac check for Houston, Phoenix and Memphis (16-man rosters) resolved, or still flagged on purpose. It doesn't block the freeze.
+- [ ] Spotrac check for Houston and Phoenix (16 standard players on Spotrac) resolved, or still flagged on purpose. Their packages stay marked unverified until it's resolved. Memphis is back to 15 since Lovering was waived (Dec 15 refresh). It doesn't block the freeze.
 - [ ] Full rehearsal passes on current data: `python -m src.freeze_rehearsal`.
   - Every stage should say PASS: export, archive and checksums, environment, offline restore, prediction comparison, h7c backtest, publication and receipt.
   - The rehearsal runs in its own temporary folder, with a local stand-in for GitHub. It never touches this repo, its tags or GitHub.
   - Delete the folder it names when you're done.
 - [ ] Claude has Owen's OK for the freeze refresh requests to NBA.com (the same ~21 as a normal refresh).
 - [ ] **By Jan 8: team postures final.** Refresh (with Owen's OK for the NBA.com requests), read the 30 postures `src.league_budgets` prints, and settle `data/manual/team_posture.csv`. Every override keeps a dated source in its note. After Jan 8 the file isn't changed, on freeze day included.
-
+  - Revisit **Brooklyn** here: the rules moved it from seller to middle on the Dec 14 standings (9-16). No override was made on Dec 15; decide on Jan 8 with current standings and reporting.
 - [ ] **At the Jan 8 refresh: recently traded players reconciled** (h7z4). In the NBA.com transactions log, find every trade officially dated Nov 14 or later (anything whose two-month no-aggregation window can still be open on Jan 15). For each player received, check that `data/manual/recent_trades.csv` has the right row:
   - columns: `player_name, team_slug, acquired, via, verified, note`;
   - `via` is `matching`, `exception` or `cap_room`; `verified` is `yes` only with a source for the method in the note (unverified cap room is treated as restricted);
