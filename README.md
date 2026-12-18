@@ -105,4 +105,4 @@ The app reads only committed files: no keys, no network. Rebuilding the data (`p
 ## Author
 
 **Owen Williams**: Data Science, Accounting Analytics | University of Arkansas
-[LinkedIn](LINKEDIN_URL)
+[LinkedIn](https://www.linkedin.com/in/owen-t-williams)
